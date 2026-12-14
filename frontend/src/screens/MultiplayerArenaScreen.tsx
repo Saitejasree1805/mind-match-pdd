@@ -1,0 +1,402 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Modal,
+  useWindowDimensions,
+} from 'react-native';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
+import GameCard from '../components/GameCard';
+import { COLORS, RADIUS } from '../theme';
+import { CardItem } from '../hooks/useGame';
+
+const MultiplayerArenaScreen: React.FC = () => {
+  const { user, addToast } = useAuth();
+  const { connected, getSocket } = useSocket();
+  const route = useRoute<any>();
+  const navigation = useNavigation<any>();
+  const { width } = useWindowDimensions();
+
+  const [room, setRoom] = useState<any>(route.params?.room || null);
+  const [board, setBoard] = useState<CardItem[]>([]);
+  const [myScore, setMyScore] = useState(0);
+  const [oppScore, setOppScore] = useState(0);
+  const [myMoves, setMyMoves] = useState(0);
+  const [oppMoves, setOppMoves] = useState(0);
+  const [currentTurn, setCurrentTurn] = useState<string | null>(null);
+  const [gameStatus, setGameStatus] = useState<'lobby' | 'playing' | 'gameover'>('lobby');
+  const [winner, setWinner] = useState<string | null>(null);
+  const [didWin, setDidWin] = useState(false);
+  const [chat, setChat] = useState<Array<{ sender: string; message: string }>>([]);
+  const [chatMsg, setChatMsg] = useState('');
+
+  const roomRef = useRef<any>(room);
+  const gameStatusRef = useRef(gameStatus);
+
+  useEffect(() => {
+    roomRef.current = room;
+  }, [room]);
+
+  useEffect(() => {
+    gameStatusRef.current = gameStatus;
+  }, [gameStatus]);
+
+  const mySocketId = getSocket()?.id || null;
+
+  useEffect(() => {
+    const s = getSocket();
+    if (!roomRef.current || !s) {
+      navigation.goBack();
+      return;
+    }
+
+    const syncStats = (scoreHost?: number, scoreGuest?: number, movesHost?: number, movesGuest?: number) => {
+      const isHost = roomRef.current?.host?.id === s.id;
+      if (scoreHost !== undefined && scoreGuest !== undefined) {
+        setMyScore(isHost ? scoreHost : scoreGuest);
+        setOppScore(isHost ? scoreGuest : scoreHost);
+      }
+      if (movesHost !== undefined && movesGuest !== undefined) {
+        setMyMoves(isHost ? movesHost : movesGuest);
+        setOppMoves(isHost ? movesGuest : movesHost);
+      }
+    };
+
+    const onRoomReady = (updatedRoom: any) => setRoom(updatedRoom);
+
+    const onGameStarted = ({ board: serverBoard, turn, room: updatedRoom }: any) => {
+      setBoard(serverBoard.map((_: any, idx: number) => ({
+        id: idx,
+        value: null,
+        isFlipped: false,
+        isMatched: false,
+      })));
+      setCurrentTurn(turn);
+      setRoom(updatedRoom);
+      setGameStatus('playing');
+    };
+
+    const onCardRevealed = ({ cardIndex, value }: any) => {
+      setBoard(prev => prev.map((c, idx) => (idx === cardIndex ? { ...c, isFlipped: true, value } : c)));
+    };
+
+    const onMatchSuccess = ({ matchIndices, scoreHost, scoreGuest, movesHost, movesGuest }: any) => {
+      setBoard(prev => prev.map((c, idx) => (matchIndices.includes(idx) ? { ...c, isMatched: true } : c)));
+      syncStats(scoreHost, scoreGuest, movesHost, movesGuest);
+    };
+
+    const onMatchFailed = ({ flipBackIndices, nextTurn, movesHost, movesGuest }: any) => {
+      syncStats(undefined, undefined, movesHost, movesGuest);
+      setTimeout(() => {
+        setBoard(prev =>
+          prev.map((c, idx) => (flipBackIndices.includes(idx) ? { ...c, isFlipped: false, value: null } : c)),
+        );
+        setCurrentTurn(nextTurn);
+      }, 800);
+    };
+
+    const onFlipError = (msg: string) => addToast(msg, 'warning');
+
+    const onGameOver = ({ winner: w, room: finalRoom }: any) => {
+      setGameStatus('gameover');
+      setWinner(w);
+      const isHost = finalRoom.host?.id === s.id;
+      const won = (w === 'host' && isHost) || (w === 'guest' && !isHost);
+      setDidWin(won);
+      addToast(won ? '🏆 You won the match!' : w === 'draw' ? "🤝 It's a draw!" : 'Better luck next time!', won ? 'success' : 'info');
+    };
+
+    const onOpponentLeft = ({ message }: any) => {
+      addToast(message, 'error');
+      setTimeout(() => navigation.goBack(), 1500);
+    };
+
+    const onReceiveChat = (msg: any) => setChat(prev => [...prev, msg]);
+
+    s.on('room_ready', onRoomReady);
+    s.on('game_started', onGameStarted);
+    s.on('card_revealed', onCardRevealed);
+    s.on('match_success', onMatchSuccess);
+    s.on('match_failed', onMatchFailed);
+    s.on('flip_error', onFlipError);
+    s.on('game_over', onGameOver);
+    s.on('opponent_left', onOpponentLeft);
+    s.on('receive_chat', onReceiveChat);
+
+    return () => {
+      s.off('room_ready', onRoomReady);
+      s.off('game_started', onGameStarted);
+      s.off('card_revealed', onCardRevealed);
+      s.off('match_success', onMatchSuccess);
+      s.off('match_failed', onMatchFailed);
+      s.off('flip_error', onFlipError);
+      s.off('game_over', onGameOver);
+      s.off('opponent_left', onOpponentLeft);
+      s.off('receive_chat', onReceiveChat);
+      if (roomRef.current?.code && gameStatusRef.current !== 'gameover') {
+        s.emit('leave_room', { roomCode: roomRef.current.code });
+      }
+    };
+  }, [connected, getSocket, addToast, navigation]);
+
+  if (!room) return null;
+
+  const isHost = room.host?.id === mySocketId;
+  const isMyTurn = currentTurn === mySocketId;
+  const opponentName = isHost ? room.guest?.username : room.host?.username;
+  const cardSize = Math.floor((Math.min(width, 480) - 64) / 4);
+
+  const handleStartGame = () => {
+    getSocket()?.emit('start_game', { roomCode: room.code });
+  };
+
+  const handleFlipCard = (cardIndex: number) => {
+    const s = getSocket();
+    if (!s || currentTurn !== s.id) return;
+    s.emit('flip_card', { roomCode: room.code, cardIndex });
+  };
+
+  const handleSendChat = () => {
+    const s = getSocket();
+    if (!chatMsg.trim() || !s || !user) return;
+    s.emit('send_chat', { roomCode: room.code, message: chatMsg, username: user.username });
+    setChatMsg('');
+  };
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
+      <Text style={styles.title}>⚔️ Live Arena</Text>
+      <View style={styles.badges}>
+        <Text style={styles.badge}>Room: {room.code}</Text>
+        <Text style={[styles.badge, { color: COLORS.cyan }]}>{room.difficulty?.toUpperCase()}</Text>
+        {gameStatus === 'playing' && (
+          <Text style={[styles.badge, { color: isMyTurn ? COLORS.success : COLORS.gold }]}>
+            {isMyTurn ? '✅ Your Turn' : "⏳ Opponent's Turn"}
+          </Text>
+        )}
+      </View>
+
+      {gameStatus === 'lobby' && (
+        <View style={styles.lobbyCard}>
+          <Text style={{ fontSize: 40, marginBottom: 8 }}>🏠</Text>
+          <View style={styles.vsRow}>
+            <View style={styles.playerBox}>
+              <Text style={styles.playerName}>👤 {room.host?.username}</Text>
+              <Text style={styles.playerRole}>Host</Text>
+            </View>
+            <Text style={styles.vsText}>VS</Text>
+            <View style={styles.playerBox}>
+              <Text style={styles.playerName}>{room.guest ? `👤 ${room.guest.username}` : '⌛ Waiting…'}</Text>
+              <Text style={styles.playerRole}>Guest</Text>
+            </View>
+          </View>
+          {room.guest && isHost && (
+            <TouchableOpacity style={styles.startBtn} onPress={handleStartGame}>
+              <Text style={styles.startText}>🎮 Start Game</Text>
+            </TouchableOpacity>
+          )}
+          {room.guest && !isHost && (
+            <Text style={styles.waitHost}>Waiting for host to start the match…</Text>
+          )}
+        </View>
+      )}
+
+      {gameStatus === 'playing' && (
+        <>
+          <View style={styles.scoreRow}>
+            <View style={[styles.scoreCard, isMyTurn && styles.activeTurn]}>
+              <Text style={styles.scoreName}>You ({user?.username})</Text>
+              <Text style={styles.scoreVal}>{myScore}</Text>
+              <Text style={styles.scoreMoves}>{myMoves} moves</Text>
+            </View>
+            <View style={[styles.scoreCard, !isMyTurn && styles.activeTurn]}>
+              <Text style={styles.scoreName}>{opponentName || 'Opponent'}</Text>
+              <Text style={styles.scoreVal}>{oppScore}</Text>
+              <Text style={styles.scoreMoves}>{oppMoves} moves</Text>
+            </View>
+          </View>
+
+          <View style={[styles.grid, !isMyTurn && { opacity: 0.7 }]}>
+            {board.map((card, idx) => (
+              <GameCard
+                key={idx}
+                card={card}
+                size={cardSize}
+                onPress={() => handleFlipCard(idx)}
+              />
+            ))}
+          </View>
+
+          <View style={styles.chatCard}>
+            <Text style={styles.chatTitle}>💬 Match Chat</Text>
+            {chat.length === 0 ? (
+              <Text style={styles.chatEmpty}>No messages yet…</Text>
+            ) : (
+              chat.slice(-6).map((m, i) => (
+                <Text key={i} style={styles.chatLine}>
+                  <Text style={styles.chatSender}>{m.sender}: </Text>
+                  {m.message}
+                </Text>
+              ))
+            )}
+            <View style={styles.chatInputRow}>
+              <TextInput
+                style={styles.chatInput}
+                placeholder="Say something…"
+                placeholderTextColor={COLORS.textMuted}
+                value={chatMsg}
+                onChangeText={setChatMsg}
+              />
+              <TouchableOpacity style={styles.sendBtn} onPress={handleSendChat}>
+                <Text style={styles.sendText}>Send</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </>
+      )}
+
+      <Modal visible={gameStatus === 'gameover'} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Text style={{ fontSize: 48, marginBottom: 8 }}>
+              {winner === 'draw' ? '🤝' : didWin ? '🏆' : '😔'}
+            </Text>
+            <Text style={styles.modalTitle}>
+              {winner === 'draw' ? "It's a Draw!" : didWin ? 'You Won!' : 'You Lost'}
+            </Text>
+            <View style={styles.scoreRow}>
+              <View style={styles.scoreCard}>
+                <Text style={styles.scoreVal}>{myScore}</Text>
+                <Text style={styles.scoreMoves}>Your Score</Text>
+              </View>
+              <View style={styles.scoreCard}>
+                <Text style={styles.scoreVal}>{oppScore}</Text>
+                <Text style={styles.scoreMoves}>{opponentName || 'Opponent'}</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.startBtn} onPress={() => navigation.goBack()}>
+              <Text style={styles.startText}>🔄 Play Again</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: COLORS.bg },
+  scroll: { padding: 16, paddingBottom: 32, gap: 14 },
+  title: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
+  badges: { flexDirection: 'row', justifyContent: 'center', gap: 10, flexWrap: 'wrap' },
+  badge: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    color: COLORS.textPrimary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  lobbyCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 20,
+    alignItems: 'center',
+    gap: 16,
+  },
+  vsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' },
+  playerBox: {
+    flex: 1,
+    backgroundColor: COLORS.surfaceLight,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    alignItems: 'center',
+  },
+  playerName: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 13 },
+  playerRole: { color: COLORS.textMuted, fontSize: 11, marginTop: 2 },
+  vsText: { color: COLORS.textMuted, fontWeight: '900', fontSize: 16 },
+  startBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    width: '100%',
+    alignItems: 'center',
+  },
+  startText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 15 },
+  waitHost: { color: COLORS.textSecondary, fontSize: 13 },
+  scoreRow: { flexDirection: 'row', gap: 10, width: '100%' },
+  scoreCard: {
+    flex: 1,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    alignItems: 'center',
+  },
+  activeTurn: { borderColor: COLORS.cyan, backgroundColor: 'rgba(6, 182, 212, 0.12)' },
+  scoreName: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
+  scoreVal: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900', marginVertical: 2 },
+  scoreMoves: { color: COLORS.textMuted, fontSize: 11 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  chatCard: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.lg,
+    padding: 14,
+    gap: 8,
+  },
+  chatTitle: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
+  chatEmpty: { color: COLORS.textMuted, fontSize: 12 },
+  chatLine: { color: COLORS.textPrimary, fontSize: 13 },
+  chatSender: { color: COLORS.cyan, fontWeight: '700' },
+  chatInputRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  chatInput: {
+    flex: 1,
+    backgroundColor: COLORS.surfaceLight,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    color: COLORS.textPrimary,
+  },
+  sendBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+  },
+  sendText: { color: COLORS.textPrimary, fontWeight: '700' },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(7, 9, 19, 0.85)',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalBox: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 24,
+    alignItems: 'center',
+    gap: 14,
+  },
+  modalTitle: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900' },
+});
+
+export default MultiplayerArenaScreen;

@@ -90,3 +90,13 @@ where (select count(*) from public.challenges) = 1;
 insert into public.challenges (title, description, difficulty, target_time, target_moves, points_reward, is_active, expiry_date)
 select 'Grandmaster Recall', 'Match all cards on Hard difficulty with an AI Visual Accuracy above 85%.', 'hard', 120, 50, 500, true, now() + interval '30 days'
 where (select count(*) from public.challenges) = 2;
+
+-- Grant permissions for Supabase API roles & disable RLS (backend-only access)
+alter table public.users disable row level security;
+alter table public.game_sessions disable row level security;
+alter table public.scores disable row level security;
+alter table public.challenges disable row level security;
+
+grant usage on schema public to postgres, anon, authenticated, service_role;
+grant all on all tables in schema public to postgres, anon, authenticated, service_role;
+grant all on all sequences in schema public to postgres, anon, authenticated, service_role;
