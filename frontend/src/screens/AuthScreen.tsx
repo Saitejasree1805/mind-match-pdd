@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center' },
   tabActive: { backgroundColor: COLORS.primary },
   tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
-  tabTextActive: { color: '#090A0F' },
+  tabTextActive: { color: '#FFFFFF' },
   panel: {
     backgroundColor: COLORS.surface,
     borderWidth: 1,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
   },
-  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
+  btnTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
   btnTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12, letterSpacing: 1.2 },
   divider: { height: 1, backgroundColor: COLORS.border },
   disabled: { opacity: 0.5 },

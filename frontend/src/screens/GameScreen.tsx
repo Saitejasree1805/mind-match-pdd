@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   modeBtn: { paddingHorizontal: 14, paddingVertical: 8 },
   modeBtnActive: { backgroundColor: COLORS.primary },
   modeText: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11, fontWeight: '800' },
-  modeTextActive: { color: '#090A0F' },
+  modeTextActive: { color: '#FFFFFF' },
   challengeStrip: {
     borderLeftWidth: 3,
     borderLeftColor: COLORS.volt,
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
-  startText: { ...TYPE.mono, color: '#090A0F', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
+  startText: { ...TYPE.mono, color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
   boardWrap: { alignItems: 'center', gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' },
   sectorHeader: { alignSelf: 'flex-start' },
   sectorLabel: { ...TYPE.mono, color: COLORS.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   pBtn: { flex: 1, paddingVertical: 13, borderRadius: RADIUS.xs, alignItems: 'center' },
   pBtnPrimary: { backgroundColor: COLORS.primary },
   pBtnSecondary: { borderWidth: 1, borderColor: COLORS.border },
-  pBtnDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12 },
+  pBtnDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
   pBtnLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
 });
 

@@ -21,6 +21,23 @@ interface OdysseyContextValue {
   completeMiniGame: (payload: { mode: string; score: number; accuracy: number; timeMs: number }) => Promise<any>;
   completeBossBattle: (payload: { bossId: string; victory: boolean; damageDealt: number; phasesCleared: number; timeMs: number }) => Promise<any>;
   updateSettings: (opts: any) => Promise<void>;
+  brainLab: {
+    categories: any[];
+    games: any[];
+    dailyChallenges: any[];
+    labProgress: Record<string, any>;
+    dailyCompleted: string[];
+  };
+  refreshLabCatalog: () => Promise<void>;
+  completeLabLevel: (payload: {
+    gameId: string;
+    level: number;
+    score: number;
+    accuracy: number;
+    hintsUsed?: number;
+    mistakes?: number;
+    dailyId?: string | null;
+  }) => Promise<any>;
 }
 
 const OdysseyContext = createContext<OdysseyContextValue | null>(null);
@@ -32,6 +49,39 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [catalogs, setCatalogs] = useState<any>(null);
   const [worldEvents, setWorldEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [brainLab, setBrainLab] = useState<{
+    categories: any[];
+    games: any[];
+    dailyChallenges: any[];
+    labProgress: Record<string, any>;
+    dailyCompleted: string[];
+  }>({
+    categories: [],
+    games: [],
+    dailyChallenges: [],
+    labProgress: {},
+    dailyCompleted: [],
+  });
+
+  const refreshLabCatalog = useCallback(async () => {
+    if (!isAuthenticated) {
+      return;
+    }
+    try {
+      const { data } = await axios.get(`${API_BASE}/odyssey/lab/catalog`, authHeaders());
+      if (data.success) {
+        setBrainLab({
+          categories: data.categories || [],
+          games: data.games || [],
+          dailyChallenges: data.dailyChallenges || [],
+          labProgress: data.labProgress || {},
+          dailyCompleted: data.dailyCompleted || [],
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }, [isAuthenticated, authHeaders]);
 
   const refreshOdyssey = useCallback(async () => {
     if (!isAuthenticated) {
@@ -45,6 +95,7 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setNeuralShards(data.neuralShards || 0);
         setCatalogs(data.catalogs || null);
         setWorldEvents(data.worldEvents || []);
+        refreshLabCatalog();
         if (data.state?.settings) {
           soundEngine.updateSettings({
             sfxVolume: data.state.settings.sfxVolume ?? 1,
@@ -58,7 +109,7 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, authHeaders]);
+  }, [isAuthenticated, authHeaders, refreshLabCatalog]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -186,6 +237,31 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  const completeLabLevel = async (payload: {
+    gameId: string;
+    level: number;
+    score: number;
+    accuracy: number;
+    hintsUsed?: number;
+    mistakes?: number;
+    dailyId?: string | null;
+  }) => {
+    const { data } = await axios.post(`${API_BASE}/odyssey/lab/complete`, payload, authHeaders());
+    if (data.success) {
+      setOdysseyState(data.state);
+      setNeuralShards(data.neuralShards);
+      setBrainLab(prev => ({
+        ...prev,
+        labProgress: {
+          ...prev.labProgress,
+          [payload.gameId]: data.gameProgress,
+        },
+        dailyCompleted: data.dailyCompleted || prev.dailyCompleted,
+      }));
+    }
+    return data;
+  };
+
   return (
     <OdysseyContext.Provider
       value={{
@@ -205,6 +281,9 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         completeMiniGame,
         completeBossBattle,
         updateSettings,
+        brainLab,
+        refreshLabCatalog,
+        completeLabLevel,
       }}>
       {children}
     </OdysseyContext.Provider>

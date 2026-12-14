@@ -15,7 +15,10 @@ import {
   upgradePower,
   completeMiniGame,
   completeBossBattle,
-  updateSettings
+  updateSettings,
+  getBrainLabCatalog,
+  completeBrainLabLevel,
+  updateAdminLabConfig
 } from '../controllers/odysseyController.js';
 import { getClans, createClan, joinClan, getFriends, searchPlayers, addFriend } from '../controllers/socialController.js';
 import { protect, adminOnly } from '../middleware/authMiddleware.js';
@@ -55,6 +58,9 @@ router.post('/odyssey/power/upgrade', protect, upgradePower);
 router.post('/odyssey/minigame/complete', protect, completeMiniGame);
 router.post('/odyssey/boss/complete', protect, completeBossBattle);
 router.put('/odyssey/settings', protect, updateSettings);
+router.get('/odyssey/lab/catalog', protect, getBrainLabCatalog);
+router.post('/odyssey/lab/complete', protect, completeBrainLabLevel);
+router.post('/admin/lab-config', protect, adminOnly, updateAdminLabConfig);
 
 // Social & Clan Routes
 router.get('/social/clans', protect, getClans);

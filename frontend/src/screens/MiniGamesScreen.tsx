@@ -1,342 +1,322 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet, ScrollView } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import MonolithPanel from '../components/MonolithPanel';
-import NeuralGlyph from '../components/NeuralGlyph';
+import GameShell, { LabGameMeta, LabResultData } from '../games/shared/GameShell';
+import MemoryLabGame from '../games/memory/MemoryLabGame';
+import LogicLabGame from '../games/logic/LogicLabGame';
+import SpatialLabGame from '../games/spatial/SpatialLabGame';
+import NumberLabGame from '../games/number/NumberLabGame';
+import AttentionLabGame from '../games/attention/AttentionLabGame';
+import StrategyLabGame from '../games/strategy/StrategyLabGame';
+import HybridLabGame from '../games/hybrid/HybridLabGame';
 import { useOdyssey } from '../context/OdysseyContext';
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
-type MiniMode =
-  | 'sequence_recall'
-  | 'spatial_matrix'
-  | 'pattern_breaker'
-  | 'cognitive_rush'
-  | 'neural_maze'
-  | 'focus_tracker';
-
-const MODES: Array<{ id: MiniMode; code: string; glyph: string; name: string; desc: string }> = [
-  { id: 'sequence_recall', code: '01', glyph: '🧬', name: 'SEQUENCE RECALL', desc: 'Memorize and reproduce the exact symbol order.' },
-  { id: 'spatial_matrix', code: '02', glyph: '💠', name: 'SPATIAL MATRIX', desc: 'Reconstruct the highlighted grid coordinates.' },
-  { id: 'pattern_breaker', code: '03', glyph: '👁️', name: 'PATTERN BREAKER', desc: 'Locate the anomaly glyph in the 3x3 matrix.' },
-  { id: 'cognitive_rush', code: '04', glyph: '⚡', name: 'COGNITIVE RUSH', desc: 'Rapid-fire target matching under 15s pressure.' },
-  { id: 'neural_maze', code: '05', glyph: '🌀', name: 'NEURAL MAZE', desc: 'Trace the vanished synaptic path nodes.' },
-  { id: 'focus_tracker', code: '06', glyph: '🔮', name: 'FOCUS TRACKER', desc: 'Lock onto target nodes among distractors.' },
-];
-
-const SYMS = ['🧠', '⚡', '🔮', '💎', '🌀', '🧬'];
-
 const MiniGamesScreen: React.FC = () => {
-  const { completeMiniGame } = useOdyssey();
-  const [activeMode, setActiveMode] = useState<MiniMode | null>(null);
-  const [stage, setStage] = useState<'ready' | 'memorize' | 'play' | 'done'>('ready');
+  const route = useRoute<any>();
+  const { brainLab, completeLabLevel, refreshLabCatalog } = useOdyssey();
+
+  const categories = brainLab.categories || [];
+  const games: LabGameMeta[] = (brainLab.games || []).filter((g: any) => g.enabled !== false);
+  const dailyChallenges = brainLab.dailyChallenges || [];
+  const labProgress = brainLab.labProgress || {};
+  const dailyCompleted = brainLab.dailyCompleted || [];
+
+  const [selectedCat, setSelectedCat] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [activeGame, setActiveGame] = useState<LabGameMeta | null>(null);
+  const [activeDailyId, setActiveDailyId] = useState<string | null>(null);
+  const [level, setLevel] = useState(1);
+  const [phase, setPhase] = useState<'briefing' | 'playing' | 'result'>('briefing');
   const [score, setScore] = useState(0);
-  const [round, setRound] = useState(1);
-  const [targetCells, setTargetCells] = useState<number[]>([]);
-  const [pickedCells, setPickedCells] = useState<number[]>([]);
-  const [seq, setSeq] = useState<string[]>([]);
-  const [seqInput, setSeqInput] = useState<string[]>([]);
-  const [rushTarget, setRushTarget] = useState('🧠');
-  const [rushTime, setRushTime] = useState(15);
-  const [oddIdx, setOddIdx] = useState(0);
-  const [oddSyms, setOddSyms] = useState<string[]>([]);
-  const [resultMsg, setResultMsg] = useState('');
-  const startRef = useRef(Date.now());
+  const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [hintSignal, setHintSignal] = useState(0);
+  const [hintText, setHintText] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [result, setResult] = useState<LabResultData | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const finishGame = async (mode: MiniMode, finalScore: number, accuracy: number) => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setStage('done');
-    soundEngine.playVictory();
-    try {
-      const res = await completeMiniGame({
-        mode,
-        score: finalScore,
-        accuracy,
-        timeMs: Date.now() - startRef.current,
-      });
-      setResultMsg(`SCORE ${finalScore} · +${res.xpEarned} XP · +${res.shardsEarned} SHARDS`);
-    } catch {
-      setResultMsg(`SCORE ${finalScore} RECORDED`);
-    }
-  };
-
-  const launchMode = (mode: MiniMode) => {
-    soundEngine.playButton();
-    setActiveMode(mode);
-    setScore(0);
-    setRound(1);
-    setResultMsg('');
-    startRef.current = Date.now();
-
-    if (mode === 'sequence_recall') {
-      const next = Array.from({ length: 4 }, () => SYMS[Math.floor(Math.random() * SYMS.length)]);
-      setSeq(next);
-      setSeqInput([]);
-      setStage('memorize');
-      setTimeout(() => setStage('play'), 1800);
-    } else if (mode === 'spatial_matrix' || mode === 'neural_maze' || mode === 'focus_tracker') {
-      const count = mode === 'focus_tracker' ? 3 : mode === 'neural_maze' ? 5 : 4;
-      const cells = new Set<number>();
-      while (cells.size < count) {
-        cells.add(Math.floor(Math.random() * 16));
-      }
-      setTargetCells(Array.from(cells));
-      setPickedCells([]);
-      setStage('memorize');
-      setTimeout(() => setStage('play'), 1600);
-    } else if (mode === 'pattern_breaker') {
-      const base = SYMS[Math.floor(Math.random() * SYMS.length)];
-      const odd = SYMS.find(s => s !== base) || '⚡';
-      const idx = Math.floor(Math.random() * 9);
-      setOddIdx(idx);
-      setOddSyms(Array.from({ length: 9 }, (_, i) => (i === idx ? odd : base)));
-      setStage('play');
-    } else if (mode === 'cognitive_rush') {
-      setRushTarget(SYMS[Math.floor(Math.random() * SYMS.length)]);
-      setRushTime(15);
-      setStage('play');
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = setInterval(() => {
-        setRushTime(t => {
-          if (t <= 1) {
-            if (timerRef.current) clearInterval(timerRef.current);
-            return 0;
-          }
-          return t - 1;
-        });
-      }, 1000);
-    }
-  };
+  useEffect(() => {
+    refreshLabCatalog();
+  }, [refreshLabCatalog]);
 
   useEffect(() => {
-    if (activeMode === 'cognitive_rush' && stage === 'play' && rushTime === 0) {
-      finishGame('cognitive_rush', score, 85);
+    const paramGameId = route.params?.gameId;
+    if (paramGameId && games.length > 0) {
+      const found = games.find(g => g.id === paramGameId);
+      if (found) {
+        openGame(found, route.params?.level || 1, route.params?.dailyId || null);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rushTime]);
+  }, [route.params?.gameId, games.length]);
 
-  useEffect(() => () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-  }, []);
-
-  const handleGridTap = (idx: number) => {
-    if (stage !== 'play' || !activeMode) return;
-    if (pickedCells.includes(idx)) return;
-
-    if (targetCells.includes(idx)) {
-      soundEngine.playMatch(2);
-      const next = [...pickedCells, idx];
-      setPickedCells(next);
-      const nextScore = score + 100;
-      setScore(nextScore);
-      if (next.length === targetCells.length) {
-        finishGame(activeMode, nextScore + 150, 100);
+  useEffect(() => {
+    if (phase === 'playing' && activeGame?.timed && typeof timeLeft === 'number') {
+      if (timeLeft <= 0) {
+        handleComplete(Math.max(55, Math.min(95, 85 - mistakes * 8)));
+        return;
       }
-    } else {
-      soundEngine.playMismatch();
-      finishGame(activeMode, Math.max(50, score), Math.round((pickedCells.length / targetCells.length) * 100));
+      timerRef.current = setInterval(() => {
+        setTimeLeft(t => (typeof t === 'number' && t > 0 ? t - 1 : 0));
+      }, 1000);
+      return () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+      };
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, activeGame?.id, timeLeft]);
+
+  const openGame = (game: LabGameMeta, targetLvl?: number, dailyId: string | null = null) => {
+    soundEngine.playButton();
+    const prog = labProgress[game.id];
+    const startLvl = targetLvl || Math.min(game.maxLevel || 30, (prog?.highestLevel || 0) + 1);
+    setActiveGame(game);
+    setActiveDailyId(dailyId);
+    setLevel(startLvl);
+    setPhase('briefing');
+    setScore(0);
+    setMistakes(0);
+    setHintsUsed(0);
+    setHintText(null);
+    setFeedback(null);
+    setResult(null);
+  };
+
+  const startLevel = (lvlToRun = level) => {
+    if (!activeGame) return;
+    if (timerRef.current) clearInterval(timerRef.current);
+    setLevel(lvlToRun);
+    setScore(0);
+    setMistakes(0);
+    setHintsUsed(0);
+    setHintText(null);
+    setFeedback(null);
+    setTimeLeft(activeGame.timed ? activeGame.durationSec : null);
+    setPhase('playing');
+  };
+
+  const handleComplete = async (accuracy: number) => {
+    if (!activeGame || phase !== 'playing') return;
+    if (timerRef.current) clearInterval(timerRef.current);
+    setPhase('result');
+    soundEngine.playVictory();
+    const penaltyFactor = Math.max(0.5, 1 - hintsUsed * 0.15);
+    const finalScore = Math.max(50, Math.round(score * penaltyFactor));
+    try {
+      const res = await completeLabLevel({
+        gameId: activeGame.id,
+        level,
+        score: finalScore,
+        accuracy,
+        hintsUsed,
+        mistakes,
+        dailyId: activeDailyId,
+      });
+      setResult({
+        score: finalScore,
+        accuracy,
+        stars: res.stars || 2,
+        xpEarned: res.xpEarned || 60,
+        shardsEarned: res.shardsEarned || 12,
+        isFirstClear: Boolean(res.isFirstClear),
+        dailyBonusGranted: Boolean(res.dailyBonusGranted),
+        tier: res.tier,
+      });
+    } catch {
+      setResult({
+        score: finalScore,
+        accuracy,
+        stars: 2,
+        xpEarned: 50,
+        shardsEarned: 10,
+        isFirstClear: true,
+      });
     }
   };
 
-  const activeMeta = MODES.find(m => m.id === activeMode);
+  if (activeGame) {
+    const catMeta = categories.find((c: any) => c.id === activeGame.category);
+    const accent = catMeta?.accent || COLORS.primary;
+    const envName = catMeta?.environment || activeGame.category;
+    const prog = labProgress[activeGame.id] || {};
+
+    const playProps = {
+      gameId: activeGame.id,
+      level,
+      hintSignal,
+      onScoreDelta: (delta: number) => setScore(s => s + delta),
+      onMistake: () => setMistakes(m => m + 1),
+      onHintText: (txt: string) => setHintText(txt),
+      onFeedback: (text: string, ok: boolean) => setFeedback({ text, ok }),
+      onComplete: handleComplete,
+    };
+
+    return (
+      <GameShell
+        game={activeGame}
+        accent={accent}
+        environmentName={envName}
+        level={level}
+        onSelectLevel={setLevel}
+        highestCleared={prog.highestLevel || 0}
+        phase={phase}
+        score={score}
+        mistakes={mistakes}
+        timeLeft={timeLeft}
+        hintText={hintText}
+        hintsUsed={hintsUsed}
+        feedback={feedback}
+        result={result}
+        onStart={() => startLevel(level)}
+        onHint={() => {
+          setHintsUsed(h => h + 1);
+          setHintSignal(s => s + 1);
+        }}
+        onReplay={() => startLevel(level)}
+        onNextLevel={() => {
+          const next = Math.min(activeGame.maxLevel || 30, level + 1);
+          startLevel(next);
+        }}
+        onExit={() => {
+          if (timerRef.current) clearInterval(timerRef.current);
+          setActiveGame(null);
+        }}>
+        {activeGame.category === 'memory' && <MemoryLabGame {...playProps} />}
+        {activeGame.category === 'logic' && <LogicLabGame {...playProps} />}
+        {activeGame.category === 'spatial' && <SpatialLabGame {...playProps} />}
+        {activeGame.category === 'number' && <NumberLabGame {...playProps} />}
+        {activeGame.category === 'attention' && <AttentionLabGame {...playProps} />}
+        {activeGame.category === 'strategy' && <StrategyLabGame {...playProps} />}
+        {activeGame.category === 'hybrid' && <HybridLabGame {...playProps} />}
+      </GameShell>
+    );
+  }
+
+  const filteredGames = games.filter(g => {
+    const matchesCat = selectedCat === 'all' || g.category === selectedCat;
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      g.name.toLowerCase().includes(q) ||
+      g.skill.toLowerCase().includes(q) ||
+      g.category.toLowerCase().includes(q);
+    return matchesCat && matchesSearch;
+  });
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        <View style={styles.headerBlock}>
-          <Text style={styles.kicker}>CALIBRATION MODULES // 06 PROTOCOLS</Text>
-          <Text style={styles.title}>Cognitive Training Lab</Text>
-          <Text style={styles.subtitle}>
-            Specialized micro-drills engineered to sharpen distinct neural axes.
+        <View style={styles.header}>
+          <Text style={styles.kicker}>COGNITIVE ADVENTURE PLATFORM // 35 INTERACTIVE GAMES</Text>
+          <Text style={styles.title}>Neural Brain Lab</Text>
+          <Text style={styles.sub}>
+            Master 6 cognitive disciplines and Hybrid Gauntlets across 30 progressive levels each.
           </Text>
         </View>
 
-        {!activeMode ? (
-          <View style={styles.gridList}>
-            {MODES.map(m => (
-              <MonolithPanel key={m.id} style={styles.modeCard}>
-                <View style={styles.modeTop}>
-                  <Text style={styles.modeCode}>MODULE {m.code}</Text>
-                  <NeuralGlyph symbol={m.glyph} size={22} color={COLORS.cyan} />
-                </View>
-                <Text style={styles.modeName}>{m.name}</Text>
-                <Text style={styles.modeDesc}>{m.desc}</Text>
-                <TouchableOpacity style={styles.playBtn} onPress={() => launchMode(m.id)}>
-                  <Text style={styles.playText}>INITIATE →</Text>
-                </TouchableOpacity>
-              </MonolithPanel>
-            ))}
-          </View>
-        ) : (
-          <MonolithPanel style={styles.arenaCard}>
-            <View style={styles.arenaHeader}>
-              <View>
-                <Text style={styles.kicker}>MODULE {activeMeta?.code}</Text>
-                <Text style={styles.arenaTitle}>{activeMeta?.name}</Text>
-              </View>
-              <View style={styles.scoreBadge}>
-                <Text style={styles.scoreLabel}>SCORE</Text>
-                <Text style={styles.arenaScore}>{score}</Text>
-              </View>
+        {/* Daily Brain Challenges */}
+        {dailyChallenges.length > 0 && (
+          <MonolithPanel style={styles.dailyPanel} accentColor={COLORS.volt}>
+            <View style={styles.dailyHeader}>
+              <Text style={[TYPE.micro, { color: COLORS.volt }]}>DAILY BRAIN CHALLENGES</Text>
+              <Text style={styles.dailyCount}>
+                {dailyCompleted.length}/{dailyChallenges.length} COMPLETED
+              </Text>
             </View>
-
-            {activeMode === 'sequence_recall' && stage !== 'done' && (
-              <>
-                <Text style={styles.hint}>
-                  {stage === 'memorize'
-                    ? 'OBSERVE AND ENCODE SEQUENCE…'
-                    : `REPRODUCE IN ORDER [${seqInput.length}/${seq.length}]`}
-                </Text>
-                <View style={styles.seqRow}>
-                  {(stage === 'memorize' ? seq : seq.map((_, i) => seqInput[i] || '')).map((s, i) => (
-                    <View key={i} style={[styles.seqSlot, s ? styles.seqSlotActive : null]}>
-                      {s ? (
-                        <NeuralGlyph symbol={s} size={26} color={stage === 'memorize' ? COLORS.cyan : COLORS.volt} />
-                      ) : (
-                        <Text style={styles.seqPlaceholder}>—</Text>
-                      )}
-                    </View>
-                  ))}
-                </View>
-                <View style={styles.symPad}>
-                  {SYMS.map(s => (
-                    <TouchableOpacity
-                      key={s}
-                      disabled={stage !== 'play'}
-                      style={[styles.symBtn, stage !== 'play' && styles.disabled]}
-                      onPress={() => {
-                        const expected = seq[seqInput.length];
-                        if (s === expected) {
-                          soundEngine.playMatch(2);
-                          const next = [...seqInput, s];
-                          setSeqInput(next);
-                          setScore(sc => sc + 80);
-                          if (next.length === seq.length) {
-                            finishGame('sequence_recall', score + 180, 100);
-                          }
-                        } else {
-                          soundEngine.playMismatch();
-                          finishGame('sequence_recall', Math.max(40, score), Math.round((seqInput.length / seq.length) * 100));
-                        }
-                      }}>
-                      <NeuralGlyph symbol={s} size={28} color={COLORS.textPrimary} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </>
-            )}
-
-            {(activeMode === 'spatial_matrix' || activeMode === 'neural_maze' || activeMode === 'focus_tracker') && stage !== 'done' && (
-              <>
-                <Text style={styles.hint}>
-                  {stage === 'memorize'
-                    ? 'MEMORIZE ILLUMINATED COORDINATES…'
-                    : `SELECT ALL ${targetCells.length} TARGET NODES`}
-                </Text>
-                <View style={styles.matrix4x4}>
-                  {Array.from({ length: 16 }, (_, idx) => {
-                    const isTarget = targetCells.includes(idx);
-                    const isPicked = pickedCells.includes(idx);
-                    const lit = (stage === 'memorize' && isTarget) || isPicked;
-                    return (
-                      <TouchableOpacity
-                        key={idx}
-                        disabled={stage !== 'play'}
-                        onPress={() => handleGridTap(idx)}
-                        style={[styles.cell, lit && styles.cellLit]}>
-                        {lit ? (
-                          <NeuralGlyph symbol="💠" size={24} color={COLORS.cyan} />
-                        ) : (
-                          <Text style={styles.cellIdx}>{idx < 9 ? `0${idx + 1}` : `${idx + 1}`}</Text>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </>
-            )}
-
-            {activeMode === 'pattern_breaker' && stage !== 'done' && (
-              <>
-                <Text style={styles.hint}>ROUND 0{round}/03 · ISOLATE THE ANOMALY GLYPH</Text>
-                <View style={styles.matrix3x3}>
-                  {oddSyms.map((s, idx) => (
-                    <TouchableOpacity
-                      key={idx}
-                      style={styles.cell3}
-                      onPress={() => {
-                        if (idx === oddIdx) {
-                          soundEngine.playMatch(round);
-                          const nextScore = score + 120;
-                          setScore(nextScore);
-                          if (round >= 3) {
-                            finishGame('pattern_breaker', nextScore, 100);
-                          } else {
-                            setRound(r => r + 1);
-                            const base = SYMS[Math.floor(Math.random() * SYMS.length)];
-                            const odd = SYMS.find(x => x !== base) || '⚡';
-                            const ni = Math.floor(Math.random() * 9);
-                            setOddIdx(ni);
-                            setOddSyms(Array.from({ length: 9 }, (_, i) => (i === ni ? odd : base)));
-                          }
-                        } else {
-                          soundEngine.playMismatch();
-                          finishGame('pattern_breaker', Math.max(40, score), 65);
-                        }
-                      }}>
-                      <NeuralGlyph symbol={s} size={30} color={COLORS.textPrimary} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </>
-            )}
-
-            {activeMode === 'cognitive_rush' && stage !== 'done' && (
-              <>
-                <View style={styles.rushTargetRow}>
-                  <Text style={styles.hint}>T-{rushTime}S · MATCH TARGET:</Text>
-                  <View style={styles.rushTargetBox}>
-                    <NeuralGlyph symbol={rushTarget} size={28} color={COLORS.volt} />
-                  </View>
-                </View>
-                <View style={styles.symPad}>
-                  {SYMS.map(s => (
-                    <TouchableOpacity
-                      key={s}
-                      style={styles.symBtn}
-                      onPress={() => {
-                        if (s === rushTarget) {
-                          soundEngine.playMatch(2);
-                          setScore(sc => sc + 60);
-                          setRushTarget(SYMS[Math.floor(Math.random() * SYMS.length)]);
-                        } else {
-                          soundEngine.playMismatch();
-                        }
-                      }}>
-                      <NeuralGlyph symbol={s} size={28} color={COLORS.textPrimary} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </>
-            )}
-
-            {stage === 'done' && (
-              <View style={styles.doneBox}>
-                <Text style={styles.doneKicker}>CALIBRATION COMPLETE</Text>
-                <Text style={styles.doneScore}>{score}</Text>
-                <Text style={styles.doneText}>{resultMsg}</Text>
-                <View style={styles.btnRow}>
-                  <TouchableOpacity style={styles.playBtn} onPress={() => launchMode(activeMode)}>
-                    <Text style={styles.playText}>REPLAY →</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dailyRow}>
+              {dailyChallenges.map((dc: any) => {
+                const done = dailyCompleted.includes(dc.dailyId);
+                const gameObj = games.find(g => g.id === dc.gameId);
+                return (
+                  <TouchableOpacity
+                    key={dc.dailyId}
+                    disabled={!gameObj}
+                    onPress={() => gameObj && openGame(gameObj, dc.targetLevel, dc.dailyId)}
+                    style={[styles.dailyCard, done && styles.dailyCardDone]}>
+                    <Text style={styles.dailyCat}>{dc.category.toUpperCase()} · L{dc.targetLevel}</Text>
+                    <Text style={styles.dailyName}>{dc.name}</Text>
+                    <Text style={styles.dailyReward}>
+                      {done ? '✓ BONUS CLAIMED' : `+${dc.bonusXp} XP · +${dc.bonusShards} SHARDS`}
+                    </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.backBtn} onPress={() => setActiveMode(null)}>
-                    <Text style={styles.backText}>ALL MODULES</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
+                );
+              })}
+            </ScrollView>
           </MonolithPanel>
         )}
+
+        {/* Search & Category Filter */}
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search brain games, skills, or categories…"
+          placeholderTextColor={COLORS.textMuted}
+          value={search}
+          onChangeText={setSearch}
+        />
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+          <TouchableOpacity
+            style={[styles.catPill, selectedCat === 'all' && styles.catPillActive]}
+            onPress={() => setSelectedCat('all')}>
+            <Text style={[styles.catText, selectedCat === 'all' && styles.catTextActive]}>ALL ({games.length})</Text>
+          </TouchableOpacity>
+          {categories.map((cat: any) => {
+            const active = selectedCat === cat.id;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                style={[styles.catPill, active && { backgroundColor: cat.accent, borderColor: cat.accent }]}
+                onPress={() => {
+                  soundEngine.playButton();
+                  setSelectedCat(cat.id);
+                }}>
+                <Text style={[styles.catText, active && styles.catTextActive]}>
+                  {cat.code} {cat.name.toUpperCase()}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Game Discovery Grid */}
+        <View style={styles.gameGrid}>
+          {filteredGames.map(g => {
+            const cat = categories.find((c: any) => c.id === g.category);
+            const accent = cat?.accent || COLORS.primary;
+            const prog = labProgress[g.id];
+            return (
+              <MonolithPanel key={g.id} style={styles.gameCard} accentColor={accent}>
+                <View style={styles.cardTop}>
+                  <Text style={[styles.cardCat, { color: accent }]}>
+                    {cat?.name?.toUpperCase() || g.category.toUpperCase()}
+                  </Text>
+                  <Text style={styles.cardBest}>
+                    {prog?.highestLevel ? `LVL ${prog.highestLevel}/30` : 'NEW'}
+                  </Text>
+                </View>
+                <Text style={styles.cardTitle}>{g.name}</Text>
+                <Text style={styles.cardSkill}>{g.skill}</Text>
+                <Text style={styles.cardDesc} numberOfLines={2}>{g.objective}</Text>
+                <View style={styles.cardFooter}>
+                  <Text style={styles.cardMeta}>
+                    {g.timed ? `⏱ ${g.durationSec}s` : '♟ Strategic'} · Best {prog?.bestScore || 0}
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.launchBtn, { backgroundColor: accent }]}
+                    onPress={() => openGame(g)}>
+                    <Text style={styles.launchText}>PLAY →</Text>
+                  </TouchableOpacity>
+                </View>
+              </MonolithPanel>
+            );
+          })}
+        </View>
       </View>
     </ScrollView>
   );
@@ -344,131 +324,71 @@ const MiniGamesScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 40 },
+  scroll: { padding: 16, paddingBottom: 48 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
-  headerBlock: { gap: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
+  header: { gap: 4 },
   kicker: { ...TYPE.micro, color: COLORS.primary },
-  title: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 26 },
-  subtitle: { color: COLORS.textSecondary, fontSize: 13 },
-  gridList: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  modeCard: { minWidth: 270, flex: 1, gap: 10 },
-  modeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  modeCode: { ...TYPE.micro, color: COLORS.textMuted },
-  modeName: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 16 },
-  modeDesc: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 18, minHeight: 36 },
-  playBtn: {
-    flex: 1,
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.sm,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playText: { ...TYPE.micro, color: '#090A0F', fontWeight: '900', fontSize: 12 },
-  backBtn: {
-    flex: 1,
-    backgroundColor: COLORS.surfaceSolid,
+  title: { ...TYPE.heading, fontSize: 28, color: COLORS.textPrimary },
+  sub: { color: COLORS.textSecondary, fontSize: 13 },
+  dailyPanel: { gap: 10 },
+  dailyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dailyCount: { ...TYPE.mono, fontSize: 11, color: COLORS.volt, fontWeight: '800' },
+  dailyRow: { gap: 10 },
+  dailyCard: {
+    width: 195,
+    backgroundColor: COLORS.bg,
     borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.sm,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    gap: 4,
   },
-  backText: { ...TYPE.micro, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
-  arenaCard: { gap: 18, alignItems: 'center', padding: 22 },
-  arenaHeader: {
-    width: '100%',
+  dailyCardDone: { borderColor: COLORS.primary, opacity: 0.78 },
+  dailyCat: { ...TYPE.micro, fontSize: 9, color: COLORS.cyan },
+  dailyName: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '800' },
+  dailyReward: { ...TYPE.mono, fontSize: 10, color: COLORS.volt, fontWeight: '800' },
+  searchInput: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    color: COLORS.textPrimary,
+    fontSize: 13,
+  },
+  catRow: { gap: 8, paddingVertical: 2 },
+  catPill: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  catPillActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  catText: { ...TYPE.micro, fontSize: 10, color: COLORS.textSecondary },
+  catTextActive: { color: '#FFFFFF', fontWeight: '900' },
+  gameGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  gameCard: { flex: 1, minWidth: 270, gap: 8 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cardCat: { ...TYPE.micro, fontSize: 10 },
+  cardBest: { ...TYPE.mono, fontSize: 10, color: COLORS.volt, fontWeight: '800' },
+  cardTitle: { ...TYPE.heading, fontSize: 18, color: COLORS.textPrimary },
+  cardSkill: { color: COLORS.cyan, fontSize: 12, fontWeight: '700' },
+  cardDesc: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 17, minHeight: 34 },
+  cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    paddingBottom: 12,
+    marginTop: 4,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
   },
-  arenaTitle: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 18, marginTop: 2 },
-  scoreBadge: {
-    borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.xs,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: COLORS.surfaceSolid,
-    alignItems: 'flex-end',
-  },
-  scoreLabel: { ...TYPE.micro, fontSize: 9, color: COLORS.textMuted },
-  arenaScore: { ...TYPE.mono, color: COLORS.volt, fontSize: 18, fontWeight: '900' },
-  hint: { ...TYPE.micro, color: COLORS.cyan, fontSize: 11, textAlign: 'center' },
-  seqRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center' },
-  seqSlot: {
-    width: 48,
-    height: 48,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.xs,
-    backgroundColor: COLORS.surfaceSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  seqSlotActive: { borderColor: COLORS.cyan },
-  seqPlaceholder: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 16 },
-  symPad: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 300 },
-  symBtn: {
-    width: 82,
-    height: 68,
-    backgroundColor: COLORS.surfaceSolid,
-    borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disabled: { opacity: 0.4 },
-  matrix4x4: { flexDirection: 'row', flexWrap: 'wrap', width: 276, gap: 8 },
-  cell: {
-    width: 63,
-    height: 63,
-    borderRadius: RADIUS.xs,
-    backgroundColor: COLORS.surfaceSolid,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cellLit: {
-    backgroundColor: 'rgba(56, 189, 248, 0.14)',
-    borderColor: COLORS.cyan,
-  },
-  cellIdx: { ...TYPE.micro, fontSize: 9, color: COLORS.textMuted },
-  matrix3x3: { flexDirection: 'row', flexWrap: 'wrap', width: 246, gap: 9 },
-  cell3: {
-    width: 76,
-    height: 76,
-    borderRadius: RADIUS.sm,
-    backgroundColor: COLORS.surfaceSolid,
-    borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rushTargetRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rushTargetBox: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.xs,
-    borderWidth: 1,
-    borderColor: COLORS.volt,
-    backgroundColor: COLORS.surfaceSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  doneBox: { alignItems: 'center', gap: 12, width: '100%', paddingVertical: 8 },
-  doneKicker: { ...TYPE.micro, color: COLORS.volt },
-  doneScore: { ...TYPE.display, fontSize: 48, color: COLORS.textPrimary },
-  doneText: { ...TYPE.mono, color: COLORS.cyan, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  btnRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 380, marginTop: 6 },
+  cardMeta: { ...TYPE.mono, fontSize: 11, color: COLORS.textMuted },
+  launchBtn: { borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 8 },
+  launchText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900', letterSpacing: 0.8 },
 });
 
 export default MiniGamesScreen;

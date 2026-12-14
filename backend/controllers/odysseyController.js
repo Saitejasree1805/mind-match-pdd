@@ -7,6 +7,13 @@ import {
   fallbackSectorProgress,
   auditLogsFallback
 } from '../config/db.js';
+import {
+  LAB_CATEGORIES,
+  getConfiguredGames,
+  getLevelTier,
+  getDailyBrainChallenges,
+  labOverrides
+} from '../services/brainLabCatalog.js';
 
 export const STORY_CHAPTERS = [
   {
@@ -612,6 +619,154 @@ export const updateSettings = async (req, res) => {
     const nextSettings = { ...(current.settings || {}), ...req.body };
     const state = await saveOdysseyState(req.user._id, { settings: nextSettings });
     res.json({ success: true, state });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getBrainLabCatalog = async (req, res) => {
+  try {
+    const current = await getOrCreateOdysseyState(req.user._id);
+    const progress = current.missions_progress || {};
+    const today = new Date().toISOString().slice(0, 10);
+    const dailyRecord = progress.dailyLabCompleted?.date === today
+      ? progress.dailyLabCompleted
+      : { date: today, completedIds: [] };
+
+    res.json({
+      success: true,
+      categories: LAB_CATEGORIES,
+      games: getConfiguredGames(),
+      dailyChallenges: getDailyBrainChallenges(),
+      labProgress: progress.labProgress || {},
+      dailyCompleted: dailyRecord.completedIds || [],
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const completeBrainLabLevel = async (req, res) => {
+  try {
+    const {
+      gameId,
+      level = 1,
+      score = 0,
+      accuracy = 100,
+      hintsUsed = 0,
+      mistakes = 0,
+      dailyId = null,
+    } = req.body;
+
+    const games = getConfiguredGames();
+    const game = games.find(g => g.id === gameId);
+    if (!game) {
+      return res.status(404).json({ success: false, message: 'Brain game not found' });
+    }
+    if (!game.enabled) {
+      return res.status(403).json({ success: false, message: 'This training module is currently disabled by admin' });
+    }
+
+    const clampedLevel = Math.max(1, Math.min(game.maxLevel || 30, Number(level) || 1));
+    const current = await getOrCreateOdysseyState(req.user._id);
+    const progress = { ...(current.missions_progress || {}) };
+    const labProgress = { ...(progress.labProgress || {}) };
+    const gameProg = labProgress[gameId] || { highestLevel: 0, bestScore: 0, starsByLevel: {}, totalClears: 0 };
+
+    const stars = accuracy >= 90 && hintsUsed === 0 && mistakes <= 1 ? 3 : accuracy >= 70 ? 2 : 1;
+    const prevStars = gameProg.starsByLevel?.[clampedLevel] || 0;
+    const isFirstClear = prevStars === 0;
+
+    const tier = getLevelTier(clampedLevel);
+    const mult = game.rewardMultiplier || 1;
+    let xpEarned = isFirstClear
+      ? Math.round((tier.xpBase + clampedLevel * 4) * mult)
+      : Math.round(tier.xpBase * 0.2);
+    let shardsEarned = isFirstClear
+      ? Math.round((tier.shardBase + stars * 2) * mult)
+      : 0;
+
+    const today = new Date().toISOString().slice(0, 10);
+    const dailyRecord = progress.dailyLabCompleted?.date === today
+      ? { date: today, completedIds: [...(progress.dailyLabCompleted.completedIds || [])] }
+      : { date: today, completedIds: [] };
+
+    let dailyBonusGranted = false;
+    if (dailyId && !dailyRecord.completedIds.includes(dailyId)) {
+      const dailyList = getDailyBrainChallenges();
+      const match = dailyList.find(d => d.dailyId === dailyId && d.gameId === gameId);
+      if (match) {
+        dailyRecord.completedIds.push(dailyId);
+        xpEarned += match.bonusXp;
+        shardsEarned += match.bonusShards;
+        dailyBonusGranted = true;
+      }
+    }
+
+    labProgress[gameId] = {
+      highestLevel: Math.max(gameProg.highestLevel || 0, clampedLevel),
+      bestScore: Math.max(gameProg.bestScore || 0, Math.round(score)),
+      starsByLevel: {
+        ...(gameProg.starsByLevel || {}),
+        [clampedLevel]: Math.max(prevStars, stars),
+      },
+      totalClears: (gameProg.totalClears || 0) + 1,
+    };
+
+    progress.labProgress = labProgress;
+    progress.dailyLabCompleted = dailyRecord;
+    progress.minigames = (progress.minigames || 0) + 1;
+
+    const newShards = shardsEarned > 0 ? await addShards(req.user._id, shardsEarned) : await addShards(req.user._id, 0);
+    const state = await saveOdysseyState(req.user._id, {
+      xp: current.xp + xpEarned,
+      season_xp: current.season_xp + xpEarned,
+      missions_progress: progress,
+    });
+
+    res.json({
+      success: true,
+      gameId,
+      level: clampedLevel,
+      tier: tier.tier,
+      stars,
+      isFirstClear,
+      dailyBonusGranted,
+      xpEarned,
+      shardsEarned,
+      neuralShards: newShards,
+      gameProgress: labProgress[gameId],
+      dailyCompleted: dailyRecord.completedIds,
+      state,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const updateAdminLabConfig = async (req, res) => {
+  try {
+    const { gameId, enabled, rewardMultiplier } = req.body;
+    const base = getConfiguredGames().find(g => g.id === gameId);
+    if (!base) {
+      return res.status(404).json({ success: false, message: 'Game not found' });
+    }
+    labOverrides[gameId] = {
+      ...(labOverrides[gameId] || {}),
+      ...(typeof enabled === 'boolean' ? { enabled } : {}),
+      ...(typeof rewardMultiplier === 'number' ? { rewardMultiplier: Math.max(0.5, Math.min(3, rewardMultiplier)) } : {}),
+    };
+    const logEntry = {
+      actor_id: req.user._id,
+      action: `LAB_CONFIG_${gameId.toUpperCase()}`,
+      details: labOverrides[gameId],
+      created_at: new Date().toISOString(),
+    };
+    auditLogsFallback.unshift(logEntry);
+    if (hasOdysseyTables) {
+      await supabase.from('audit_logs').insert(logEntry);
+    }
+    res.json({ success: true, games: getConfiguredGames() });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

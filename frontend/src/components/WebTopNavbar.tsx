@@ -7,10 +7,10 @@ import { soundEngine } from '../utils/soundEngine';
 import NeuralGlyph from './NeuralGlyph';
 
 const TAB_META: Record<string, { sym: string; label: string }> = {
-  NeuralCommand: { sym: '🧠', label: 'Hub' },
+  NeuralCommand: { sym: '🧠', label: 'Home' },
   Expedition: { sym: '🌀', label: 'Worlds' },
   CyberArena: { sym: '⚡', label: 'Arena' },
-  NeuralLab: { sym: '💎', label: 'Lab' },
+  NeuralLab: { sym: '💎', label: 'Brain Lab' },
   Profile: { sym: '🛡️', label: 'Profile' },
 };
 
@@ -28,11 +28,11 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
           }}
           style={styles.brand}>
           <View style={styles.brandOrb}>
-            <NeuralGlyph symbol="🧠" size={16} color="#040614" />
+            <NeuralGlyph symbol="🧠" size={16} color="#FFFFFF" />
           </View>
           <View>
-            <Text style={styles.brandText}>MIND MATCH</Text>
-            <Text style={styles.brandSub}>AETHERIUM OS</Text>
+            <Text style={styles.brandText}>Mind Match</Text>
+            <Text style={styles.brandSub}>Cognitive Studio</Text>
           </View>
         </TouchableOpacity>
 
@@ -52,7 +52,7 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
                 <NeuralGlyph
                   symbol={meta.sym}
                   size={14}
-                  color={focused ? '#040614' : COLORS.textSecondary}
+                  color={focused ? '#FFFFFF' : COLORS.textSecondary}
                 />
                 <Text style={[styles.linkText, focused && styles.linkTextActive]}>{meta.label}</Text>
               </TouchableOpacity>
@@ -63,10 +63,10 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
         <View style={styles.right}>
           <View style={styles.userPill}>
             <Text style={styles.userName}>{user?.username}</Text>
-            <Text style={styles.userPts}>{user?.stats?.points || 0} PTS</Text>
+            <Text style={styles.userPts}>{user?.stats?.points || 0} pts</Text>
           </View>
           <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-            <Text style={styles.logoutText}>LOGOUT</Text>
+            <Text style={styles.logoutText}>Sign Out</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: 18,
     paddingTop: 12,
-    paddingBottom: 4,
+    paddingBottom: 6,
   },
   capsule: {
     width: '100%',
@@ -88,9 +88,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.glassStrong,
-    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderBottomWidth: 3,
     borderColor: COLORS.border,
+    borderBottomColor: '#CBD5E1',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -98,20 +100,20 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandOrb: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandText: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
-  brandSub: { ...TYPE.mono, color: COLORS.cyan, fontSize: 9, fontWeight: '800' },
+  brandText: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '900', letterSpacing: -0.3 },
+  brandSub: { color: COLORS.textMuted, fontSize: 10, fontWeight: '700' },
   links: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(4, 6, 20, 0.55)',
+    gap: 4,
+    backgroundColor: COLORS.bg,
     borderRadius: RADIUS.pill,
     padding: 4,
   },
@@ -128,29 +130,29 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   linkTextActive: {
-    color: '#040614',
-    fontWeight: '900',
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   userPill: {
     alignItems: 'flex-end',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
   },
   userName: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '800' },
-  userPts: { ...TYPE.mono, color: COLORS.volt, fontSize: 10, fontWeight: '800' },
+  userPts: { ...TYPE.mono, color: COLORS.primary, fontSize: 11, fontWeight: '800' },
   logoutBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255, 71, 126, 0.45)',
-    backgroundColor: 'rgba(255, 71, 126, 0.12)',
+    borderColor: '#FECDD3',
+    backgroundColor: '#FFF1F2',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  logoutText: { color: COLORS.danger, fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
+  logoutText: { color: COLORS.danger, fontSize: 11, fontWeight: '800' },
 });
 
 export default WebTopNavbar;

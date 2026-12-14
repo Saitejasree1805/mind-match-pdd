@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.xs, alignItems: 'center' },
   btnPrimary: { backgroundColor: COLORS.primary },
   btnSecondary: { borderWidth: 1, borderColor: COLORS.borderHighlight },
-  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12 },
+  btnTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
   btnTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
   savingText: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10, textAlign: 'center' },
 });

@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     alignItems: 'center',
   },
-  ctaText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
+  ctaText: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
 });
 
 export default StoryCinematicModal;

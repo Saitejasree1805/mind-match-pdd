@@ -90,7 +90,7 @@ export const connectDB = async () => {
   if (!odysseyErr) {
     hasOdysseyTables = true;
   } else {
-    console.warn('⚠️ Odyssey expansion tables not yet migrated; using safe in-memory fallback until supabase_odyssey_migration.sql is run.');
+    console.warn('⚠️ Odyssey expansion tables not yet migrated; using safe in-memory fallback until supabase_schema.sql is run.');
   }
 
   supabase = client;

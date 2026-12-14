@@ -1,41 +1,41 @@
 import { Platform } from 'react-native';
 
 export const COLORS = {
-  // Deep Bioluminescent Abyss
-  bg: '#040614',
-  bgSecondary: '#080D24',
-  surface: 'rgba(15, 22, 50, 0.78)',
-  surfaceSolid: '#0F1632',
-  surfaceElevated: '#17214A',
-  glass: 'rgba(18, 27, 62, 0.72)',
-  glassStrong: 'rgba(24, 35, 78, 0.90)',
-  glassDark: 'rgba(4, 6, 20, 0.92)',
+  // Clean Daylight Studio Canvas
+  bg: '#F4F6FB',
+  bgSecondary: '#FFFFFF',
+  surface: '#FFFFFF',
+  surfaceSolid: '#FFFFFF',
+  surfaceElevated: '#EEF2FF',
+  glass: 'rgba(255, 255, 255, 0.92)',
+  glassStrong: '#FFFFFF',
+  glassDark: '#E2E8F0',
 
-  // Prismatic Borders
-  border: 'rgba(130, 170, 255, 0.18)',
-  borderHighlight: 'rgba(0, 255, 163, 0.42)',
+  // Crisp Tactile Borders
+  border: '#E2E8F0',
+  borderHighlight: '#C7D2FE',
 
-  // Chromatic Prismatic Accents
-  primary: '#00FFA3', // Electric Mint CTA
-  volt: '#FFB800', // Solar Amber
-  cyan: '#00E5FF', // Plasma Cyan
-  pink: '#A855F7', // Hyper Violet
-  gold: '#FFD166',
-  success: '#00FFA3',
-  danger: '#FF477E',
+  // Vibrant Studio Game Accents
+  primary: '#4F46E5', // Electric Indigo CTA
+  volt: '#F59E0B', // Warm Amber
+  cyan: '#0EA5E9', // Ocean Sky
+  pink: '#8B5CF6', // Royal Violet
+  gold: '#F59E0B',
+  success: '#10B981', // Emerald
+  danger: '#F43F5E', // Coral Rose
 
-  // Typography
-  textPrimary: '#F5F8FF',
-  textSecondary: '#A3B3D9',
-  textMuted: '#63749E',
+  // High-Contrast Ink Typography
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#94A3B8',
 };
 
 export const RADIUS = {
   xs: 8,
   sm: 12,
   md: 16,
-  lg: 22,
-  xl: 28,
+  lg: 20,
+  xl: 26,
   pill: 999,
 };
 
@@ -49,7 +49,7 @@ export const TYPE = {
   micro: {
     fontSize: 11,
     fontWeight: '800' as const,
-    letterSpacing: 1.2,
+    letterSpacing: 0.9,
     textTransform: 'uppercase' as const,
     color: COLORS.textSecondary,
   },
@@ -58,10 +58,10 @@ export const TYPE = {
     fontVariant: ['tabular-nums'] as ['tabular-nums'],
   },
   display: {
-    fontSize: 42,
+    fontSize: 40,
     fontWeight: '900' as const,
-    letterSpacing: -1.2,
-    lineHeight: 46,
+    letterSpacing: -1,
+    lineHeight: 44,
     color: COLORS.textPrimary,
     fontVariant: ['tabular-nums'] as ['tabular-nums'],
   },
@@ -75,7 +75,8 @@ export const TYPE = {
 
 export const GLASS_CARD = {
   backgroundColor: COLORS.surface,
-  borderWidth: 1,
+  borderWidth: 1.5,
+  borderBottomWidth: 4,
   borderColor: COLORS.border,
   borderRadius: RADIUS.lg,
 };

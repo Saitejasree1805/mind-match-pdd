@@ -19,11 +19,12 @@ import { Difficulty } from '../hooks/useGame';
 
 const AdminScreen: React.FC = () => {
   const { authHeaders, addToast } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'users' | 'events' | 'telemetry'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'events' | 'telemetry' | 'lab'>('overview');
   const [metrics, setMetrics] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [telemetry, setTelemetry] = useState<any>(null);
+  const [labGames, setLabGames] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [eventType, setEventType] = useState('DOUBLE_SHARD_WEEKEND');
@@ -40,11 +41,12 @@ const AdminScreen: React.FC = () => {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [ov, us, ev, tel] = await Promise.all([
+      const [ov, us, ev, tel, lab] = await Promise.all([
         axios.get(`${API_BASE}/admin/overview`, authHeaders()),
         axios.get(`${API_BASE}/admin/users`, authHeaders()),
         axios.get(`${API_BASE}/admin/events`, authHeaders()),
         axios.get(`${API_BASE}/admin/telemetry`, authHeaders()),
+        axios.get(`${API_BASE}/odyssey/lab/catalog`, authHeaders()),
       ]);
       if (ov.data.success) {
         setMetrics(ov.data.metrics);
@@ -57,6 +59,9 @@ const AdminScreen: React.FC = () => {
       }
       if (tel.data.success) {
         setTelemetry(tel.data);
+      }
+      if (lab.data.success) {
+        setLabGames(lab.data.games || []);
       }
     } catch {
       addToast('Failed to load admin data.', 'error');
@@ -197,6 +202,9 @@ const AdminScreen: React.FC = () => {
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, tab === 'telemetry' && styles.tabActive]} onPress={() => setTab('telemetry')}>
             <Text style={[styles.tabText, tab === 'telemetry' && styles.tabTextActive]}>04 TELEMETRY</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.tab, tab === 'lab' && styles.tabActive]} onPress={() => setTab('lab')}>
+            <Text style={[styles.tabText, tab === 'lab' && styles.tabTextActive]}>05 BRAIN LAB</Text>
           </TouchableOpacity>
         </View>
 
@@ -342,6 +350,56 @@ const AdminScreen: React.FC = () => {
             ))}
           </View>
         )}
+
+        {tab === 'lab' && (
+          <View style={styles.usersList}>
+            {labGames.map(g => (
+              <View key={g.id} style={styles.userRow}>
+                <View style={styles.flex1}>
+                  <Text style={styles.userName}>
+                    {g.name} · [{g.category.toUpperCase()}]
+                  </Text>
+                  <Text style={styles.userMeta}>
+                    {g.enabled ? 'ENABLED' : 'DISABLED'} · {g.rewardMultiplier || 1}x REWARDS
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.diffBtn}
+                  onPress={async () => {
+                    const nextMult = (g.rewardMultiplier || 1) >= 2 ? 1 : Number(((g.rewardMultiplier || 1) + 0.5).toFixed(1));
+                    const { data } = await axios.post(
+                      `${API_BASE}/admin/lab-config`,
+                      { gameId: g.id, rewardMultiplier: nextMult },
+                      authHeaders(),
+                    );
+                    if (data.success) {
+                      setLabGames(data.games);
+                      addToast(`${g.name} set to ${nextMult}x`, 'success');
+                    }
+                  }}>
+                  <Text style={styles.diffText}>{g.rewardMultiplier || 1}x</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.purgeBtn, g.enabled && { borderColor: COLORS.primary, backgroundColor: 'rgba(0, 255, 163, 0.12)' }]}
+                  onPress={async () => {
+                    const { data } = await axios.post(
+                      `${API_BASE}/admin/lab-config`,
+                      { gameId: g.id, enabled: !g.enabled },
+                      authHeaders(),
+                    );
+                    if (data.success) {
+                      setLabGames(data.games);
+                      addToast(`${g.name} ${!g.enabled ? 'enabled' : 'disabled'}`, 'info');
+                    }
+                  }}>
+                  <Text style={[styles.purgeText, g.enabled && { color: COLORS.primary }]}>
+                    {g.enabled ? 'ACTIVE' : 'OFF'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -418,7 +476,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
-  btnPrimaryText: { ...TYPE.micro, color: '#090A0F', fontWeight: '900', fontSize: 12 },
+  btnPrimaryText: { ...TYPE.micro, color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
   usersList: { gap: 10 },
   userRow: {
     flexDirection: 'row',

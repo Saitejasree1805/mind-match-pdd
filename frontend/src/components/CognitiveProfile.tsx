@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
-  calibBtnText: { ...TYPE.mono, color: '#090A0F', fontSize: 11, fontWeight: '900' },
+  calibBtnText: { ...TYPE.mono, color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
   heatHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
   heatLegend: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 9 },
   heatGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

@@ -98,12 +98,12 @@ const Card: React.FC<CardProps> = ({
               : COLORS.border;
 
   const bgColor = isSonarTarget
-    ? 'rgba(56, 189, 248, 0.16)'
+    ? '#E0F2FE'
     : isMatched
-      ? 'rgba(46, 229, 157, 0.14)'
+      ? '#ECFDF5'
       : revealed
-        ? COLORS.surfaceElevated
-        : COLORS.surface;
+        ? '#FFFFFF'
+        : '#EEF2FF';
 
   const webHoverProps: any = Platform.OS === 'web'
     ? {
@@ -183,15 +183,16 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
+    borderBottomWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
     margin: 5,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 3,
   },
   sonarBorder: {
     borderWidth: 2,

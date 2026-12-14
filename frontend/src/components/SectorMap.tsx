@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   worldFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, gap: 8 },
   monoMeta: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 11, fontWeight: '700' },
   deployBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: RADIUS.xs },
-  deployText: { ...TYPE.mono, color: '#090A0F', fontSize: 11, fontWeight: '900' },
+  deployText: { ...TYPE.mono, color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
   armoryHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
-  unlockText: { ...TYPE.mono, color: '#090A0F', fontSize: 11, fontWeight: '900' },
+  unlockText: { ...TYPE.mono, color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
   disabled: { opacity: 0.4 },
 });
 

@@ -10,8 +10,12 @@ interface MonolithPanelProps {
 
 const MonolithPanel: React.FC<MonolithPanelProps> = ({ children, style, accentColor }) => {
   return (
-    <View style={[styles.panel, accentColor ? { borderColor: accentColor } : null, style]}>
-      <View style={[styles.prismHighlight, accentColor ? { backgroundColor: accentColor } : null]} />
+    <View
+      style={[
+        styles.panel,
+        accentColor ? { borderTopColor: accentColor, borderTopWidth: 3 } : null,
+        style,
+      ]}>
       {children}
     </View>
   );
@@ -20,25 +24,18 @@ const MonolithPanel: React.FC<MonolithPanelProps> = ({ children, style, accentCo
 const styles = StyleSheet.create({
   panel: {
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
     borderColor: COLORS.border,
+    borderBottomColor: '#CBD5E1',
     borderRadius: RADIUS.lg,
     padding: 18,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  prismHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 24,
-    right: 24,
-    height: 2,
-    borderRadius: 2,
-    backgroundColor: 'rgba(0, 229, 255, 0.35)',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 3,
   },
 });
 

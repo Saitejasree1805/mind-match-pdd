@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRightWidth: 1, borderRightColor: COLORS.border },
   tabActive: { backgroundColor: COLORS.primary },
   tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
-  tabTextActive: { color: '#090A0F' },
+  tabTextActive: { color: '#FFFFFF' },
   stack: { gap: 12 },
   panel: {
     backgroundColor: COLORS.surface,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'center',
   },
-  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 11 },
+  btnTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 11 },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  actionTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 11 },
+  actionTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 11 },
   joinedTag: { ...TYPE.mono, color: COLORS.success, fontWeight: '800', fontSize: 11 },
   rankBadge: { ...TYPE.mono, color: COLORS.volt, fontWeight: '900', fontSize: 14, width: 32 },
   points: { ...TYPE.mono, color: COLORS.cyan, fontWeight: '800', fontSize: 13 },

@@ -76,6 +76,16 @@ const NeuralLabScreen: React.FC = () => {
           </View>
         </View>
 
+        <TouchableOpacity
+          style={styles.brainLabBanner}
+          onPress={() => navigation.navigate('MiniGames')}>
+          <View style={styles.flex1}>
+            <Text style={styles.bannerKicker}>6 LABS + HYBRID GAUNTLETS · 30 LEVELS EACH</Text>
+            <Text style={styles.bannerTitle}>Enter Interactive Brain Lab (35 Games)</Text>
+          </View>
+          <Text style={styles.bannerCta}>OPEN →</Text>
+        </TouchableOpacity>
+
         <View style={styles.tabs}>
           {([
             { id: 'intelligence', label: 'AI LAB' },
@@ -282,13 +292,28 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.6, marginTop: 2 },
+  brainLabBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    backgroundColor: COLORS.surfaceElevated,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  bannerKicker: { ...TYPE.micro, fontSize: 10, color: COLORS.primary },
+  bannerTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '900', marginTop: 2 },
+  bannerCta: { ...TYPE.micro, fontSize: 12, color: COLORS.primary, fontWeight: '900' },
   shardBox: { alignItems: 'flex-end' },
   shardsVal: { ...TYPE.mono, color: COLORS.volt, fontWeight: '900', fontSize: 22 },
   tabs: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRightWidth: 1, borderRightColor: COLORS.border },
   tabActive: { backgroundColor: COLORS.primary },
   tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
-  tabTextActive: { color: '#090A0F' },
+  tabTextActive: { color: '#FFFFFF' },
   stack: { gap: 12 },
   miniBtn: {
     backgroundColor: COLORS.volt,
@@ -296,7 +321,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     alignItems: 'center',
   },
-  miniBtnText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.2 },
+  miniBtnText: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12, letterSpacing: 1.2 },
   avatarPreview: {
     backgroundColor: COLORS.surface,
     borderWidth: 1,
@@ -358,7 +383,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  actionTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 10 },
+  actionTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 10 },
   actionTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 10 },
   compRow: {
     flexDirection: 'row',

@@ -42,7 +42,7 @@ const NavTheme = {
 
 const TabGlyph = ({ sym, focused }: { sym: string; focused: boolean }) => (
   <View style={[styles.tabPillIcon, focused && styles.tabPillIconActive]}>
-    <NeuralGlyph symbol={sym} size={15} color={focused ? '#040614' : COLORS.textMuted} />
+    <NeuralGlyph symbol={sym} size={15} color={focused ? '#FFFFFF' : COLORS.textSecondary} />
   </View>
 );
 
@@ -78,9 +78,9 @@ const MainTabs = () => {
           tabBarPosition: isDesktopWeb ? 'top' : 'bottom',
           sceneStyle: { backgroundColor: 'transparent' },
           tabBarStyle: {
-            backgroundColor: COLORS.glassStrong,
-            borderTopWidth: 1,
-            borderWidth: 1,
+            backgroundColor: '#FFFFFF',
+            borderTopWidth: 1.5,
+            borderWidth: 1.5,
             borderColor: COLORS.border,
             borderRadius: RADIUS.xl,
             marginHorizontal: 14,

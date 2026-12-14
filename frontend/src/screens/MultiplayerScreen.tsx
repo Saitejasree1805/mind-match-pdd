@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRightWidth: 1, borderRightColor: COLORS.border },
   tabActive: { backgroundColor: COLORS.primary },
   tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
-  tabTextActive: { color: '#090A0F' },
+  tabTextActive: { color: '#FFFFFF' },
   panel: {
     backgroundColor: COLORS.surface,
     borderWidth: 1,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
   },
-  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
+  btnTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
   codeInput: {
     backgroundColor: COLORS.bg,
     borderWidth: 1,

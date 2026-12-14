@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  startText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
+  startText: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
   waitHost: { color: COLORS.textSecondary, fontSize: 13 },
   scoreRow: { flexDirection: 'row', gap: 10, width: '100%' },
   scoreCard: {
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: 'center',
   },
-  sendText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 11 },
+  sendText: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 11 },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(9, 10, 15, 0.9)',
