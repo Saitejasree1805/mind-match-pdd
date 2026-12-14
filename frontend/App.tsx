@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Component } from 'react';
 import { StatusBar, View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -113,16 +113,44 @@ const RootNavigator = () => {
   );
 };
 
+class ErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={styles.loading}>
+          <Text style={styles.errorTitle}>App Error</Text>
+          <Text style={styles.errorBody}>{this.state.error.message}</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const WEB_FALLBACK_METRICS = {
+  frame: { x: 0, y: 0, width: 0, height: 0 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+
 export default function App() {
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics ?? WEB_FALLBACK_METRICS}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
-      <AuthProvider>
-        <SocketProvider>
-          <RootNavigator />
-          <ToastOverlay />
-        </SocketProvider>
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <SocketProvider>
+            <RootNavigator />
+            <ToastOverlay />
+          </SocketProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }
@@ -133,5 +161,17 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bg,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: 24,
+  },
+  errorTitle: {
+    color: COLORS.danger,
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+  errorBody: {
+    color: COLORS.textPrimary,
+    fontSize: 14,
+    textAlign: 'center',
   },
 });

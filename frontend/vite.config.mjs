@@ -13,6 +13,7 @@ export default defineConfig({
     global: 'globalThis',
   },
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: [
       { find: /^react-native$/, replacement: shimPath },
       { find: 'react-native/Libraries/Utilities/codegenNativeComponent', replacement: shimPath },
@@ -20,6 +21,9 @@ export default defineConfig({
       { find: 'react-native/Libraries/ReactNative/AppContainer', replacement: shimPath },
     ],
     extensions: ['.web.tsx', '.web.ts', '.web.jsx', '.web.js', '.tsx', '.ts', '.jsx', '.js'],
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-dom/client', 'react-native-web'],
   },
   server: {
     port: 5173,

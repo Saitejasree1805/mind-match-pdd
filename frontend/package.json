@@ -7,7 +7,7 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "web": "vite",
+    "web": "vite build && vite preview --port 5173",
     "build:web": "vite build",
     "test": "jest"
   },
