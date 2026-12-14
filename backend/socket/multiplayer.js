@@ -45,7 +45,8 @@ export const initMultiplayerSocket = (io) => {
           id: socket.id,
           username,
           score: 0,
-          moves: 0
+          moves: 0,
+          streak: 0
         },
         guest: null,
         board: null,
@@ -81,7 +82,8 @@ export const initMultiplayerSocket = (io) => {
         id: socket.id,
         username,
         score: 0,
-        moves: 0
+        moves: 0,
+        streak: 0
       };
 
       room.status = 'ready';
@@ -109,7 +111,8 @@ export const initMultiplayerSocket = (io) => {
           id: socket.id,
           username,
           score: 0,
-          moves: 0
+          moves: 0,
+          streak: 0
         };
         matchedRoom.status = 'ready';
         socket.join(matchedRoom.code);
@@ -126,7 +129,8 @@ export const initMultiplayerSocket = (io) => {
             id: socket.id,
             username,
             score: 0,
-            moves: 0
+            moves: 0,
+            streak: 0
           },
           guest: null,
           board: null,
@@ -205,6 +209,7 @@ export const initMultiplayerSocket = (io) => {
           card1.isMatched = true;
           card2.isMatched = true;
           activePlayer.score += 100;
+          activePlayer.streak = (activePlayer.streak || 0) + 1;
           room.matchesFound += 1;
           
           room.activeFlips = [];
@@ -215,8 +220,17 @@ export const initMultiplayerSocket = (io) => {
             scoreGuest: room.guest.score,
             playerSocketId: socket.id,
             movesHost: room.host.moves,
-            movesGuest: room.guest.moves
+            movesGuest: room.guest.moves,
+            streak: activePlayer.streak
           });
+
+          if (activePlayer.streak >= 3) {
+            io.to(roomCode).emit('streak_interference', {
+              targetSocketId: opponentPlayer.id,
+              attackerUsername: activePlayer.username,
+              streak: activePlayer.streak
+            });
+          }
 
           // Check Win Condition
           const totalPairsNeeded = room.difficulty === 'easy' ? 4 : (room.difficulty === 'hard' ? 12 : 8);
@@ -238,6 +252,7 @@ export const initMultiplayerSocket = (io) => {
           // Flip back server state
           card1.isFlipped = false;
           card2.isFlipped = false;
+          activePlayer.streak = 0;
           room.activeFlips = [];
 
           // Switch turns
@@ -252,6 +267,14 @@ export const initMultiplayerSocket = (io) => {
           });
         }
       }
+    });
+
+    // Opponent focus/reticle tracking
+    socket.on('hover_card', ({ roomCode, cardIndex }) => {
+      socket.to(roomCode).emit('opponent_focus', {
+        cardIndex,
+        playerSocketId: socket.id
+      });
     });
 
     // Room messaging

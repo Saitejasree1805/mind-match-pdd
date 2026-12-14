@@ -3,6 +3,7 @@ import { register, login, guestLogin, getProfile, updateProfile } from '../contr
 import { saveGameSession, getStats, getLeaderboard } from '../controllers/gameController.js';
 import { getActiveChallenges, submitChallengeCompletion } from '../controllers/challengeController.js';
 import { getAdminOverview, getAllUsers, publishChallenge, deleteUser } from '../controllers/adminController.js';
+import { getExpeditions, completeSector, unlockRelic } from '../controllers/expeditionController.js';
 import { protect, adminOnly } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -22,6 +23,11 @@ router.get('/game/leaderboard', getLeaderboard);
 // Daily Challenges Routes
 router.get('/challenges', protect, getActiveChallenges);
 router.post('/challenges/:id/complete', protect, submitChallengeCompletion);
+
+// Neural Expeditions Routes
+router.get('/expeditions', protect, getExpeditions);
+router.post('/expeditions/complete', protect, completeSector);
+router.post('/expeditions/unlock-relic', protect, unlockRelic);
 
 // Admin Routes
 router.get('/admin/overview', protect, adminOnly, getAdminOverview);

@@ -73,10 +73,24 @@ create table if not exists public.challenges (
   created_at timestamptz not null default now()
 );
 
+-- 5. Sector Progress (Neural Expeditions) Table
+create table if not exists public.sector_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.users(id) on delete cascade,
+  sector_id text not null,
+  stars_earned integer not null default 0,
+  best_time_ms integer not null default 999999,
+  neural_shards integer not null default 0,
+  unlocked_relics jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  unique(user_id, sector_id)
+);
+
 -- Helpful indexes
 create index if not exists idx_scores_diff_score on public.scores (difficulty, score desc, time_spent asc);
 create index if not exists idx_sessions_user_created on public.game_sessions (user_id, created_at desc);
 create index if not exists idx_challenges_active_expiry on public.challenges (is_active, expiry_date);
+create index if not exists idx_sector_progress_user on public.sector_progress (user_id, sector_id);
 
 -- Seed default challenges if table is empty
 insert into public.challenges (title, description, difficulty, target_time, target_moves, points_reward, is_active, expiry_date)
@@ -96,6 +110,7 @@ alter table public.users disable row level security;
 alter table public.game_sessions disable row level security;
 alter table public.scores disable row level security;
 alter table public.challenges disable row level security;
+alter table public.sector_progress disable row level security;
 
 grant usage on schema public to postgres, anon, authenticated, service_role;
 grant all on all tables in schema public to postgres, anon, authenticated, service_role;

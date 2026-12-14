@@ -1,6 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 export let supabase = null;
+export let hasSectorProgressTable = false;
+
+// In-memory fallback for sector_progress when the table hasn't been migrated yet
+export const fallbackSectorProgress = new Map();
 
 export const mapSupabaseUser = (row) => {
   if (!row) return null;
@@ -38,6 +42,13 @@ export const connectDB = async () => {
   const { error } = await client.from('users').select('id').limit(1);
   if (error) {
     throw new Error(`Supabase connection failed: ${error.message}`);
+  }
+
+  const { error: sectorErr } = await client.from('sector_progress').select('id').limit(1);
+  if (!sectorErr) {
+    hasSectorProgressTable = true;
+  } else {
+    console.warn('⚠️ sector_progress table not yet migrated in Supabase; using safe in-memory fallback for expeditions.');
   }
 
   supabase = client;

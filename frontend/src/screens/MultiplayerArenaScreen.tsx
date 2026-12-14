@@ -12,10 +12,11 @@ import {
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
-import GameCard from '../components/GameCard';
+import Card from '../components/Card';
 import GlassCard from '../components/GlassCard';
 import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
 import { CardItem } from '../hooks/useGame';
+import { soundEngine } from '../utils/soundEngine';
 
 const MultiplayerArenaScreen: React.FC = () => {
   const { user, addToast } = useAuth();
@@ -36,6 +37,8 @@ const MultiplayerArenaScreen: React.FC = () => {
   const [didWin, setDidWin] = useState(false);
   const [chat, setChat] = useState<Array<{ sender: string; message: string }>>([]);
   const [chatMsg, setChatMsg] = useState('');
+  const [opponentFocusIdx, setOpponentFocusIdx] = useState<number | null>(null);
+  const [staticInterference, setStaticInterference] = useState<string | null>(null);
 
   const roomRef = useRef<any>(room);
   const gameStatusRef = useRef(gameStatus);
@@ -125,6 +128,18 @@ const MultiplayerArenaScreen: React.FC = () => {
 
     const onReceiveChat = (msg: any) => setChat(prev => [...prev, msg]);
 
+    const onOpponentFocus = ({ cardIndex }: any) => {
+      setOpponentFocusIdx(cardIndex);
+    };
+
+    const onStreakInterference = ({ targetSocketId, attackerUsername, streak }: any) => {
+      if (targetSocketId === s.id) {
+        soundEngine.playMismatch();
+        setStaticInterference(`⚡ ${attackerUsername} hit ${streak}x Streak — Static Interference!`);
+        setTimeout(() => setStaticInterference(null), 2600);
+      }
+    };
+
     s.on('room_ready', onRoomReady);
     s.on('game_started', onGameStarted);
     s.on('card_revealed', onCardRevealed);
@@ -134,6 +149,8 @@ const MultiplayerArenaScreen: React.FC = () => {
     s.on('game_over', onGameOver);
     s.on('opponent_left', onOpponentLeft);
     s.on('receive_chat', onReceiveChat);
+    s.on('opponent_focus', onOpponentFocus);
+    s.on('streak_interference', onStreakInterference);
 
     return () => {
       s.off('room_ready', onRoomReady);
@@ -145,6 +162,8 @@ const MultiplayerArenaScreen: React.FC = () => {
       s.off('game_over', onGameOver);
       s.off('opponent_left', onOpponentLeft);
       s.off('receive_chat', onReceiveChat);
+      s.off('opponent_focus', onOpponentFocus);
+      s.off('streak_interference', onStreakInterference);
       if (roomRef.current?.code && gameStatusRef.current !== 'gameover') {
         s.emit('leave_room', { roomCode: roomRef.current.code });
       }
@@ -170,7 +189,16 @@ const MultiplayerArenaScreen: React.FC = () => {
     if (!s || currentTurn !== s.id) {
       return;
     }
+    soundEngine.playFlip();
     s.emit('flip_card', { roomCode: room.code, cardIndex });
+  };
+
+  const handleHoverCard = (cardIndex: number) => {
+    const s = getSocket();
+    if (!s) {
+      return;
+    }
+    s.emit('hover_card', { roomCode: room.code, cardIndex });
   };
 
   const handleSendChat = () => {
@@ -236,13 +264,21 @@ const MultiplayerArenaScreen: React.FC = () => {
               </View>
             </View>
 
-            <GlassCard style={styles.boardGlass}>
+            {staticInterference && (
+              <View style={styles.interferenceBanner}>
+                <Text style={styles.interferenceText}>{staticInterference}</Text>
+              </View>
+            )}
+
+            <GlassCard style={[styles.boardGlass, staticInterference && styles.interferenceBorder]}>
               <View style={[styles.grid, { width: gridWidth }, !isMyTurn && styles.dimmed]}>
                 {board.map((card, idx) => (
-                  <GameCard
+                  <Card
                     key={idx}
                     card={card}
                     size={cardSize}
+                    isOpponentFocused={opponentFocusIdx === idx}
+                    onHover={() => handleHoverCard(idx)}
                     onPress={() => handleFlipCard(idx)}
                   />
                 ))}
@@ -364,6 +400,21 @@ const styles = StyleSheet.create({
   scoreVal: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900', marginVertical: 2 },
   scoreMoves: { color: COLORS.textMuted, fontSize: 11 },
   boardGlass: { padding: 12, alignItems: 'center' },
+  interferenceBorder: {
+    borderColor: COLORS.pink,
+    borderWidth: 2.5,
+    backgroundColor: 'rgba(236, 72, 153, 0.12)',
+  },
+  interferenceBanner: {
+    backgroundColor: 'rgba(236, 72, 153, 0.24)',
+    borderWidth: 1,
+    borderColor: COLORS.pink,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  interferenceText: { color: '#fbcfe8', fontSize: 12, fontWeight: '900' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   dimmed: { opacity: 0.7 },
   chatCard: { gap: 8, padding: 16 },

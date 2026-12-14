@@ -14,7 +14,9 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
 import GlassCard from '../components/GlassCard';
+import CognitiveProfile from '../components/CognitiveProfile';
 import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
+import { Difficulty } from '../hooks/useGame';
 
 const DashboardScreen: React.FC = () => {
   const { user, authHeaders, addToast, logout } = useAuth();
@@ -63,15 +65,21 @@ const DashboardScreen: React.FC = () => {
   const allAchievements = statsData?.allAchievements || [];
   const cognitiveTrend = statsData?.cognitiveTrend || [];
   const streak = statsData?.streak || { count: 0 };
-
-  const avgAccuracy =
-    cognitiveTrend.length > 0
-      ? Math.round(cognitiveTrend.reduce((s: number, i: any) => s + (i.spatialAccuracy || 75), 0) / cognitiveTrend.length)
-      : 75;
-  const avgAttention =
-    cognitiveTrend.length > 0
-      ? Math.round(cognitiveTrend.reduce((s: number, i: any) => s + (i.attentionScore || 80), 0) / cognitiveTrend.length)
-      : 80;
+  const cognitiveProfile = statsData?.cognitiveProfile || {
+    spatialAccuracy:
+      cognitiveTrend.length > 0
+        ? Math.round(cognitiveTrend.reduce((s: number, i: any) => s + (i.spatialAccuracy || 75), 0) / cognitiveTrend.length)
+        : 75,
+    recallSpeed: 72,
+    retention: 78,
+    attentionFocus:
+      cognitiveTrend.length > 0
+        ? Math.round(cognitiveTrend.reduce((s: number, i: any) => s + (i.attentionScore || 80), 0) / cognitiveTrend.length)
+        : 80,
+    stressResilience: 74,
+  };
+  const calibration = statsData?.calibration || null;
+  const latestFrictionMap = statsData?.latestFrictionMap || {};
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
@@ -99,23 +107,15 @@ const DashboardScreen: React.FC = () => {
           </TouchableOpacity>
         </GlassCard>
 
-        <GlassCard style={styles.card}>
-          <Text style={styles.cardTitle}>🧠 Cognitive Index (Last {cognitiveTrend.length} Games)</Text>
-          <View style={styles.barRow}>
-            <Text style={styles.barLabel}>Spatial Accuracy</Text>
-            <View style={styles.barTrack}>
-              <View style={[styles.barFill, { width: `${avgAccuracy}%`, backgroundColor: COLORS.success }]} />
-            </View>
-            <Text style={styles.barVal}>{avgAccuracy}%</Text>
-          </View>
-          <View style={styles.barRow}>
-            <Text style={styles.barLabel}>Attention Focus</Text>
-            <View style={styles.barTrack}>
-              <View style={[styles.barFill, { width: `${avgAttention}%`, backgroundColor: COLORS.cyan }]} />
-            </View>
-            <Text style={styles.barVal}>{avgAttention}%</Text>
-          </View>
-        </GlassCard>
+        <CognitiveProfile
+          profile={cognitiveProfile}
+          calibration={calibration}
+          frictionMap={latestFrictionMap}
+          onStartCalibration={(diff: Difficulty) => {
+            addToast('Launching 1-Min Neural Calibration! ⚡', 'info');
+            navigation.navigate('Solo', { calibrationDifficulty: diff });
+          }}
+        />
 
         <View style={styles.metricsGrid}>
           {[

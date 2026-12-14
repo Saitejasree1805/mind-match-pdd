@@ -63,7 +63,7 @@ export const saveGameSession = async (req, res) => {
     if (difficulty === 'medium' && timeSpent < user.stats.bestTimeMedium) user.stats.bestTimeMedium = timeSpent;
     if (difficulty === 'hard' && timeSpent < user.stats.bestTimeHard) user.stats.bestTimeHard = timeSpent;
 
-    user.stats.points += score + (difficulty === 'hard' ? 200 : (difficulty === 'medium' ? 100 : 50));
+    user.stats.points += score + (difficulty === 'singularity' ? 350 : difficulty === 'hard' ? 200 : difficulty === 'medium' ? 100 : 50);
 
     const newlyUnlocked = runAchievementsEvaluator(user, { difficulty, timeSpent }, aiStats);
     if (newlyUnlocked.length > 0) {
@@ -156,6 +156,25 @@ export const getStats = async (req, res) => {
       attentionScore: r.ai_analytics?.attentionFocusScore || 80
     }));
 
+    // Compute aggregated 5-axis Cognitive Profile & latest Board Friction Heat-Map
+    const profiles = (rows || []).map(r => r.ai_analytics?.cognitiveProfile).filter(Boolean);
+    const avgAxis = (key, fallback) =>
+      profiles.length > 0
+        ? Math.round(profiles.reduce((s, p) => s + (p[key] ?? fallback), 0) / profiles.length)
+        : fallback;
+
+    const cognitiveProfile = {
+      spatialAccuracy: avgAxis('spatialAccuracy', 75),
+      recallSpeed: avgAxis('recallSpeed', 72),
+      retention: avgAxis('retention', 78),
+      attentionFocus: avgAxis('attentionFocus', 80),
+      stressResilience: avgAxis('stressResilience', 74)
+    };
+
+    const latestSessionWithAnalytics = (rows || []).find(r => r.ai_analytics?.calibration);
+    const calibration = latestSessionWithAnalytics?.ai_analytics?.calibration || null;
+    const latestFrictionMap = (rows || []).find(r => r.ai_analytics?.frictionMap && Object.keys(r.ai_analytics.frictionMap).length > 0)?.ai_analytics?.frictionMap || {};
+
     const unlockedAchievements = req.user.achievementsUnlocked.map(un => {
       const match = achievementsList.find(a => a.id === un.achievementId);
       return {
@@ -170,6 +189,9 @@ export const getStats = async (req, res) => {
       unlockedAchievements,
       allAchievements: achievementsList,
       cognitiveTrend,
+      cognitiveProfile,
+      calibration,
+      latestFrictionMap,
       streak: req.user.dailyStreak
     });
   } catch (error) {
