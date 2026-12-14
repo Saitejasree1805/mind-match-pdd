@@ -1,20 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
-import NeuralGlyph from '../../components/NeuralGlyph';
+import CubeExplorerGame from './CubeExplorer/CubeExplorerGame';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
 import { LabPlayProps } from '../memory/MemoryLabGame';
-
-const CUBE_FACES = ['🧠', '⚡', '🔮', '💎', '🌀', '🧬'];
-
-type CubeState = {
-  front: string;
-  back: string;
-  top: string;
-  bottom: string;
-  left: string;
-  right: string;
-};
 
 const rotateGridCW = (g: number[], size = 3) => {
   const next = new Array(size * size).fill(0);
@@ -44,20 +33,7 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
   onComplete,
 }) => {
   const mistakesRef = useRef(0);
-  const cubeFlip = useRef(new Animated.Value(1)).current;
   const shapeBounce = useRef(new Animated.Value(1)).current;
-
-  // Cube Explorer
-  const [cube, setCube] = useState<CubeState>({
-    front: CUBE_FACES[0],
-    back: CUBE_FACES[1],
-    top: CUBE_FACES[2],
-    bottom: CUBE_FACES[3],
-    left: CUBE_FACES[4],
-    right: CUBE_FACES[5],
-  });
-  const [cubeTargetDir, setCubeTargetDir] = useState<'RIGHT' | 'UP' | 'LEFT'>('RIGHT');
-  const [cubeExpected, setCubeExpected] = useState('');
 
   // Shape Rotation
   const [targetShape, setTargetShape] = useState<number[]>([]);
@@ -88,23 +64,7 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
     mistakesRef.current = 0;
     if (timerRef.current) clearTimeout(timerRef.current);
 
-    if (gameId === 'cube_explorer') {
-      const shuffled = [...CUBE_FACES].sort(() => Math.random() - 0.5);
-      const c: CubeState = {
-        front: shuffled[0],
-        back: shuffled[1],
-        top: shuffled[2],
-        bottom: shuffled[3],
-        left: shuffled[4],
-        right: shuffled[5],
-      };
-      const dirs: Array<'RIGHT' | 'UP' | 'LEFT'> = ['RIGHT', 'UP', 'LEFT'];
-      const dir = dirs[level % dirs.length];
-      setCube(c);
-      setCubeTargetDir(dir);
-      // If we rotate cube RIGHT, left face comes to front; UP -> bottom comes to front; LEFT -> right comes to front
-      setCubeExpected(dir === 'RIGHT' ? c.left : dir === 'UP' ? c.bottom : c.right);
-    } else if (gameId === 'shape_rotation') {
+    if (gameId === 'shape_rotation') {
       const base = SHAPES[level % SHAPES.length];
       let target = [...base];
       const rots = 1 + (level % 3);
@@ -166,9 +126,7 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
 
   useEffect(() => {
     if (hintSignal === 0) return;
-    if (gameId === 'cube_explorer') {
-      onHintText(`Use the rotate buttons to inspect the hidden side, then answer! Answer: ${cubeExpected}`);
-    } else if (gameId === 'shape_rotation') {
+    if (gameId === 'shape_rotation') {
       onHintText('Tap Rotate 90° CW until every filled cell aligns with the target preview.');
     } else if (gameId === 'neural_maze') {
       const nextStep = mazePath.find(p => !visited.includes(p));
@@ -186,69 +144,17 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
   };
 
   if (gameId === 'cube_explorer') {
-    const rotateCube = (dir: 'LEFT' | 'RIGHT' | 'UP' | 'DOWN') => {
-      soundEngine.playFlip();
-      cubeFlip.setValue(0.78);
-      Animated.spring(cubeFlip, { toValue: 1, friction: 5, tension: 140, useNativeDriver: true }).start();
-      setCube(prev => {
-        if (dir === 'RIGHT') return { ...prev, front: prev.left, right: prev.front, back: prev.right, left: prev.back };
-        if (dir === 'LEFT') return { ...prev, front: prev.right, left: prev.front, back: prev.left, right: prev.back };
-        if (dir === 'UP') return { ...prev, front: prev.bottom, top: prev.front, back: prev.top, bottom: prev.back };
-        return { ...prev, front: prev.top, bottom: prev.front, back: prev.bottom, top: prev.back };
-      });
-    };
-
     return (
-      <View style={styles.center}>
-        <Text style={styles.prompt}>
-          ROTATE CUBE TO INSPECT · WHICH GLYPH IS VISIBLE AFTER ROTATING {cubeTargetDir}?
-        </Text>
-        <View style={styles.cubeStage}>
-          <Animated.View style={[styles.cubeFace, { transform: [{ scale: cubeFlip }] }]}>
-            <Text style={styles.faceTag}>FRONT FACE</Text>
-            <NeuralGlyph symbol={cube.front} size={46} color={COLORS.primary} />
-          </Animated.View>
-          <View style={styles.cubeControls}>
-            <TouchableOpacity style={styles.dirBtn} onPress={() => rotateCube('UP')}>
-              <Text style={styles.dirText}>↑ UP</Text>
-            </TouchableOpacity>
-            <View style={styles.rowGap}>
-              <TouchableOpacity style={styles.dirBtn} onPress={() => rotateCube('LEFT')}>
-                <Text style={styles.dirText}>← LEFT</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.dirBtn} onPress={() => rotateCube('RIGHT')}>
-                <Text style={styles.dirText}>RIGHT →</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity style={styles.dirBtn} onPress={() => rotateCube('DOWN')}>
-              <Text style={styles.dirText}>↓ DOWN</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <Text style={TYPE.micro}>SELECT PREDICTED GLYPH:</Text>
-        <View style={styles.padGrid}>
-          {CUBE_FACES.map(sym => (
-            <TouchableOpacity
-              key={sym}
-              style={styles.padBtn}
-              onPress={() => {
-                if (sym === cubeExpected) {
-                  soundEngine.playMatch(3);
-                  onScoreDelta(180);
-                  onFeedback('3D ORIENTATION VERIFIED', true);
-                  finish(1);
-                } else {
-                  soundEngine.playMismatch();
-                  mistakesRef.current += 1;
-                  onMistake();
-                  onFeedback('INCORRECT FACE', false);
-                }
-              }}>
-              <NeuralGlyph symbol={sym} size={26} color={COLORS.textPrimary} />
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+      <CubeExplorerGame
+        gameId={gameId}
+        level={level}
+        hintSignal={hintSignal}
+        onScoreDelta={onScoreDelta}
+        onMistake={onMistake}
+        onHintText={onHintText}
+        onFeedback={onFeedback}
+        onComplete={onComplete}
+      />
     );
   }
 

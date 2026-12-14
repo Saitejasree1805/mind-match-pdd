@@ -655,6 +655,7 @@ export const completeBrainLabLevel = async (req, res) => {
       accuracy = 100,
       hintsUsed = 0,
       mistakes = 0,
+      timeMs = 0,
       dailyId = null,
     } = req.body;
 
@@ -716,6 +717,46 @@ export const completeBrainLabLevel = async (req, res) => {
     progress.labProgress = labProgress;
     progress.dailyLabCompleted = dailyRecord;
     progress.minigames = (progress.minigames || 0) + 1;
+
+    // Update 5-axis cognitive profile averages from Brain Lab performance
+    const AXIS_KEY_MAP = {
+      'Spatial Accuracy': 'spatialAccuracy',
+      'Recall Speed': 'recallSpeed',
+      Retention: 'retention',
+      'Attention Focus': 'attentionFocus',
+      'Stress Resilience': 'stressResilience',
+    };
+    const axisScores = { ...(progress.labAxisScores || {}) };
+    const perfScore = Math.max(40, Math.min(100, Math.round(accuracy)));
+    (game.axes || []).forEach(axisLabel => {
+      const key = AXIS_KEY_MAP[axisLabel];
+      if (key) {
+        const prev = typeof axisScores[key] === 'number' ? axisScores[key] : perfScore;
+        axisScores[key] = Math.round(prev * 0.65 + perfScore * 0.35);
+      }
+    });
+    progress.labAxisScores = axisScores;
+
+    if (hasOdysseyTables) {
+      try {
+        await supabase.from('brain_lab_completions').insert({
+          user_id: req.user._id,
+          game_id: gameId,
+          level: clampedLevel,
+          score: Math.round(score),
+          accuracy: Math.round(accuracy),
+          attempts: 1 + Number(mistakes || 0),
+          completed: true,
+          time_ms: Math.round(timeMs || 0),
+          hints_used: Number(hintsUsed || 0),
+          xp_awarded: xpEarned,
+          shards_awarded: shardsEarned,
+          stars,
+        });
+      } catch {
+        // Non-fatal if brain_lab_completions table not yet migrated
+      }
+    }
 
     const newShards = shardsEarned > 0 ? await addShards(req.user._id, shardsEarned) : await addShards(req.user._id, 0);
     const state = await saveOdysseyState(req.user._id, {

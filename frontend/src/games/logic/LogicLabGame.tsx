@@ -33,13 +33,6 @@ const LogicLabGame: React.FC<LabPlayProps> = ({
   const [missingAns, setMissingAns] = useState('');
   const [matrixChoices, setMatrixChoices] = useState<string[]>([]);
 
-  // Logic Circuit
-  const [switches, setSwitches] = useState<boolean[]>([false, false, false, false]);
-  const [circuitSpec, setCircuitSpec] = useState<{
-    gates: Array<{ label: string; evalFn: (s: boolean[]) => boolean }>;
-    hint: string;
-  } | null>(null);
-
   // Truth Machine
   const [truthVals, setTruthVals] = useState<boolean[]>([false, false, false]);
   const [truthRules, setTruthRules] = useState<Array<{ label: string; check: (v: boolean[]) => boolean }>>([]);
@@ -100,37 +93,6 @@ const LogicLabGame: React.FC<LabPlayProps> = ({
       setMissingIdx(hole);
       setMissingAns(ans);
       setMatrixChoices([...trio, GLYPHS.find(g => !trio.includes(g)) || '⚡'].sort(() => Math.random() - 0.5));
-    } else if (gameId === 'logic_circuit') {
-      setSwitches([false, false, false, false]);
-      const variant = (level + r) % 3;
-      if (variant === 0) {
-        setCircuitSpec({
-          gates: [
-            { label: 'G1: A AND B', evalFn: s => s[0] && s[1] },
-            { label: 'G2: C XOR D', evalFn: s => s[2] !== s[3] },
-            { label: 'OUT: G1 AND G2', evalFn: s => s[0] && s[1] && s[2] !== s[3] },
-          ],
-          hint: 'Activate both A and B, and make C different from D.',
-        });
-      } else if (variant === 1) {
-        setCircuitSpec({
-          gates: [
-            { label: 'G1: (NOT A) AND B', evalFn: s => !s[0] && s[1] },
-            { label: 'G2: C AND D', evalFn: s => s[2] && s[3] },
-            { label: 'OUT: G1 AND G2', evalFn: s => !s[0] && s[1] && s[2] && s[3] },
-          ],
-          hint: 'Keep A OFF (0), and turn B, C, D ON (1).',
-        });
-      } else {
-        setCircuitSpec({
-          gates: [
-            { label: 'G1: A XOR B', evalFn: s => s[0] !== s[1] },
-            { label: 'G2: (NOT C) AND D', evalFn: s => !s[2] && s[3] },
-            { label: 'OUT: G1 AND G2', evalFn: s => s[0] !== s[1] && !s[2] && s[3] },
-          ],
-          hint: 'Make A differ from B, keep C OFF, and turn D ON.',
-        });
-      }
     } else if (gameId === 'truth_machine') {
       setTruthVals([false, false, false]);
       const variant = (level + r) % 2;
@@ -181,7 +143,6 @@ const LogicLabGame: React.FC<LabPlayProps> = ({
     if (hintSignal === 0) return;
     if (gameId === 'pattern_detective') onHintText(patternHint);
     else if (gameId === 'missing_piece') onHintText('Each row and column must contain all 3 unique glyphs.');
-    else if (gameId === 'logic_circuit' && circuitSpec) onHintText(circuitSpec.hint);
     else if (gameId === 'truth_machine') onHintText(truthHint);
     else if (gameId === 'rule_breaker') onHintText(ruleHint);
   }, [hintSignal]); // eslint-disable-line react-hooks/exhaustive-deps

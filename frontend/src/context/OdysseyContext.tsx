@@ -36,6 +36,7 @@ interface OdysseyContextValue {
     accuracy: number;
     hintsUsed?: number;
     mistakes?: number;
+    timeMs?: number;
     dailyId?: string | null;
   }) => Promise<any>;
 }
@@ -244,6 +245,7 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     accuracy: number;
     hintsUsed?: number;
     mistakes?: number;
+    timeMs?: number;
     dailyId?: string | null;
   }) => {
     const { data } = await axios.post(`${API_BASE}/odyssey/lab/complete`, payload, authHeaders());

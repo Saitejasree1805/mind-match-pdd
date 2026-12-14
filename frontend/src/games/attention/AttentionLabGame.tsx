@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import NeuralGlyph from '../../components/NeuralGlyph';
+import SignalHunterGame from './SignalHunter/SignalHunterGame';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
 import { LabPlayProps } from '../memory/MemoryLabGame';
@@ -26,11 +27,6 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
 }) => {
   const mistakesRef = useRef(0);
   const stroopPop = useRef(new Animated.Value(1)).current;
-
-  // Signal Hunter
-  const [signalTarget, setSignalTarget] = useState('⚡');
-  const [signalHits, setSignalHits] = useState(0);
-  const [movingNodes, setMovingNodes] = useState<Array<{ id: number; sym: string; x: number; y: number }>>([]);
 
   // Focus Lock
   const [lockSlots, setLockSlots] = useState<number[]>([0, 1, 2, 3]);
@@ -72,28 +68,7 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
     if (intervalRef.current) clearInterval(intervalRef.current);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-    if (gameId === 'signal_hunter') {
-      const target = GLYPHS[level % GLYPHS.length];
-      setSignalTarget(target);
-      setSignalHits(0);
-      const makeNodes = () =>
-        Array.from({ length: 7 }, (_, idx) => ({
-          id: idx,
-          sym: idx < 2 ? target : GLYPHS[(idx + Math.floor(Math.random() * 5)) % GLYPHS.length],
-          x: 10 + Math.floor(Math.random() * 72),
-          y: 10 + Math.floor(Math.random() * 72),
-        }));
-      setMovingNodes(makeNodes());
-      intervalRef.current = setInterval(() => {
-        setMovingNodes(prev =>
-          prev.map(n => ({
-            ...n,
-            x: 8 + Math.floor(Math.random() * 74),
-            y: 8 + Math.floor(Math.random() * 74),
-          })),
-        );
-      }, Math.max(850, 1700 - level * 25));
-    } else if (gameId === 'focus_lock') {
+    if (gameId === 'focus_lock') {
       const count = level >= 10 ? 5 : 4;
       const arr = Array.from({ length: count }, (_, i) => i);
       const target = Math.floor(Math.random() * count);
@@ -161,8 +136,7 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
 
   useEffect(() => {
     if (hintSignal === 0) return;
-    if (gameId === 'signal_hunter') onHintText(`Track only glyph ${signalTarget}. Ignore all others!`);
-    else if (gameId === 'focus_lock') onHintText(`Tracked orb #${trackedId} is currently at slot ${lockSlots.indexOf(trackedId) + 1}.`);
+    if (gameId === 'focus_lock') onHintText(`Tracked orb #${trackedId} is currently at slot ${lockSlots.indexOf(trackedId) + 1}.`);
     else if (gameId === 'color_conflict') onHintText(`Rule is ${stroopRule}: tap ${stroopRule === 'INK' ? stroopInk.name : stroopWord.name}.`);
     else if (gameId === 'target_scanner') {
       const rem = scanNeeded.find(i => !scanFound.includes(i));
@@ -177,39 +151,18 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
     onComplete(acc);
   };
 
-  if (gameId === 'signal_hunter') {
-    const goal = 5;
+  if (gameId === 'signal_hunter' || gameId === 'focus_lock') {
     return (
-      <View style={styles.center}>
-        <View style={styles.targetBanner}>
-          <Text style={styles.prompt}>INTERCEPT SIGNAL [{signalHits}/{goal}]:</Text>
-          <NeuralGlyph symbol={signalTarget} size={26} color={COLORS.primary} />
-        </View>
-        <View style={styles.fieldCanvas}>
-          {movingNodes.map(n => (
-            <TouchableOpacity
-              key={n.id}
-              style={[styles.floatingNode, { left: `${n.x}%`, top: `${n.y}%` }]}
-              onPress={() => {
-                if (n.sym === signalTarget) {
-                  soundEngine.playMatch(2);
-                  const next = signalHits + 1;
-                  setSignalHits(next);
-                  onScoreDelta(95);
-                  onFeedback('SIGNAL INTERCEPTED', true);
-                  if (next >= goal) finish(goal);
-                } else {
-                  soundEngine.playMismatch();
-                  mistakesRef.current += 1;
-                  onMistake();
-                  onFeedback('DECOY HIT!', false);
-                }
-              }}>
-              <NeuralGlyph symbol={n.sym} size={24} color={n.sym === signalTarget ? COLORS.primary : COLORS.textSecondary} />
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+      <SignalHunterGame
+        gameId={gameId}
+        level={level}
+        hintSignal={hintSignal}
+        onScoreDelta={onScoreDelta}
+        onMistake={onMistake}
+        onHintText={onHintText}
+        onFeedback={onFeedback}
+        onComplete={onComplete}
+      />
     );
   }
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import TowerArchitectGame from './TowerArchitect/TowerArchitectGame';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
 import { LabPlayProps } from '../memory/MemoryLabGame';
@@ -15,12 +16,6 @@ const StrategyLabGame: React.FC<LabPlayProps> = ({
   onComplete,
 }) => {
   const mistakesRef = useRef(0);
-
-  // Tower Architect (Hanoi)
-  const diskCount = level <= 8 ? 3 : level <= 20 ? 4 : 5;
-  const [towers, setTowers] = useState<number[][]>([[3, 2, 1], [], []]);
-  const [selectedTower, setSelectedTower] = useState<number | null>(null);
-  const [hanoiMoves, setHanoiMoves] = useState(0);
 
   // Path Optimizer
   const [pathNode, setPathNode] = useState<'S' | 'A' | 'B' | 'C' | 'D' | 'E'>('S');
@@ -44,12 +39,7 @@ const StrategyLabGame: React.FC<LabPlayProps> = ({
 
   useEffect(() => {
     mistakesRef.current = 0;
-    if (gameId === 'tower_architect') {
-      const initDisks = Array.from({ length: diskCount }, (_, i) => diskCount - i);
-      setTowers([initDisks, [], []]);
-      setSelectedTower(null);
-      setHanoiMoves(0);
-    } else if (gameId === 'path_optimizer') {
+    if (gameId === 'path_optimizer') {
       setPathNode('S');
       setPathCost(0);
     } else if (gameId === 'resource_manager') {
@@ -68,13 +58,11 @@ const StrategyLabGame: React.FC<LabPlayProps> = ({
       setPoolCmds([...targetPipeline].sort(() => Math.random() - 0.5));
       setBuiltCmds([]);
     }
-  }, [gameId, level, diskCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameId, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (hintSignal === 0) return;
-    if (gameId === 'tower_architect') {
-      onHintText(`Minimum moves for ${diskCount} disks is ${Math.pow(2, diskCount) - 1}. Move smaller disks onto C first.`);
-    } else if (gameId === 'path_optimizer') {
+    if (gameId === 'path_optimizer') {
       onHintText('Optimal route: S -> A (2) -> C (3) -> EXIT (4) = 9 energy.');
     } else if (gameId === 'resource_manager') {
       onHintText(`Match exact demand per sector: ${demands.join(' / ')}.`);
@@ -91,78 +79,17 @@ const StrategyLabGame: React.FC<LabPlayProps> = ({
   };
 
   if (gameId === 'tower_architect') {
-    const optimal = Math.pow(2, diskCount) - 1;
-    const handleTowerTap = (tIdx: number) => {
-      if (selectedTower === null) {
-        if (towers[tIdx].length === 0) return;
-        soundEngine.playButton();
-        setSelectedTower(tIdx);
-        return;
-      }
-      if (selectedTower === tIdx) {
-        setSelectedTower(null);
-        return;
-      }
-      const src = towers[selectedTower];
-      const dst = towers[tIdx];
-      const disk = src[src.length - 1];
-      const topDst = dst[dst.length - 1];
-
-      if (topDst !== undefined && disk > topDst) {
-        soundEngine.playMismatch();
-        mistakesRef.current += 1;
-        onMistake();
-        onFeedback('CANNOT PLACE LARGER BLOCK ON SMALLER ONE', false);
-        setSelectedTower(null);
-        return;
-      }
-
-      soundEngine.playFlip();
-      const next = towers.map((t, idx) =>
-        idx === selectedTower ? t.slice(0, -1) : idx === tIdx ? [...t, disk] : t,
-      );
-      const nextMoves = hanoiMoves + 1;
-      setTowers(next);
-      setHanoiMoves(nextMoves);
-      setSelectedTower(null);
-      onScoreDelta(25);
-
-      if (next[2].length === diskCount) {
-        soundEngine.playMatch(3);
-        onFeedback(`TOWER RECONSTRUCTED IN ${nextMoves} MOVES (OPTIMAL ${optimal})`, true);
-        const effAcc = Math.min(100, Math.max(55, Math.round((optimal / nextMoves) * 100)));
-        setTimeout(() => onComplete(effAcc), 400);
-      }
-    };
-
     return (
-      <View style={styles.center}>
-        <Text style={styles.prompt}>
-          MOVE ALL {diskCount} BLOCKS TO TOWER C · MOVES: {hanoiMoves} (OPTIMAL {optimal})
-        </Text>
-        <View style={styles.hanoiRow}>
-          {towers.map((stack, tIdx) => (
-            <TouchableOpacity
-              key={tIdx}
-              style={[styles.towerCol, selectedTower === tIdx && styles.towerActive]}
-              onPress={() => handleTowerTap(tIdx)}>
-              <View style={styles.towerStack}>
-                {[...stack].reverse().map(d => (
-                  <View
-                    key={d}
-                    style={[
-                      styles.disk,
-                      { width: 30 + d * 18, backgroundColor: d % 2 === 0 ? COLORS.cyan : COLORS.primary },
-                    ]}>
-                    <Text style={styles.diskText}>{d}</Text>
-                  </View>
-                ))}
-              </View>
-              <Text style={styles.towerLbl}>TOWER {['A', 'B', 'C'][tIdx]}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+      <TowerArchitectGame
+        gameId={gameId}
+        level={level}
+        hintSignal={hintSignal}
+        onScoreDelta={onScoreDelta}
+        onMistake={onMistake}
+        onHintText={onHintText}
+        onFeedback={onFeedback}
+        onComplete={onComplete}
+      />
     );
   }
 

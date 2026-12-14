@@ -39,6 +39,7 @@ const MiniGamesScreen: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [result, setResult] = useState<LabResultData | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startTimeRef = useRef(Date.now());
 
   useEffect(() => {
     refreshLabCatalog();
@@ -98,6 +99,7 @@ const MiniGamesScreen: React.FC = () => {
     setHintText(null);
     setFeedback(null);
     setTimeLeft(activeGame.timed ? activeGame.durationSec : null);
+    startTimeRef.current = Date.now();
     setPhase('playing');
   };
 
@@ -116,6 +118,7 @@ const MiniGamesScreen: React.FC = () => {
         accuracy,
         hintsUsed,
         mistakes,
+        timeMs: Date.now() - startTimeRef.current,
         dailyId: activeDailyId,
       });
       setResult({

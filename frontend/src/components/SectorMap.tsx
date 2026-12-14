@@ -35,7 +35,27 @@ interface SectorMapProps {
   unlockedRelics: string[];
   onSelectSector: (sector: SectorItem) => void;
   onUnlockRelic: (relicId: string) => void;
+  onLaunchLabGame?: (gameId: string) => void;
 }
+
+const SECTOR_LAB_MISSIONS: Record<string, Array<{ id: string; label: string }>> = {
+  '01': [
+    { id: 'memory_matrix', label: 'Memory Matrix' },
+    { id: 'sequence_recall', label: 'Sequence Recall' },
+  ],
+  '02': [
+    { id: 'cube_explorer', label: 'Cube Explorer' },
+    { id: 'signal_hunter', label: 'Signal Hunter' },
+  ],
+  '03': [
+    { id: 'logic_circuit', label: 'Logic Circuit' },
+    { id: 'number_reactor', label: 'Number Reactor' },
+  ],
+  '04': [
+    { id: 'tower_architect', label: 'Tower Architect' },
+    { id: 'neural_gauntlet', label: 'Neural Gauntlet' },
+  ],
+};
 
 const SectorEnvironmentArtwork: React.FC<{ code: string; accent: string }> = ({ code, accent }) => {
   const anim = useRef(new Animated.Value(0)).current;
@@ -106,6 +126,7 @@ const SectorMap: React.FC<SectorMapProps> = ({
   unlockedRelics,
   onSelectSector,
   onUnlockRelic,
+  onLaunchLabGame,
 }) => {
   const formatBest = (ms: number | null) => (!ms ? '--.-s' : `${(ms / 1000).toFixed(1)}s`);
 
@@ -130,10 +151,11 @@ const SectorMap: React.FC<SectorMapProps> = ({
             sec.code === '01'
               ? COLORS.cyan
               : sec.code === '02'
-                ? COLORS.textPrimary
+                ? COLORS.pink
                 : sec.code === '03'
                   ? COLORS.volt
                   : COLORS.primary;
+          const labMissions = SECTOR_LAB_MISSIONS[sec.code] || [];
 
           return (
             <TouchableOpacity
@@ -161,6 +183,19 @@ const SectorMap: React.FC<SectorMapProps> = ({
                 <Text style={styles.worldName}>{sec.name.toUpperCase()}</Text>
                 <Text style={styles.worldSub}>{sec.subtitle} · {sec.pairs * 2} TILES</Text>
                 <Text style={styles.worldDesc}>{sec.description}</Text>
+
+                {onLaunchLabGame && labMissions.length > 0 && (
+                  <View style={styles.labPillsRow}>
+                    {labMissions.map(lm => (
+                      <TouchableOpacity
+                        key={lm.id}
+                        style={styles.labPill}
+                        onPress={() => onLaunchLabGame(lm.id)}>
+                        <Text style={styles.labPillText}>▶ {lm.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
 
                 <View style={styles.worldFooter}>
                   <Text style={styles.monoMeta}>BEST {formatBest(sec.bestTimeMs)}</Text>
@@ -266,6 +301,16 @@ const styles = StyleSheet.create({
   worldName: { color: COLORS.textPrimary, fontSize: 18, fontWeight: '900', letterSpacing: 0.6 },
   worldSub: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11 },
   worldDesc: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 17 },
+  labPillsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  labPill: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  labPillText: { ...TYPE.micro, fontSize: 10, color: COLORS.primary },
   worldFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, gap: 8 },
   monoMeta: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 11, fontWeight: '700' },
   deployBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: RADIUS.xs },

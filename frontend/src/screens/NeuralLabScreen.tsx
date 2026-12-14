@@ -43,12 +43,20 @@ const NeuralLabScreen: React.FC = () => {
     }, [fetchStats]),
   );
 
-  const cognitiveProfile = statsData?.cognitiveProfile || {
+  const baseProfile = statsData?.cognitiveProfile || {
     spatialAccuracy: 75,
     recallSpeed: 72,
     retention: 78,
     attentionFocus: 80,
     stressResilience: 74,
+  };
+  const labAxes = odysseyState?.missions_progress?.labAxisScores || {};
+  const cognitiveProfile = {
+    spatialAccuracy: typeof labAxes.spatialAccuracy === 'number' ? Math.round((baseProfile.spatialAccuracy + labAxes.spatialAccuracy) / 2) : baseProfile.spatialAccuracy,
+    recallSpeed: typeof labAxes.recallSpeed === 'number' ? Math.round((baseProfile.recallSpeed + labAxes.recallSpeed) / 2) : baseProfile.recallSpeed,
+    retention: typeof labAxes.retention === 'number' ? Math.round((baseProfile.retention + labAxes.retention) / 2) : baseProfile.retention,
+    attentionFocus: typeof labAxes.attentionFocus === 'number' ? Math.round((baseProfile.attentionFocus + labAxes.attentionFocus) / 2) : baseProfile.attentionFocus,
+    stressResilience: typeof labAxes.stressResilience === 'number' ? Math.round((baseProfile.stressResilience + labAxes.stressResilience) / 2) : baseProfile.stressResilience,
   };
 
   const cosmetics = catalogs?.cosmetics || [];

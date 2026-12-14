@@ -186,6 +186,7 @@ const GameScreen: React.FC = () => {
                 unlockedRelics={unlockedRelics}
                 onSelectSector={handleSelectSector}
                 onUnlockRelic={handleUnlockRelic}
+                onLaunchLabGame={gameId => navigation.navigate('MiniGames', { gameId })}
               />
             ) : (
               <View style={styles.customBox}>

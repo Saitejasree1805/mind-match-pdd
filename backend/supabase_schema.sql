@@ -198,6 +198,24 @@ create table if not exists public.audit_logs (
   created_at timestamptz not null default now()
 );
 
+-- Brain Lab Completions (Per-Game, Per-Level Audit & Personal Bests)
+create table if not exists public.brain_lab_completions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.users(id) on delete cascade,
+  game_id text not null,
+  level integer not null,
+  score integer not null default 0,
+  accuracy integer not null default 100,
+  attempts integer not null default 1,
+  completed boolean not null default true,
+  time_ms integer not null default 0,
+  hints_used integer not null default 0,
+  xp_awarded integer not null default 0,
+  shards_awarded integer not null default 0,
+  stars integer not null default 1,
+  completed_at timestamptz not null default now()
+);
+
 -- ============================================================================
 -- 3. INDEXES
 -- ============================================================================
@@ -209,6 +227,7 @@ create index if not exists idx_sector_progress_user on public.sector_progress (u
 create index if not exists idx_boss_user on public.boss_battle_results (user_id, created_at desc);
 create index if not exists idx_world_events_active on public.world_events (is_active, ends_at);
 create index if not exists idx_match_history_created on public.match_history (created_at desc);
+create index if not exists idx_brain_lab_user_game on public.brain_lab_completions (user_id, game_id, level);
 
 -- ============================================================================
 -- 4. DEFAULT SEEDS
@@ -247,6 +266,7 @@ alter table public.clan_members disable row level security;
 alter table public.friendships disable row level security;
 alter table public.match_history disable row level security;
 alter table public.audit_logs disable row level security;
+alter table public.brain_lab_completions disable row level security;
 
 grant usage on schema public to postgres, anon, authenticated, service_role;
 grant all on all tables in schema public to postgres, anon, authenticated, service_role;
