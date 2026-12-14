@@ -1,5 +1,6 @@
 import { analyzeGameplayLog } from '../services/aiEngine.js';
 import { supabase, mapSupabaseUser } from '../config/db.js';
+import { getOrCreateOdysseyState, saveOdysseyState } from './odysseyController.js';
 
 const achievementsList = [
   { id: 'ach_1', name: 'First Match', description: 'Complete your first memory card game.', badgeUrl: '🥇' },
@@ -108,6 +109,24 @@ export const saveGameSession = async (req, res) => {
         moves
       });
     if (scoreErr) throw new Error(scoreErr.message);
+
+    // Update Odyssey XP & mission progress safely
+    try {
+      const odyssey = await getOrCreateOdysseyState(req.user._id);
+      const xpGain = difficulty === 'singularity' ? 160 : difficulty === 'hard' ? 110 : difficulty === 'medium' ? 75 : 50;
+      const progress = { ...(odyssey.missions_progress || {}) };
+      progress.gamesPlayed = (progress.gamesPlayed || 0) + 1;
+      if ((req.body.maxCombo || 0) >= 5) {
+        progress.combo5 = (progress.combo5 || 0) + 1;
+      }
+      await saveOdysseyState(req.user._id, {
+        xp: odyssey.xp + xpGain,
+        season_xp: odyssey.season_xp + xpGain,
+        missions_progress: progress
+      });
+    } catch {
+      // Non-fatal if odyssey state update fails
+    }
 
     res.status(201).json({
       success: true,

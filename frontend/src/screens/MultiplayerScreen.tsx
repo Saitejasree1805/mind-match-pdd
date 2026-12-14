@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
+import { useOdyssey } from '../context/OdysseyContext';
 import { useSocket } from '../context/SocketContext';
 import GlassCard from '../components/GlassCard';
 import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
@@ -17,10 +18,11 @@ import { Difficulty } from '../hooks/useGame';
 
 const MultiplayerScreen: React.FC = () => {
   const { user, addToast } = useAuth();
+  const { odysseyState } = useOdyssey();
   const { connected, getSocket } = useSocket();
   const navigation = useNavigation<any>();
 
-  const [tab, setTab] = useState<'create' | 'join' | 'quick'>('create');
+  const [tab, setTab] = useState<'create' | 'join' | 'quick' | 'ranked'>('create');
   const [joinCode, setJoinCode] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [waiting, setWaiting] = useState(false);
@@ -99,14 +101,28 @@ const MultiplayerScreen: React.FC = () => {
     s.emit('quick_match', { username: user.username });
   };
 
+  const handleRankedMatch = () => {
+    const s = getSocket();
+    if (!s || !s.connected || !user) {
+      addToast('Connecting to Ranked Arena…', 'warning');
+      return;
+    }
+    navigatingToArenaRef.current = false;
+    setWaiting(true);
+    addToast('Searching Ranked Cyber Arena…', 'info');
+    s.emit('ranked_match', { username: user.username, elo: odysseyState?.ranked_elo || 1000 });
+  };
+
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        <Text style={styles.title}>⚔️ Multiplayer</Text>
-        <Text style={styles.subtitle}>Challenge a friend or enter live matchmaking</Text>
+        <Text style={styles.title}>⚔️ Cyber Arena</Text>
+        <Text style={styles.subtitle}>
+          Ranked Tier: {odysseyState?.ranked_tier || 'Bronze'} ({odysseyState?.ranked_elo || 1000} ELO)
+        </Text>
 
         <View style={styles.tabs}>
-          {(['create', 'join', 'quick'] as const).map(t => (
+          {(['create', 'join', 'quick', 'ranked'] as const).map(t => (
             <TouchableOpacity
               key={t}
               style={[styles.tab, tab === t && styles.tabActive]}
@@ -115,7 +131,7 @@ const MultiplayerScreen: React.FC = () => {
                 setWaiting(false);
               }}>
               <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
-                {t === 'create' ? 'Create' : t === 'join' ? 'Join' : 'Quick Match'}
+                {t === 'create' ? 'Create' : t === 'join' ? 'Join' : t === 'quick' ? 'Quick' : 'Ranked'}
               </Text>
             </TouchableOpacity>
           ))}
@@ -192,6 +208,26 @@ const MultiplayerScreen: React.FC = () => {
                   onPress={handleQuickMatch}
                   disabled={!connected}>
                   <Text style={styles.btnTextDark}>{connected ? '⚡ Find Match' : '⏳ Connecting…'}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
+          {tab === 'ranked' && (
+            <View style={styles.waitBox}>
+              <Text style={styles.quickEmoji}>🏆</Text>
+              <Text style={styles.quickTitle}>Ranked Cyber Duel</Text>
+              <Text style={styles.waitText}>
+                Competitive skill-matched 1v1 · {odysseyState?.ranked_tier || 'Bronze'} ({odysseyState?.ranked_elo || 1000} ELO)
+              </Text>
+              {waiting ? (
+                <ActivityIndicator size="large" color={COLORS.cyan} style={styles.loader} />
+              ) : (
+                <TouchableOpacity
+                  style={[styles.btnPrimary, { paddingHorizontal: 28 }, !connected && styles.disabled]}
+                  onPress={handleRankedMatch}
+                  disabled={!connected}>
+                  <Text style={styles.btnText}>{connected ? '⚔️ Enter Ranked Queue' : '⏳ Connecting…'}</Text>
                 </TouchableOpacity>
               )}
             </View>

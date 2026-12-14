@@ -1,25 +1,27 @@
 import { Platform, ViewStyle } from 'react-native';
 
 export const COLORS = {
-  bg: '#050814',
-  surface: 'rgba(18, 25, 48, 0.72)',
-  surfaceSolid: '#0e152b',
-  glass: 'rgba(255, 255, 255, 0.07)',
-  glassStrong: 'rgba(255, 255, 255, 0.12)',
-  glassDark: 'rgba(10, 15, 34, 0.68)',
-  border: 'rgba(255, 255, 255, 0.16)',
-  borderHighlight: 'rgba(255, 255, 255, 0.28)',
-  primary: '#7c3aed',
-  primaryGlow: 'rgba(124, 58, 237, 0.45)',
-  primaryLight: '#c4b5fd',
-  cyan: '#06b6d4',
-  cyanGlow: 'rgba(6, 182, 212, 0.4)',
-  pink: '#ec4899',
+  bg: '#050711',
+  bgSecondary: '#0B1020',
+  surface: 'rgba(17, 26, 46, 0.82)',
+  surfaceSolid: '#111A2E',
+  glass: 'rgba(17, 26, 46, 0.64)',
+  glassStrong: 'rgba(38, 124, 255, 0.14)',
+  glassDark: 'rgba(5, 7, 17, 0.78)',
+  border: 'rgba(0, 229, 255, 0.22)',
+  borderHighlight: 'rgba(0, 229, 255, 0.48)',
+  primary: '#9B5CFF',
+  primaryGlow: 'rgba(155, 92, 255, 0.45)',
+  primaryLight: '#C026FF',
+  neonBlue: '#267CFF',
+  cyan: '#00E5FF',
+  cyanGlow: 'rgba(0, 229, 255, 0.4)',
+  pink: '#C026FF',
   gold: '#f59e0b',
-  success: '#10b981',
-  danger: '#ef4444',
-  textPrimary: '#f8fafc',
-  textSecondary: '#cbd5e1',
+  success: '#27F5A5',
+  danger: '#FF365D',
+  textPrimary: '#F4F7FF',
+  textSecondary: '#8995B2',
   textMuted: '#64748b',
 };
 
@@ -47,10 +49,10 @@ export const GLASS_CARD: ViewStyle = {
   borderRadius: RADIUS.xl,
   shadowColor: '#000',
   shadowOffset: { width: 0, height: 12 },
-  shadowOpacity: 0.35,
+  shadowOpacity: 0.45,
   shadowRadius: 24,
   elevation: 8,
   ...WEB_BLUR,
 };
 
-export const CONTENT_MAX_WIDTH = 680;
+export const CONTENT_MAX_WIDTH = 860;

@@ -5,11 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import { COLORS, GLASS_CARD, RADIUS } from '../theme';
 
 const TAB_LABELS: Record<string, string> = {
-  Solo: '🎮 Solo',
-  Multiplayer: '⚔️ Multiplayer',
-  Dashboard: '📊 Dashboard',
-  Leaderboard: '🏆 Leaderboard',
-  Admin: '⚙️ Admin',
+  NeuralCommand: '🌌 Command',
+  Expedition: '🗺️ Expedition',
+  CyberArena: '⚔️ Arena',
+  NeuralLab: '🧬 Neural Lab',
+  Profile: '👤 Profile',
 };
 
 const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
@@ -20,7 +20,7 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
       <View style={styles.bar}>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => navigation.navigate('Solo')}
+          onPress={() => navigation.navigate('NeuralCommand')}
           style={styles.brand}>
           <Text style={styles.brandIcon}>🧠</Text>
           <Text style={styles.brandText}>Mind Match</Text>

@@ -19,10 +19,16 @@ import { Difficulty } from '../hooks/useGame';
 
 const AdminScreen: React.FC = () => {
   const { authHeaders, addToast } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'users'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'events' | 'telemetry'>('overview');
   const [metrics, setMetrics] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
+  const [events, setEvents] = useState<any[]>([]);
+  const [telemetry, setTelemetry] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  const [eventType, setEventType] = useState('DOUBLE_SHARD_WEEKEND');
+  const [eventTitle, setEventTitle] = useState('');
+  const [eventDesc, setEventDesc] = useState('');
 
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
@@ -34,15 +40,23 @@ const AdminScreen: React.FC = () => {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [ov, us] = await Promise.all([
+      const [ov, us, ev, tel] = await Promise.all([
         axios.get(`${API_BASE}/admin/overview`, authHeaders()),
         axios.get(`${API_BASE}/admin/users`, authHeaders()),
+        axios.get(`${API_BASE}/admin/events`, authHeaders()),
+        axios.get(`${API_BASE}/admin/telemetry`, authHeaders()),
       ]);
       if (ov.data.success) {
         setMetrics(ov.data.metrics);
       }
       if (us.data.success) {
         setUsers(us.data.users || []);
+      }
+      if (ev.data.success) {
+        setEvents(ev.data.events || []);
+      }
+      if (tel.data.success) {
+        setTelemetry(tel.data);
       }
     } catch {
       addToast('Failed to load admin data.', 'error');
@@ -112,6 +126,28 @@ const AdminScreen: React.FC = () => {
     ]);
   };
 
+  const handlePublishEvent = async () => {
+    if (!eventTitle || !eventDesc) {
+      addToast('Enter event title and description', 'warning');
+      return;
+    }
+    try {
+      const { data } = await axios.post(
+        `${API_BASE}/admin/events`,
+        { eventType, title: eventTitle, description: eventDesc, rewardMultiplier: 1.5, durationHours: 48 },
+        authHeaders(),
+      );
+      if (data.success) {
+        addToast('World Event launched!', 'success');
+        setEventTitle('');
+        setEventDesc('');
+        fetchAll();
+      }
+    } catch {
+      addToast('Failed to publish world event', 'error');
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -148,14 +184,20 @@ const AdminScreen: React.FC = () => {
 
         <View style={styles.tabs}>
           <TouchableOpacity style={[styles.tab, tab === 'overview' && styles.tabActive]} onPress={() => setTab('overview')}>
-            <Text style={styles.tabText}>🎯 Publish Challenge</Text>
+            <Text style={styles.tabText}>🎯 Challenges</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, tab === 'users' && styles.tabActive]} onPress={() => setTab('users')}>
             <Text style={styles.tabText}>👥 Users ({users.length})</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={[styles.tab, tab === 'events' && styles.tabActive]} onPress={() => setTab('events')}>
+            <Text style={styles.tabText}>🌍 Events</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.tab, tab === 'telemetry' && styles.tabActive]} onPress={() => setTab('telemetry')}>
+            <Text style={styles.tabText}>🛡️ Health</Text>
+          </TouchableOpacity>
         </View>
 
-        {tab === 'overview' ? (
+        {tab === 'overview' && (
           <GlassCard style={styles.card}>
             <TextInput
               style={styles.input}
@@ -191,7 +233,9 @@ const AdminScreen: React.FC = () => {
               <Text style={styles.tabText}>{publishing ? 'Publishing…' : '🚀 Publish Challenge'}</Text>
             </TouchableOpacity>
           </GlassCard>
-        ) : (
+        )}
+
+        {tab === 'users' && (
           <View style={styles.usersList}>
             {users.map(u => (
               <View key={u._id} style={styles.userRow}>
@@ -204,6 +248,68 @@ const AdminScreen: React.FC = () => {
                     <Text style={styles.purgeText}>Purge</Text>
                   </TouchableOpacity>
                 )}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {tab === 'events' && (
+          <View style={styles.usersList}>
+            <GlassCard style={styles.card}>
+              <Text style={styles.userName}>🌍 Launch Dynamic World Event</Text>
+              <View style={styles.diffRow}>
+                {['DOUBLE_SHARD_WEEKEND', 'NEURAL_STORM', 'MEMORY_ECLIPSE'].map(et => (
+                  <TouchableOpacity
+                    key={et}
+                    style={[styles.diffBtn, eventType === et && styles.diffActive]}
+                    onPress={() => setEventType(et)}>
+                    <Text style={styles.userMeta}>{et.split('_')[0]}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                style={styles.input}
+                placeholder="Event Title"
+                placeholderTextColor={COLORS.textMuted}
+                value={eventTitle}
+                onChangeText={setEventTitle}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Event Description"
+                placeholderTextColor={COLORS.textMuted}
+                value={eventDesc}
+                onChangeText={setEventDesc}
+              />
+              <TouchableOpacity style={styles.btnPrimary} onPress={handlePublishEvent}>
+                <Text style={styles.tabText}>🚀 Publish World Event</Text>
+              </TouchableOpacity>
+            </GlassCard>
+            {events.map((ev, idx) => (
+              <View key={ev.id || idx} style={styles.userRow}>
+                <View style={styles.flex1}>
+                  <Text style={styles.userName}>{ev.title}</Text>
+                  <Text style={styles.userMeta}>{ev.event_type} · {ev.reward_multiplier}x Rewards</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {tab === 'telemetry' && (
+          <View style={styles.usersList}>
+            <GlassCard style={styles.card}>
+              <Text style={styles.userName}>System Status: {telemetry?.health?.status || 'NOMINAL'}</Text>
+              <Text style={styles.userMeta}>
+                Uptime: {telemetry?.health?.uptimeSec || 0}s · Memory: {telemetry?.health?.memoryMb || 0} MB · Odyssey Tables: {telemetry?.health?.odysseyMigrated ? 'Migrated' : 'Fallback'}
+              </Text>
+            </GlassCard>
+            {(telemetry?.auditLogs || []).map((log: any, idx: number) => (
+              <View key={log.id || idx} style={styles.userRow}>
+                <View style={styles.flex1}>
+                  <Text style={styles.userName}>{log.action}</Text>
+                  <Text style={styles.userMeta}>{new Date(log.created_at).toLocaleString()}</Text>
+                </View>
               </View>
             ))}
           </View>

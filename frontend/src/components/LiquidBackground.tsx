@@ -66,9 +66,9 @@ const LiquidBackground: React.FC<{ children?: React.ReactNode }> = ({ children }
   return (
     <View style={styles.root}>
       <View style={styles.orbLayer} pointerEvents="none">
-        <Animated.View style={[styles.orb, styles.orbPurple, orb1Transform]} />
+        <Animated.View style={[styles.orb, styles.orbViolet, orb1Transform]} />
         <Animated.View style={[styles.orb, styles.orbCyan, orb2Transform]} />
-        <Animated.View style={[styles.orb, styles.orbPink, orb3Transform]} />
+        <Animated.View style={[styles.orb, styles.orbPlasma, orb3Transform]} />
       </View>
       <View style={styles.content}>{children}</View>
     </View>
@@ -88,28 +88,28 @@ const styles = StyleSheet.create({
   orb: {
     position: 'absolute',
     borderRadius: 999,
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(65px)' } as any) : {}),
+    ...(Platform.OS === 'web' ? ({ filter: 'blur(70px)' } as any) : {}),
   },
-  orbPurple: {
-    width: 340,
-    height: 340,
-    top: -80,
+  orbViolet: {
+    width: 360,
+    height: 360,
+    top: -90,
     left: -90,
-    backgroundColor: 'rgba(124, 58, 237, 0.28)',
+    backgroundColor: 'rgba(155, 92, 255, 0.24)',
   },
   orbCyan: {
+    width: 320,
+    height: 320,
+    top: '30%',
+    right: -100,
+    backgroundColor: 'rgba(0, 229, 255, 0.18)',
+  },
+  orbPlasma: {
     width: 300,
     height: 300,
-    top: '32%',
-    right: -100,
-    backgroundColor: 'rgba(6, 182, 212, 0.22)',
-  },
-  orbPink: {
-    width: 280,
-    height: 280,
     bottom: -90,
-    left: '20%',
-    backgroundColor: 'rgba(236, 72, 153, 0.18)',
+    left: '22%',
+    backgroundColor: 'rgba(192, 38, 255, 0.16)',
   },
   content: {
     flex: 1,

@@ -140,6 +140,24 @@ const MultiplayerArenaScreen: React.FC = () => {
       }
     };
 
+    const onPowerActivated = ({ powerId, byUsername, targetSocketId }: any) => {
+      soundEngine.playRelic(powerId);
+      if (targetSocketId === s.id && (powerId === 'static_interference' || powerId === 'phase_shift')) {
+        setStaticInterference(`⚡ ${byUsername} triggered ${powerId.replace('_', ' ')}!`);
+        setTimeout(() => setStaticInterference(null), 2400);
+      } else {
+        addToast(`${byUsername} activated ${powerId.replace('_', ' ')}!`, 'info');
+      }
+    };
+
+    const onPowerBlocked = ({ powerId, blockedBy }: any) => {
+      addToast(`🛡️ ${blockedBy} blocked ${powerId.replace('_', ' ')}!`, 'success');
+    };
+
+    const onQuantumRevealResult = ({ cardIndex, value }: any) => {
+      addToast(`👁️ Quantum Reveal: Tile #${cardIndex + 1} is ${value}`, 'info', 3500);
+    };
+
     s.on('room_ready', onRoomReady);
     s.on('game_started', onGameStarted);
     s.on('card_revealed', onCardRevealed);
@@ -151,6 +169,9 @@ const MultiplayerArenaScreen: React.FC = () => {
     s.on('receive_chat', onReceiveChat);
     s.on('opponent_focus', onOpponentFocus);
     s.on('streak_interference', onStreakInterference);
+    s.on('power_activated', onPowerActivated);
+    s.on('power_blocked', onPowerBlocked);
+    s.on('quantum_reveal_result', onQuantumRevealResult);
 
     return () => {
       s.off('room_ready', onRoomReady);
@@ -164,6 +185,9 @@ const MultiplayerArenaScreen: React.FC = () => {
       s.off('receive_chat', onReceiveChat);
       s.off('opponent_focus', onOpponentFocus);
       s.off('streak_interference', onStreakInterference);
+      s.off('power_activated', onPowerActivated);
+      s.off('power_blocked', onPowerBlocked);
+      s.off('quantum_reveal_result', onQuantumRevealResult);
       if (roomRef.current?.code && gameStatusRef.current !== 'gameover') {
         s.emit('leave_room', { roomCode: roomRef.current.code });
       }
@@ -199,6 +223,14 @@ const MultiplayerArenaScreen: React.FC = () => {
       return;
     }
     s.emit('hover_card', { roomCode: room.code, cardIndex });
+  };
+
+  const handleUsePower = (powerId: string) => {
+    const s = getSocket();
+    if (!s) {
+      return;
+    }
+    s.emit('use_power', { roomCode: room.code, powerId });
   };
 
   const handleSendChat = () => {
@@ -269,6 +301,18 @@ const MultiplayerArenaScreen: React.FC = () => {
                 <Text style={styles.interferenceText}>{staticInterference}</Text>
               </View>
             )}
+
+            <View style={styles.powerBar}>
+              <TouchableOpacity style={styles.powerBtn} onPress={() => handleUsePower('static_interference')}>
+                <Text style={styles.powerText}>⚡ Interference</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.powerBtn} onPress={() => handleUsePower('memory_shield')}>
+                <Text style={styles.powerText}>🛡️ Shield</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.powerBtn} onPress={() => handleUsePower('quantum_reveal')}>
+                <Text style={styles.powerText}>👁️ Reveal</Text>
+              </TouchableOpacity>
+            </View>
 
             <GlassCard style={[styles.boardGlass, staticInterference && styles.interferenceBorder]}>
               <View style={[styles.grid, { width: gridWidth }, !isMyTurn && styles.dimmed]}>
@@ -415,6 +459,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   interferenceText: { color: '#fbcfe8', fontSize: 12, fontWeight: '900' },
+  powerBar: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
+  powerBtn: {
+    backgroundColor: 'rgba(0, 229, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 229, 255, 0.45)',
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  powerText: { color: COLORS.cyan, fontSize: 12, fontWeight: '800' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   dimmed: { opacity: 0.7 },
   chatCard: { gap: 8, padding: 16 },

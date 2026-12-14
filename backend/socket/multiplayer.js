@@ -269,6 +269,97 @@ export const initMultiplayerSocket = (io) => {
       }
     });
 
+    // Ranked Matchmaking (skill-aware / competitive mode)
+    socket.on('ranked_match', ({ username, elo = 1000 }) => {
+      let matchedRoom = null;
+      for (const [, r] of rooms.entries()) {
+        if (r.status === 'waiting' && !r.guest && r.mode === 'ranked') {
+          matchedRoom = r;
+          break;
+        }
+      }
+
+      if (matchedRoom) {
+        matchedRoom.guest = {
+          id: socket.id,
+          username,
+          score: 0,
+          moves: 0,
+          streak: 0,
+          elo,
+          shielded: false
+        };
+        matchedRoom.status = 'ready';
+        socket.join(matchedRoom.code);
+        io.to(matchedRoom.code).emit('room_ready', matchedRoom);
+      } else {
+        const roomCode = generateRoomCode();
+        const room = {
+          code: roomCode,
+          difficulty: 'medium',
+          mode: 'ranked',
+          host: {
+            id: socket.id,
+            username,
+            score: 0,
+            moves: 0,
+            streak: 0,
+            elo,
+            shielded: false
+          },
+          guest: null,
+          board: null,
+          turn: socket.id,
+          status: 'waiting',
+          matchesFound: 0
+        };
+        rooms.set(roomCode, room);
+        socket.join(roomCode);
+        socket.emit('room_created', room);
+      }
+    });
+
+    // Cyber Arena Power Activation (Casual & Balanced Ranked)
+    socket.on('use_power', ({ roomCode, powerId }) => {
+      const room = rooms.get(roomCode);
+      if (!room || room.status !== 'playing') return;
+
+      const activePlayer = room.host.id === socket.id ? room.host : room.guest;
+      const opponentPlayer = room.host.id === socket.id ? room.guest : room.host;
+      if (!activePlayer || !opponentPlayer) return;
+
+      if (powerId === 'memory_shield') {
+        activePlayer.shielded = true;
+        io.to(roomCode).emit('power_activated', {
+          powerId,
+          bySocketId: socket.id,
+          byUsername: activePlayer.username,
+          targetSocketId: socket.id
+        });
+      } else if (powerId === 'static_interference' || powerId === 'phase_shift') {
+        if (opponentPlayer.shielded) {
+          opponentPlayer.shielded = false;
+          io.to(roomCode).emit('power_blocked', {
+            powerId,
+            byUsername: activePlayer.username,
+            blockedBy: opponentPlayer.username
+          });
+        } else {
+          io.to(roomCode).emit('power_activated', {
+            powerId,
+            bySocketId: socket.id,
+            byUsername: activePlayer.username,
+            targetSocketId: opponentPlayer.id
+          });
+        }
+      } else if (powerId === 'quantum_reveal') {
+        const unflipped = room.board.find(c => !c.isFlipped && !c.isMatched);
+        if (unflipped) {
+          socket.emit('quantum_reveal_result', { cardIndex: unflipped.id, value: unflipped.value });
+        }
+      }
+    });
+
     // Opponent focus/reticle tracking
     socket.on('hover_card', ({ roomCode, cardIndex }) => {
       socket.to(roomCode).emit('opponent_focus', {

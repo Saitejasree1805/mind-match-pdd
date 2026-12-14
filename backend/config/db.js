@@ -2,9 +2,44 @@ import { createClient } from '@supabase/supabase-js';
 
 export let supabase = null;
 export let hasSectorProgressTable = false;
+export let hasOdysseyTables = false;
 
-// In-memory fallback for sector_progress when the table hasn't been migrated yet
+// In-memory fallbacks when optional migration tables haven't been executed yet
 export const fallbackSectorProgress = new Map();
+export const odysseyFallbackStore = new Map();
+export const worldEventsFallback = [
+  {
+    id: 'evt_surge_1',
+    event_type: 'DOUBLE_SHARD_WEEKEND',
+    title: 'Neural Surge: Double Shard Flux',
+    description: 'All Expeditions & Cognitive Mini-Games grant +50% bonus Neural Shards and Season XP.',
+    reward_multiplier: 1.5,
+    is_active: true,
+    starts_at: new Date().toISOString(),
+    ends_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
+  }
+];
+export const clansFallback = [
+  {
+    id: 'clan_nexus',
+    name: 'Cyber Nexus',
+    tag: 'NXS',
+    description: 'Elite neural explorers defending Sector 01.',
+    total_points: 2450,
+    members: []
+  },
+  {
+    id: 'clan_void',
+    name: 'Void Breakers',
+    tag: 'VOID',
+    description: 'Specialists in high-speed Singularity boss runs.',
+    total_points: 1980,
+    members: []
+  }
+];
+export const friendsFallback = new Map();
+export const matchHistoryFallback = [];
+export const auditLogsFallback = [];
 
 export const mapSupabaseUser = (row) => {
   if (!row) return null;
@@ -48,7 +83,14 @@ export const connectDB = async () => {
   if (!sectorErr) {
     hasSectorProgressTable = true;
   } else {
-    console.warn('⚠️ sector_progress table not yet migrated in Supabase; using safe in-memory fallback for expeditions.');
+    console.warn('⚠️ sector_progress table not yet migrated in Supabase; using safe fallback.');
+  }
+
+  const { error: odysseyErr } = await client.from('player_odyssey_state').select('user_id').limit(1);
+  if (!odysseyErr) {
+    hasOdysseyTables = true;
+  } else {
+    console.warn('⚠️ Odyssey expansion tables not yet migrated; using safe in-memory fallback until supabase_odyssey_migration.sql is run.');
   }
 
   supabase = client;

@@ -1,4 +1,4 @@
-import { supabase } from '../config/db.js';
+import { supabase, hasOdysseyTables, worldEventsFallback, auditLogsFallback } from '../config/db.js';
 
 // @desc    Get dashboard metrics & cognitive aggregate analytics
 // @route   GET /api/admin/overview
@@ -134,6 +134,94 @@ export const deleteUser = async (req, res) => {
     if (error) throw new Error(error.message);
 
     res.json({ success: true, message: 'User account purged successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get world events
+// @route   GET /api/admin/events
+// @access  Private/Admin
+export const getWorldEvents = async (req, res) => {
+  try {
+    if (hasOdysseyTables) {
+      const { data } = await supabase.from('world_events').select('*').order('created_at', { ascending: false }).limit(20);
+      return res.json({ success: true, events: data || [] });
+    }
+    res.json({ success: true, events: worldEventsFallback });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Publish a new dynamic world event
+// @route   POST /api/admin/events
+// @access  Private/Admin
+export const publishWorldEvent = async (req, res) => {
+  const { eventType, title, description, rewardMultiplier = 1.5, durationHours = 48 } = req.body;
+  if (!eventType || !title || !description) {
+    return res.status(400).json({ success: false, message: 'Missing event parameters' });
+  }
+
+  try {
+    const endsAt = new Date(Date.now() + Number(durationHours) * 3600 * 1000).toISOString();
+    if (hasOdysseyTables) {
+      const { data, error } = await supabase
+        .from('world_events')
+        .insert({
+          event_type: eventType,
+          title,
+          description,
+          reward_multiplier: Number(rewardMultiplier) || 1.5,
+          is_active: true,
+          ends_at: endsAt
+        })
+        .select('*')
+        .single();
+      if (error) throw new Error(error.message);
+      await supabase.from('audit_logs').insert({ actor_id: req.user._id, action: 'PUBLISH_WORLD_EVENT', details: { eventType, title } });
+      return res.status(201).json({ success: true, event: data });
+    }
+
+    const evt = {
+      id: `evt_${Date.now()}`,
+      event_type: eventType,
+      title,
+      description,
+      reward_multiplier: Number(rewardMultiplier) || 1.5,
+      is_active: true,
+      starts_at: new Date().toISOString(),
+      ends_at: endsAt
+    };
+    worldEventsFallback.unshift(evt);
+    auditLogsFallback.unshift({ id: `aud_${Date.now()}`, actor_id: req.user._id, action: 'PUBLISH_WORLD_EVENT', details: { eventType, title }, created_at: new Date().toISOString() });
+    res.status(201).json({ success: true, event: evt });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get system health and audit logs
+// @route   GET /api/admin/telemetry
+// @access  Private/Admin
+export const getAdminTelemetry = async (req, res) => {
+  try {
+    let logs = auditLogsFallback.slice(0, 20);
+    if (hasOdysseyTables) {
+      const { data } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(20);
+      if (data) logs = data;
+    }
+
+    res.json({
+      success: true,
+      health: {
+        status: 'NOMINAL',
+        uptimeSec: Math.round(process.uptime()),
+        memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        odysseyMigrated: hasOdysseyTables
+      },
+      auditLogs: logs
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -6,17 +6,21 @@ import { createBottomTabNavigator, BottomTabBar, BottomTabBarProps } from '@reac
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { OdysseyProvider } from './src/context/OdysseyContext';
 import { SocketProvider } from './src/context/SocketContext';
 import LiquidBackground from './src/components/LiquidBackground';
 import ToastOverlay from './src/components/ToastOverlay';
 import WebTopNavbar from './src/components/WebTopNavbar';
 
 import AuthScreen from './src/screens/AuthScreen';
+import CommandCenterScreen from './src/screens/CommandCenterScreen';
 import GameScreen from './src/screens/GameScreen';
 import MultiplayerScreen from './src/screens/MultiplayerScreen';
 import MultiplayerArenaScreen from './src/screens/MultiplayerArenaScreen';
-import DashboardScreen from './src/screens/DashboardScreen';
-import LeaderboardScreen from './src/screens/LeaderboardScreen';
+import NeuralLabScreen from './src/screens/NeuralLabScreen';
+import ProfileSocialScreen from './src/screens/ProfileSocialScreen';
+import BossArenaScreen from './src/screens/BossArenaScreen';
+import MiniGamesScreen from './src/screens/MiniGamesScreen';
 import AdminScreen from './src/screens/AdminScreen';
 import { COLORS, RADIUS, WEB_BLUR } from './src/theme';
 
@@ -37,11 +41,11 @@ const NavTheme = {
 
 const TabIcon = ({ icon }: { icon: string }) => <Text style={styles.tabIcon}>{icon}</Text>;
 
-const SoloIcon = () => <TabIcon icon="🎮" />;
-const VersusIcon = () => <TabIcon icon="⚔️" />;
-const StatsIcon = () => <TabIcon icon="📊" />;
-const RanksIcon = () => <TabIcon icon="🏆" />;
-const AdminIcon = () => <TabIcon icon="⚙️" />;
+const CommandIcon = () => <TabIcon icon="🌌" />;
+const ExpeditionIcon = () => <TabIcon icon="🗺️" />;
+const ArenaIcon = () => <TabIcon icon="⚔️" />;
+const LabIcon = () => <TabIcon icon="🧬" />;
+const ProfileIcon = () => <TabIcon icon="👤" />;
 
 const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isFocused = useIsFocused();
@@ -52,7 +56,6 @@ const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 const MainTabs = () => {
-  const { isAdmin } = useAuth();
   const { width } = useWindowDimensions();
   const isDesktopWeb = Platform.OS === 'web' && width >= 768;
 
@@ -90,32 +93,30 @@ const MainTabs = () => {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
       <Tab.Screen
-        name="Solo"
+        name="NeuralCommand"
+        component={CommandCenterScreen}
+        options={{ title: '🌌 Command', tabBarLabel: 'Command', tabBarIcon: CommandIcon }}
+      />
+      <Tab.Screen
+        name="Expedition"
         component={GameScreen}
-        options={{ title: '🧠 Mind Match', tabBarLabel: 'Solo', tabBarIcon: SoloIcon }}
+        options={{ title: '🗺️ Expedition', tabBarLabel: 'Expedition', tabBarIcon: ExpeditionIcon }}
       />
       <Tab.Screen
-        name="Multiplayer"
+        name="CyberArena"
         component={MultiplayerScreen}
-        options={{ title: '⚔️ Multiplayer', tabBarLabel: 'Versus', tabBarIcon: VersusIcon }}
+        options={{ title: '⚔️ Cyber Arena', tabBarLabel: 'Arena', tabBarIcon: ArenaIcon }}
       />
       <Tab.Screen
-        name="Dashboard"
-        component={DashboardScreen}
-        options={{ title: '📊 Brain Stats', tabBarLabel: 'Stats', tabBarIcon: StatsIcon }}
+        name="NeuralLab"
+        component={NeuralLabScreen}
+        options={{ title: '🧬 Neural Lab', tabBarLabel: 'Lab', tabBarIcon: LabIcon }}
       />
       <Tab.Screen
-        name="Leaderboard"
-        component={LeaderboardScreen}
-        options={{ title: '🏆 Leaderboard', tabBarLabel: 'Ranks', tabBarIcon: RanksIcon }}
+        name="Profile"
+        component={ProfileSocialScreen}
+        options={{ title: '👤 Profile', tabBarLabel: 'Profile', tabBarIcon: ProfileIcon }}
       />
-      {isAdmin && (
-        <Tab.Screen
-          name="Admin"
-          component={AdminScreen}
-          options={{ title: '⚙️ Admin', tabBarLabel: 'Admin', tabBarIcon: AdminIcon }}
-        />
-      )}
     </Tab.Navigator>
     </SafeAreaView>
   );
@@ -151,7 +152,22 @@ const RootNavigator = () => {
             <Stack.Screen
               name="MultiplayerArena"
               component={MultiplayerArenaScreen}
-              options={{ title: '⚔️ Live Arena' }}
+              options={{ title: '⚔️ Cyber Arena Match' }}
+            />
+            <Stack.Screen
+              name="BossArena"
+              component={BossArenaScreen}
+              options={{ title: '👾 Guardian Boss Battle' }}
+            />
+            <Stack.Screen
+              name="MiniGames"
+              component={MiniGamesScreen}
+              options={{ title: '🧪 Cognitive Mini-Games' }}
+            />
+            <Stack.Screen
+              name="AdminPanel"
+              component={AdminScreen}
+              options={{ title: '⚙️ Admin Command Center' }}
             />
           </>
         )}
@@ -193,10 +209,12 @@ export default function App() {
       <LiquidBackground>
         <ErrorBoundary>
           <AuthProvider>
-            <SocketProvider>
-              <RootNavigator />
-              <ToastOverlay />
-            </SocketProvider>
+            <OdysseyProvider>
+              <SocketProvider>
+                <RootNavigator />
+                <ToastOverlay />
+              </SocketProvider>
+            </OdysseyProvider>
           </AuthProvider>
         </ErrorBoundary>
       </LiquidBackground>
