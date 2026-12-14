@@ -6,6 +6,8 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  useWindowDimensions,
+  Platform,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import axios from 'axios';
@@ -17,6 +19,8 @@ import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
 const DashboardScreen: React.FC = () => {
   const { user, authHeaders, addToast, logout } = useAuth();
   const navigation = useNavigation<any>();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 768;
   const [statsData, setStatsData] = useState<any>(null);
   const [challenges, setChallenges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -120,7 +124,7 @@ const DashboardScreen: React.FC = () => {
             { icon: '⚡', val: `${summaryStats.avgCompletionTime || 0}s`, lbl: 'Avg Time' },
             { icon: '🖱', val: summaryStats.totalMoves || 0, lbl: 'Total Moves' },
           ].map((m, idx) => (
-            <View key={idx} style={styles.metricBox}>
+            <View key={idx} style={[styles.metricBox, isDesktopWeb && styles.metricBoxDesktop]}>
               <Text style={styles.metricIcon}>{m.icon}</Text>
               <Text style={styles.metricVal}>{m.val}</Text>
               <Text style={styles.metricLbl}>{m.lbl}</Text>
@@ -235,6 +239,10 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     gap: 4,
+  },
+  metricBoxDesktop: {
+    flexBasis: '22%',
+    minWidth: 120,
   },
   metricIcon: { fontSize: 20 },
   metricVal: { color: COLORS.textPrimary, fontSize: 20, fontWeight: '800' },

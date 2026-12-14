@@ -1,14 +1,15 @@
 import React, { Component } from 'react';
-import { StatusBar, View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { StatusBar, View, ActivityIndicator, StyleSheet, Text, Platform, useWindowDimensions } from 'react-native';
 import { NavigationContainer, DefaultTheme, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, BottomTabBar, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SocketProvider } from './src/context/SocketContext';
 import LiquidBackground from './src/components/LiquidBackground';
 import ToastOverlay from './src/components/ToastOverlay';
+import WebTopNavbar from './src/components/WebTopNavbar';
 
 import AuthScreen from './src/screens/AuthScreen';
 import GameScreen from './src/screens/GameScreen';
@@ -52,14 +53,21 @@ const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const MainTabs = () => {
   const { isAdmin } = useAuth();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 768;
+
+  const renderTabBar = (props: BottomTabBarProps) =>
+    isDesktopWeb ? <WebTopNavbar {...props} /> : <BottomTabBar {...props} />;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <Tab.Navigator
         detachInactiveScreens
+        tabBar={renderTabBar}
         screenLayout={({ children }) => <FocusGate>{children}</FocusGate>}
         screenOptions={{
           headerShown: false,
+          tabBarPosition: isDesktopWeb ? 'top' : 'bottom',
           sceneStyle: { backgroundColor: 'transparent' },
           tabBarStyle: {
           backgroundColor: 'rgba(12, 18, 38, 0.85)',
