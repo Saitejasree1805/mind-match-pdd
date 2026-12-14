@@ -11,8 +11,9 @@ import {
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useGame, Difficulty } from '../hooks/useGame';
 import GameCard from '../components/GameCard';
+import GlassCard from '../components/GlassCard';
 import ResultModal from '../components/ResultModal';
-import { COLORS, RADIUS } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
 
 const DIFFICULTIES: Array<{ key: Difficulty; icon: string; grid: string; label: string }> = [
   { key: 'easy', icon: '🟢', grid: '8 cards', label: 'Easy' },
@@ -53,117 +54,123 @@ const GameScreen: React.FC = () => {
     resetGame,
   } = useGame(difficulty);
 
-  const cardSize = Math.floor((Math.min(width, 480) - 64) / 4);
+  const cardSize = Math.floor((Math.min(width, 460) - 72) / 4);
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
-      {gameStatus === 'idle' && (
-        <View style={styles.setupWrap}>
-          <Text style={styles.title}>{challenge ? '🎯 Daily Challenge' : '🧠 Solo Challenge'}</Text>
-          <Text style={styles.subtitle}>
-            {challenge ? challenge.title : 'Choose your difficulty and card theme'}
-          </Text>
+      <View style={styles.container}>
+        {gameStatus === 'idle' && (
+          <View style={styles.setupWrap}>
+            <Text style={styles.title}>{challenge ? '🎯 Daily Challenge' : 'Solo Arena'}</Text>
+            <Text style={styles.subtitle}>
+              {challenge ? challenge.title : 'Select your grid complexity and glass theme'}
+            </Text>
 
-          {challenge && (
-            <View style={styles.challengeBanner}>
-              <Text style={styles.challengeTag}>CHALLENGE TARGETS</Text>
-              <Text style={styles.challengeTitle}>{challenge.title}</Text>
-              <Text style={styles.challengeMeta}>
-                ⏱️ &lt;= {challenge.targetTime}s  ·  🖱️ &lt;= {challenge.targetMoves} moves  ·  💎 +{challenge.pointsReward} pts
-              </Text>
-            </View>
-          )}
+            {challenge && (
+              <GlassCard style={styles.challengeBanner}>
+                <Text style={styles.challengeTag}>CHALLENGE TARGETS</Text>
+                <Text style={styles.challengeTitle}>{challenge.title}</Text>
+                <Text style={styles.challengeMeta}>
+                  ⏱️ &lt;= {challenge.targetTime}s · 🖱️ &lt;= {challenge.targetMoves} moves · 💎 +{challenge.pointsReward} pts
+                </Text>
+              </GlassCard>
+            )}
 
-          <Text style={styles.sectionTitle}>Difficulty</Text>
-          <View style={styles.diffRow}>
-            {DIFFICULTIES.map(d => {
-              const active = difficulty === d.key;
-              const locked = !!challenge && !active;
-              return (
-                <TouchableOpacity
-                  key={d.key}
-                  disabled={locked}
-                  onPress={() => !challenge && setDifficulty(d.key)}
-                  style={[styles.diffBtn, active && styles.diffBtnActive, locked && { opacity: 0.35 }]}>
-                  <Text style={styles.diffIcon}>{d.icon}</Text>
-                  <Text style={styles.diffLabel}>{d.label}</Text>
-                  <Text style={styles.diffGrid}>{d.grid}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+            <GlassCard style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Difficulty</Text>
+              <View style={styles.diffRow}>
+                {DIFFICULTIES.map(d => {
+                  const active = difficulty === d.key;
+                  const locked = !!challenge && !active;
+                  return (
+                    <TouchableOpacity
+                      key={d.key}
+                      disabled={locked}
+                      onPress={() => !challenge && setDifficulty(d.key)}
+                      style={[styles.diffBtn, active && styles.diffBtnActive, locked && styles.locked]}>
+                      <Text style={styles.diffIcon}>{d.icon}</Text>
+                      <Text style={styles.diffLabel}>{d.label}</Text>
+                      <Text style={styles.diffGrid}>{d.grid}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
 
-          <Text style={styles.sectionTitle}>Card Theme</Text>
-          <View style={styles.themeRow}>
-            {THEMES.map(t => (
-              <TouchableOpacity
-                key={t.key}
-                onPress={() => setCardTheme(t.key)}
-                style={[styles.themeBtn, cardTheme === t.key && styles.themeBtnActive]}>
-                <Text style={styles.themeText}>{t.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+              <Text style={[styles.sectionTitle, { marginTop: 10 }]}>Glass Card Theme</Text>
+              <View style={styles.themeRow}>
+                {THEMES.map(t => (
+                  <TouchableOpacity
+                    key={t.key}
+                    onPress={() => setCardTheme(t.key)}
+                    style={[styles.themeBtn, cardTheme === t.key && styles.themeBtnActive]}>
+                    <Text style={styles.themeText}>{t.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </GlassCard>
 
-          <TouchableOpacity style={styles.startBtn} onPress={startGame}>
-            <Text style={styles.startText}>🧠 Start Game</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {(gameStatus === 'playing' || gameStatus === 'paused') && (
-        <View style={styles.boardWrap}>
-          <View style={styles.hud}>
-            <View style={styles.hudStat}>
-              <Text style={styles.hudVal}>{formatTime(time)}</Text>
-              <Text style={styles.hudLbl}>Time</Text>
-            </View>
-            <View style={styles.hudStat}>
-              <Text style={styles.hudVal}>{moves}</Text>
-              <Text style={styles.hudLbl}>Moves</Text>
-            </View>
-            <View style={styles.hudStat}>
-              <Text style={styles.hudVal}>{matchesFound}/{pairs}</Text>
-              <Text style={styles.hudLbl}>Pairs</Text>
-            </View>
-            <TouchableOpacity style={styles.pauseBtn} onPress={pauseGame}>
-              <Text style={styles.pauseText}>{gameStatus === 'paused' ? '▶' : '⏸'}</Text>
+            <TouchableOpacity style={styles.startBtn} onPress={startGame}>
+              <Text style={styles.startText}>🧠 Start Session</Text>
             </TouchableOpacity>
           </View>
+        )}
 
-          <View style={styles.grid}>
-            {cards.map(card => (
-              <GameCard
-                key={card.id}
-                card={card}
-                cardTheme={cardTheme}
-                size={cardSize}
-                onPress={() => flipCard(card.id)}
-              />
-            ))}
+        {(gameStatus === 'playing' || gameStatus === 'paused') && (
+          <View style={styles.boardWrap}>
+            <View style={styles.hud}>
+              <View style={styles.hudStat}>
+                <Text style={styles.hudVal}>{formatTime(time)}</Text>
+                <Text style={styles.hudLbl}>Time</Text>
+              </View>
+              <View style={styles.hudStat}>
+                <Text style={styles.hudVal}>{moves}</Text>
+                <Text style={styles.hudLbl}>Moves</Text>
+              </View>
+              <View style={styles.hudStat}>
+                <Text style={styles.hudVal}>{matchesFound}/{pairs}</Text>
+                <Text style={styles.hudLbl}>Pairs</Text>
+              </View>
+              <TouchableOpacity style={styles.pauseBtn} onPress={pauseGame}>
+                <Text style={styles.pauseText}>{gameStatus === 'paused' ? '▶' : '⏸'}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <GlassCard style={styles.boardGlass}>
+              <View style={styles.grid}>
+                {cards.map(card => (
+                  <GameCard
+                    key={card.id}
+                    card={card}
+                    cardTheme={cardTheme}
+                    size={cardSize}
+                    onPress={() => flipCard(card.id)}
+                  />
+                ))}
+              </View>
+            </GlassCard>
+
+            <TouchableOpacity style={styles.restartBtn} onPress={resetGame}>
+              <Text style={styles.restartText}>↩ Change Difficulty</Text>
+            </TouchableOpacity>
           </View>
-
-          <TouchableOpacity style={styles.restartBtn} onPress={resetGame}>
-            <Text style={styles.restartText}>↩ Restart / Change Mode</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+        )}
+      </View>
 
       <Modal visible={gameStatus === 'paused'} transparent animationType="fade">
         <View style={styles.pauseOverlay}>
-          <View style={styles.pauseBox}>
-            <Text style={{ fontSize: 40, marginBottom: 8 }}>⏸</Text>
+          <GlassCard style={styles.pauseBox}>
+            <Text style={styles.pauseEmoji}>⏸</Text>
             <Text style={styles.pauseTitle}>Game Paused</Text>
             <View style={styles.pauseBtns}>
-              <TouchableOpacity style={[styles.pBtn, { backgroundColor: COLORS.primary }]} onPress={pauseGame}>
+              <TouchableOpacity style={[styles.pBtn, styles.pBtnPrimary]} onPress={pauseGame}>
                 <Text style={styles.pBtnText}>▶ Resume</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.pBtn, { backgroundColor: COLORS.surfaceLight }]} onPress={resetGame}>
+              <TouchableOpacity style={[styles.pBtn, styles.pBtnSecondary]} onPress={resetGame}>
                 <Text style={styles.pBtnText}>🏠 Exit</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </GlassCard>
         </View>
       </Modal>
 
@@ -189,26 +196,27 @@ const GameScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bg },
-  scroll: { flexGrow: 1, padding: 16, paddingTop: 20 },
+  root: { flex: 1 },
+  scroll: { flexGrow: 1, padding: 16, paddingTop: 20, paddingBottom: 96 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   setupWrap: { gap: 16 },
-  title: { fontSize: 26, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
   subtitle: { fontSize: 14, color: COLORS.textSecondary, textAlign: 'center', marginBottom: 4 },
   challengeBanner: {
-    backgroundColor: 'rgba(245, 158, 11, 0.08)',
     borderLeftWidth: 4,
     borderLeftColor: COLORS.gold,
-    borderRadius: RADIUS.md,
-    padding: 14,
+    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    padding: 16,
   },
-  challengeTag: { color: COLORS.gold, fontSize: 11, fontWeight: '800' },
-  challengeTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '700', marginVertical: 4 },
+  challengeTag: { color: COLORS.gold, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
+  challengeTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '800', marginVertical: 4 },
   challengeMeta: { color: COLORS.textSecondary, fontSize: 12 },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary, marginTop: 4 },
+  sectionCard: { gap: 12 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8 },
   diffRow: { flexDirection: 'row', gap: 10 },
   diffBtn: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.lg,
@@ -216,72 +224,86 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  diffBtnActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(124, 58, 237, 0.18)' },
+  diffBtnActive: {
+    borderColor: COLORS.primaryLight,
+    backgroundColor: 'rgba(124, 58, 237, 0.28)',
+  },
+  locked: { opacity: 0.35 },
   diffIcon: { fontSize: 22 },
-  diffLabel: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
+  diffLabel: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14 },
   diffGrid: { color: COLORS.textMuted, fontSize: 11 },
   themeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   themeBtn: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.pill,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  themeBtnActive: { borderColor: COLORS.cyan, backgroundColor: 'rgba(6, 182, 212, 0.16)' },
-  themeText: { color: COLORS.textPrimary, fontWeight: '600', fontSize: 13 },
+  themeBtnActive: {
+    borderColor: COLORS.cyan,
+    backgroundColor: 'rgba(6, 182, 212, 0.22)',
+  },
+  themeText: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 13 },
   startBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(196, 181, 253, 0.45)',
+    borderRadius: RADIUS.pill,
     paddingVertical: 16,
     alignItems: 'center',
-    marginTop: 8,
+    shadowColor: COLORS.primary,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 6,
   },
   startText: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '800' },
-  boardWrap: { alignItems: 'center', gap: 16 },
+  boardWrap: { alignItems: 'center', gap: 14 },
   hud: { flexDirection: 'row', gap: 8, width: '100%', alignItems: 'center' },
   hudStat: {
+    ...GLASS_CARD,
     flex: 1,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.lg,
     paddingVertical: 10,
     alignItems: 'center',
   },
   hudVal: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '800' },
   hudLbl: { color: COLORS.textMuted, fontSize: 11 },
   pauseBtn: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    ...GLASS_CARD,
+    borderRadius: RADIUS.lg,
     padding: 14,
   },
   pauseText: { fontSize: 18, color: COLORS.textPrimary },
+  boardGlass: { padding: 12, width: '100%', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  restartBtn: { paddingVertical: 10, paddingHorizontal: 18 },
-  restartText: { color: COLORS.textSecondary, fontWeight: '600', fontSize: 13 },
-  pauseOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(7, 9, 19, 0.85)',
-    justifyContent: 'center',
-    padding: 28,
-  },
-  pauseBox: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
+  restartBtn: {
+    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: 24,
-    alignItems: 'center',
+    borderRadius: RADIUS.pill,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
   },
+  restartText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 13 },
+  pauseOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(5, 8, 20, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 28,
+    ...WEB_BLUR,
+  },
+  pauseBox: { width: '100%', maxWidth: 360, alignItems: 'center', padding: 24 },
+  pauseEmoji: { fontSize: 40, marginBottom: 8 },
   pauseTitle: { color: COLORS.textPrimary, fontSize: 22, fontWeight: '800', marginBottom: 18 },
   pauseBtns: { flexDirection: 'row', gap: 12, width: '100%' },
-  pBtn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center' },
+  pBtn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.pill, alignItems: 'center' },
+  pBtnPrimary: { backgroundColor: COLORS.primary },
+  pBtnSecondary: { backgroundColor: COLORS.glassStrong, borderWidth: 1, borderColor: COLORS.border },
   pBtnText: { color: COLORS.textPrimary, fontWeight: '700' },
 });
 

@@ -7,6 +7,7 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SocketProvider } from './src/context/SocketContext';
+import LiquidBackground from './src/components/LiquidBackground';
 import ToastOverlay from './src/components/ToastOverlay';
 
 import AuthScreen from './src/screens/AuthScreen';
@@ -16,7 +17,7 @@ import MultiplayerArenaScreen from './src/screens/MultiplayerArenaScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import AdminScreen from './src/screens/AdminScreen';
-import { COLORS } from './src/theme';
+import { COLORS, RADIUS, WEB_BLUR } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -25,15 +26,21 @@ const NavTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: COLORS.bg,
-    card: COLORS.surface,
+    background: 'transparent',
+    card: 'rgba(12, 18, 38, 0.72)',
     text: COLORS.textPrimary,
     border: COLORS.border,
-    primary: COLORS.primary,
+    primary: COLORS.primaryLight,
   },
 };
 
-const TabIcon = ({ icon }: { icon: string }) => <Text style={{ fontSize: 18 }}>{icon}</Text>;
+const TabIcon = ({ icon }: { icon: string }) => <Text style={styles.tabIcon}>{icon}</Text>;
+
+const SoloIcon = () => <TabIcon icon="🎮" />;
+const VersusIcon = () => <TabIcon icon="⚔️" />;
+const StatsIcon = () => <TabIcon icon="📊" />;
+const RanksIcon = () => <TabIcon icon="🏆" />;
+const AdminIcon = () => <TabIcon icon="⚙️" />;
 
 const MainTabs = () => {
   const { isAdmin } = useAuth();
@@ -41,37 +48,64 @@ const MainTabs = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: COLORS.surface },
+        sceneStyle: { backgroundColor: 'transparent' },
+        headerStyle: {
+          backgroundColor: 'rgba(12, 18, 38, 0.65)',
+          borderBottomWidth: 1,
+          borderBottomColor: COLORS.border,
+          ...WEB_BLUR,
+        } as any,
         headerTintColor: COLORS.textPrimary,
-        tabBarStyle: { backgroundColor: COLORS.surface, borderTopColor: COLORS.border },
-        tabBarActiveTintColor: COLORS.primaryLight,
+        headerTitleStyle: { fontWeight: '800' },
+        tabBarStyle: {
+          backgroundColor: 'rgba(12, 18, 38, 0.78)',
+          borderTopWidth: 1,
+          borderTopColor: COLORS.borderHighlight,
+          borderRadius: RADIUS.xl,
+          marginHorizontal: 14,
+          marginBottom: 12,
+          height: 62,
+          paddingBottom: 6,
+          paddingTop: 6,
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          elevation: 10,
+          shadowColor: '#000',
+          shadowOpacity: 0.35,
+          shadowRadius: 18,
+          ...WEB_BLUR,
+        } as any,
+        tabBarActiveTintColor: COLORS.cyan,
         tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
       <Tab.Screen
         name="Solo"
         component={GameScreen}
-        options={{ title: '🧠 Solo', tabBarIcon: () => <TabIcon icon="🎮" /> }}
+        options={{ title: '🧠 Mind Match', tabBarLabel: 'Solo', tabBarIcon: SoloIcon }}
       />
       <Tab.Screen
         name="Multiplayer"
         component={MultiplayerScreen}
-        options={{ title: '⚔️ Versus', tabBarIcon: () => <TabIcon icon="⚔️" /> }}
+        options={{ title: '⚔️ Multiplayer', tabBarLabel: 'Versus', tabBarIcon: VersusIcon }}
       />
       <Tab.Screen
         name="Dashboard"
         component={DashboardScreen}
-        options={{ title: '📊 Stats', tabBarIcon: () => <TabIcon icon="📊" /> }}
+        options={{ title: '📊 Brain Stats', tabBarLabel: 'Stats', tabBarIcon: StatsIcon }}
       />
       <Tab.Screen
         name="Leaderboard"
         component={LeaderboardScreen}
-        options={{ title: '🏆 Ranks', tabBarIcon: () => <TabIcon icon="🏆" /> }}
+        options={{ title: '🏆 Leaderboard', tabBarLabel: 'Ranks', tabBarIcon: RanksIcon }}
       />
       {isAdmin && (
         <Tab.Screen
           name="Admin"
           component={AdminScreen}
-          options={{ title: '⚙️ Admin', tabBarIcon: () => <TabIcon icon="⚙️" /> }}
+          options={{ title: '⚙️ Admin', tabBarLabel: 'Admin', tabBarIcon: AdminIcon }}
         />
       )}
     </Tab.Navigator>
@@ -84,7 +118,7 @@ const RootNavigator = () => {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color={COLORS.cyan} />
       </View>
     );
   }
@@ -93,7 +127,11 @@ const RootNavigator = () => {
     <NavigationContainer theme={NavTheme}>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: COLORS.surface },
+          contentStyle: { backgroundColor: 'transparent' },
+          headerStyle: {
+            backgroundColor: 'rgba(12, 18, 38, 0.72)',
+            ...WEB_BLUR,
+          } as any,
           headerTintColor: COLORS.textPrimary,
         }}>
         {!isAuthenticated ? (
@@ -143,14 +181,16 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics ?? WEB_FALLBACK_METRICS}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
-      <ErrorBoundary>
-        <AuthProvider>
-          <SocketProvider>
-            <RootNavigator />
-            <ToastOverlay />
-          </SocketProvider>
-        </AuthProvider>
-      </ErrorBoundary>
+      <LiquidBackground>
+        <ErrorBoundary>
+          <AuthProvider>
+            <SocketProvider>
+              <RootNavigator />
+              <ToastOverlay />
+            </SocketProvider>
+          </AuthProvider>
+        </ErrorBoundary>
+      </LiquidBackground>
     </SafeAreaProvider>
   );
 }
@@ -158,10 +198,12 @@ export default function App() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: COLORS.bg,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+  },
+  tabIcon: {
+    fontSize: 18,
   },
   errorTitle: {
     color: COLORS.danger,

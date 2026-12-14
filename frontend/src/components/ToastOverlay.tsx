@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, RADIUS } from '../theme';
+import { COLORS, GLASS_CARD, RADIUS } from '../theme';
 
 const ToastOverlay: React.FC = () => {
   const { toasts, removeToast } = useAuth();
 
   if (toasts.length === 0) return null;
 
-  const getBorderColor = (type: string) => {
+  const getAccent = (type: string) => {
     if (type === 'success') return COLORS.success;
     if (type === 'error') return COLORS.danger;
     if (type === 'warning' || type === 'achievement') return COLORS.gold;
@@ -22,7 +22,7 @@ const ToastOverlay: React.FC = () => {
           key={toast.id}
           activeOpacity={0.85}
           onPress={() => removeToast(toast.id)}
-          style={[styles.toast, { borderLeftColor: getBorderColor(toast.type) }]}>
+          style={[styles.toast, { borderLeftColor: getAccent(toast.type) }]}>
           <Text style={styles.text}>{toast.message}</Text>
         </TouchableOpacity>
       ))}
@@ -36,21 +36,19 @@ const styles = StyleSheet.create({
     top: 56,
     left: 16,
     right: 16,
+    alignItems: 'center',
     zIndex: 9999,
     gap: 8,
   },
   toast: {
-    backgroundColor: '#111936',
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    ...GLASS_CARD,
+    backgroundColor: 'rgba(15, 22, 44, 0.86)',
     borderLeftWidth: 4,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 14,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 18,
     paddingVertical: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
+    maxWidth: 480,
+    width: '100%',
   },
   text: {
     color: COLORS.textPrimary,

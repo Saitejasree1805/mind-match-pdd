@@ -3,7 +3,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
-import { COLORS, RADIUS } from '../theme';
+import { COLORS, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
 import { Difficulty, FlipLogEntry } from '../hooks/useGame';
 
 interface ResultModalProps {
@@ -101,7 +101,9 @@ const ResultModal: React.FC<ResultModalProps> = ({
         <View style={styles.box}>
           <Text style={styles.celebrate}>🎉</Text>
           <Text style={styles.title}>Puzzle Complete!</Text>
-          <Text style={styles.subtitle}>{difficulty.toUpperCase()} MODE</Text>
+          <View style={styles.modePill}>
+            <Text style={styles.subtitle}>{difficulty.toUpperCase()} MODE</Text>
+          </View>
 
           <View style={styles.statsRow}>
             <View style={styles.statBox}>
@@ -116,14 +118,14 @@ const ResultModal: React.FC<ResultModalProps> = ({
               <Text style={styles.statVal}>{moves}</Text>
               <Text style={styles.statLbl}>Moves</Text>
             </View>
-            <View style={styles.statBox}>
+            <View style={[styles.statBox, { borderColor: grade.color }]}>
               <Text style={[styles.statVal, { color: grade.color }]}>{grade.label}</Text>
               <Text style={styles.statLbl}>Grade</Text>
             </View>
           </View>
 
           <View style={styles.aiBox}>
-            <Text style={styles.aiTitle}>🧠 AI Performance Analysis</Text>
+            <Text style={styles.aiTitle}>🧠 AI Cognitive Analysis</Text>
             <View style={styles.barRow}>
               <Text style={styles.barLabel}>Spatial Accuracy</Text>
               <View style={styles.barTrack}>
@@ -148,7 +150,7 @@ const ResultModal: React.FC<ResultModalProps> = ({
               <Text style={styles.btnText}>🏠 Exit</Text>
             </TouchableOpacity>
           </View>
-          {saving && <Text style={styles.savingText}>Saving to Supabase & leaderboard…</Text>}
+          {saving && <Text style={styles.savingText}>Syncing with Supabase & leaderboard…</Text>}
         </View>
       </View>
     </Modal>
@@ -158,27 +160,39 @@ const ResultModal: React.FC<ResultModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(7, 9, 19, 0.85)',
+    backgroundColor: 'rgba(5, 8, 20, 0.78)',
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
+    ...WEB_BLUR,
   },
   box: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    ...GLASS_CARD,
+    backgroundColor: 'rgba(15, 23, 46, 0.85)',
+    width: '100%',
+    maxWidth: 460,
     padding: 24,
     alignItems: 'center',
   },
-  celebrate: { fontSize: 44, marginBottom: 6 },
-  title: { fontSize: 24, fontWeight: '800', color: COLORS.textPrimary },
-  subtitle: { fontSize: 12, fontWeight: '700', color: COLORS.cyan, marginTop: 4, marginBottom: 18 },
-  statsRow: { flexDirection: 'row', gap: 8, width: '100%', marginBottom: 18 },
+  celebrate: { fontSize: 44, marginBottom: 4 },
+  title: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary },
+  modePill: {
+    backgroundColor: 'rgba(6, 182, 212, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(6, 182, 212, 0.35)',
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    marginTop: 6,
+    marginBottom: 18,
+  },
+  subtitle: { fontSize: 11, fontWeight: '800', color: COLORS.cyan, letterSpacing: 1 },
+  statsRow: { flexDirection: 'row', gap: 8, width: '100%', marginBottom: 16 },
   statBox: {
     flex: 1,
-    backgroundColor: COLORS.surfaceLight,
+    backgroundColor: COLORS.glass,
     borderRadius: RADIUS.md,
-    paddingVertical: 10,
+    paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -187,9 +201,11 @@ const styles = StyleSheet.create({
   statLbl: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
   aiBox: {
     width: '100%',
-    backgroundColor: COLORS.surfaceLight,
-    borderRadius: RADIUS.md,
-    padding: 14,
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.lg,
+    padding: 16,
     marginBottom: 18,
     gap: 10,
   },
@@ -200,11 +216,19 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: 4 },
   barValue: { width: 38, fontSize: 12, fontWeight: '700', color: COLORS.textPrimary, textAlign: 'right' },
   btnRow: { flexDirection: 'row', gap: 10, width: '100%' },
-  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center' },
-  btnPrimary: { backgroundColor: COLORS.primary },
-  btnSecondary: { backgroundColor: COLORS.surfaceLight, borderWidth: 1, borderColor: COLORS.border },
+  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.pill, alignItems: 'center' },
+  btnPrimary: {
+    backgroundColor: COLORS.primary,
+    borderWidth: 1,
+    borderColor: 'rgba(196, 181, 253, 0.4)',
+  },
+  btnSecondary: {
+    backgroundColor: COLORS.glassStrong,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   btnText: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
-  savingText: { color: COLORS.textMuted, fontSize: 11, marginTop: 10 },
+  savingText: { color: COLORS.textMuted, fontSize: 11, marginTop: 12 },
 });
 
 export default ResultModal;

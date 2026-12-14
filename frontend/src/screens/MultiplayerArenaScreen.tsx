@@ -13,7 +13,8 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import GameCard from '../components/GameCard';
-import { COLORS, RADIUS } from '../theme';
+import GlassCard from '../components/GlassCard';
+import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
 import { CardItem } from '../hooks/useGame';
 
 const MultiplayerArenaScreen: React.FC = () => {
@@ -71,12 +72,14 @@ const MultiplayerArenaScreen: React.FC = () => {
     const onRoomReady = (updatedRoom: any) => setRoom(updatedRoom);
 
     const onGameStarted = ({ board: serverBoard, turn, room: updatedRoom }: any) => {
-      setBoard(serverBoard.map((_: any, idx: number) => ({
-        id: idx,
-        value: null,
-        isFlipped: false,
-        isMatched: false,
-      })));
+      setBoard(
+        serverBoard.map((_: any, idx: number) => ({
+          id: idx,
+          value: null,
+          isFlipped: false,
+          isMatched: false,
+        })),
+      );
       setCurrentTurn(turn);
       setRoom(updatedRoom);
       setGameStatus('playing');
@@ -109,7 +112,10 @@ const MultiplayerArenaScreen: React.FC = () => {
       const isHost = finalRoom.host?.id === s.id;
       const won = (w === 'host' && isHost) || (w === 'guest' && !isHost);
       setDidWin(won);
-      addToast(won ? '🏆 You won the match!' : w === 'draw' ? "🤝 It's a draw!" : 'Better luck next time!', won ? 'success' : 'info');
+      addToast(
+        won ? '🏆 You won the match!' : w === 'draw' ? "🤝 It's a draw!" : 'Better luck next time!',
+        won ? 'success' : 'info',
+      );
     };
 
     const onOpponentLeft = ({ message }: any) => {
@@ -145,12 +151,14 @@ const MultiplayerArenaScreen: React.FC = () => {
     };
   }, [connected, getSocket, addToast, navigation]);
 
-  if (!room) return null;
+  if (!room) {
+    return null;
+  }
 
   const isHost = room.host?.id === mySocketId;
   const isMyTurn = currentTurn === mySocketId;
   const opponentName = isHost ? room.guest?.username : room.host?.username;
-  const cardSize = Math.floor((Math.min(width, 480) - 64) / 4);
+  const cardSize = Math.floor((Math.min(width, 460) - 72) / 4);
 
   const handleStartGame = () => {
     getSocket()?.emit('start_game', { roomCode: room.code });
@@ -158,113 +166,121 @@ const MultiplayerArenaScreen: React.FC = () => {
 
   const handleFlipCard = (cardIndex: number) => {
     const s = getSocket();
-    if (!s || currentTurn !== s.id) return;
+    if (!s || currentTurn !== s.id) {
+      return;
+    }
     s.emit('flip_card', { roomCode: room.code, cardIndex });
   };
 
   const handleSendChat = () => {
     const s = getSocket();
-    if (!chatMsg.trim() || !s || !user) return;
+    if (!chatMsg.trim() || !s || !user) {
+      return;
+    }
     s.emit('send_chat', { roomCode: room.code, message: chatMsg, username: user.username });
     setChatMsg('');
   };
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
-      <Text style={styles.title}>⚔️ Live Arena</Text>
-      <View style={styles.badges}>
-        <Text style={styles.badge}>Room: {room.code}</Text>
-        <Text style={[styles.badge, { color: COLORS.cyan }]}>{room.difficulty?.toUpperCase()}</Text>
+      <View style={styles.container}>
+        <Text style={styles.title}>⚔️ Live Arena</Text>
+        <View style={styles.badges}>
+          <Text style={styles.badge}>Room: {room.code}</Text>
+          <Text style={[styles.badge, { color: COLORS.cyan }]}>{room.difficulty?.toUpperCase()}</Text>
+          {gameStatus === 'playing' && (
+            <Text style={[styles.badge, { color: isMyTurn ? COLORS.success : COLORS.gold }]}>
+              {isMyTurn ? '✅ Your Turn' : "⏳ Opponent's Turn"}
+            </Text>
+          )}
+        </View>
+
+        {gameStatus === 'lobby' && (
+          <GlassCard style={styles.lobbyCard}>
+            <Text style={styles.lobbyEmoji}>🏠</Text>
+            <View style={styles.vsRow}>
+              <View style={styles.playerBox}>
+                <Text style={styles.playerName}>👤 {room.host?.username}</Text>
+                <Text style={styles.playerRole}>Host</Text>
+              </View>
+              <Text style={styles.vsText}>VS</Text>
+              <View style={styles.playerBox}>
+                <Text style={styles.playerName}>{room.guest ? `👤 ${room.guest.username}` : '⌛ Waiting…'}</Text>
+                <Text style={styles.playerRole}>Guest</Text>
+              </View>
+            </View>
+            {room.guest && isHost && (
+              <TouchableOpacity style={styles.startBtn} onPress={handleStartGame}>
+                <Text style={styles.startText}>🎮 Start Match</Text>
+              </TouchableOpacity>
+            )}
+            {room.guest && !isHost && (
+              <Text style={styles.waitHost}>Waiting for host to start the match…</Text>
+            )}
+          </GlassCard>
+        )}
+
         {gameStatus === 'playing' && (
-          <Text style={[styles.badge, { color: isMyTurn ? COLORS.success : COLORS.gold }]}>
-            {isMyTurn ? '✅ Your Turn' : "⏳ Opponent's Turn"}
-          </Text>
+          <>
+            <View style={styles.scoreRow}>
+              <View style={[styles.scoreCard, isMyTurn && styles.activeTurn]}>
+                <Text style={styles.scoreName}>You ({user?.username})</Text>
+                <Text style={styles.scoreVal}>{myScore}</Text>
+                <Text style={styles.scoreMoves}>{myMoves} moves</Text>
+              </View>
+              <View style={[styles.scoreCard, !isMyTurn && styles.activeTurn]}>
+                <Text style={styles.scoreName}>{opponentName || 'Opponent'}</Text>
+                <Text style={styles.scoreVal}>{oppScore}</Text>
+                <Text style={styles.scoreMoves}>{oppMoves} moves</Text>
+              </View>
+            </View>
+
+            <GlassCard style={styles.boardGlass}>
+              <View style={[styles.grid, !isMyTurn && styles.dimmed]}>
+                {board.map((card, idx) => (
+                  <GameCard
+                    key={idx}
+                    card={card}
+                    size={cardSize}
+                    onPress={() => handleFlipCard(idx)}
+                  />
+                ))}
+              </View>
+            </GlassCard>
+
+            <GlassCard style={styles.chatCard}>
+              <Text style={styles.chatTitle}>💬 Match Chat</Text>
+              {chat.length === 0 ? (
+                <Text style={styles.chatEmpty}>No messages yet…</Text>
+              ) : (
+                chat.slice(-6).map((m, i) => (
+                  <Text key={i} style={styles.chatLine}>
+                    <Text style={styles.chatSender}>{m.sender}: </Text>
+                    {m.message}
+                  </Text>
+                ))
+              )}
+              <View style={styles.chatInputRow}>
+                <TextInput
+                  style={styles.chatInput}
+                  placeholder="Say something…"
+                  placeholderTextColor={COLORS.textMuted}
+                  value={chatMsg}
+                  onChangeText={setChatMsg}
+                />
+                <TouchableOpacity style={styles.sendBtn} onPress={handleSendChat}>
+                  <Text style={styles.sendText}>Send</Text>
+                </TouchableOpacity>
+              </View>
+            </GlassCard>
+          </>
         )}
       </View>
 
-      {gameStatus === 'lobby' && (
-        <View style={styles.lobbyCard}>
-          <Text style={{ fontSize: 40, marginBottom: 8 }}>🏠</Text>
-          <View style={styles.vsRow}>
-            <View style={styles.playerBox}>
-              <Text style={styles.playerName}>👤 {room.host?.username}</Text>
-              <Text style={styles.playerRole}>Host</Text>
-            </View>
-            <Text style={styles.vsText}>VS</Text>
-            <View style={styles.playerBox}>
-              <Text style={styles.playerName}>{room.guest ? `👤 ${room.guest.username}` : '⌛ Waiting…'}</Text>
-              <Text style={styles.playerRole}>Guest</Text>
-            </View>
-          </View>
-          {room.guest && isHost && (
-            <TouchableOpacity style={styles.startBtn} onPress={handleStartGame}>
-              <Text style={styles.startText}>🎮 Start Game</Text>
-            </TouchableOpacity>
-          )}
-          {room.guest && !isHost && (
-            <Text style={styles.waitHost}>Waiting for host to start the match…</Text>
-          )}
-        </View>
-      )}
-
-      {gameStatus === 'playing' && (
-        <>
-          <View style={styles.scoreRow}>
-            <View style={[styles.scoreCard, isMyTurn && styles.activeTurn]}>
-              <Text style={styles.scoreName}>You ({user?.username})</Text>
-              <Text style={styles.scoreVal}>{myScore}</Text>
-              <Text style={styles.scoreMoves}>{myMoves} moves</Text>
-            </View>
-            <View style={[styles.scoreCard, !isMyTurn && styles.activeTurn]}>
-              <Text style={styles.scoreName}>{opponentName || 'Opponent'}</Text>
-              <Text style={styles.scoreVal}>{oppScore}</Text>
-              <Text style={styles.scoreMoves}>{oppMoves} moves</Text>
-            </View>
-          </View>
-
-          <View style={[styles.grid, !isMyTurn && { opacity: 0.7 }]}>
-            {board.map((card, idx) => (
-              <GameCard
-                key={idx}
-                card={card}
-                size={cardSize}
-                onPress={() => handleFlipCard(idx)}
-              />
-            ))}
-          </View>
-
-          <View style={styles.chatCard}>
-            <Text style={styles.chatTitle}>💬 Match Chat</Text>
-            {chat.length === 0 ? (
-              <Text style={styles.chatEmpty}>No messages yet…</Text>
-            ) : (
-              chat.slice(-6).map((m, i) => (
-                <Text key={i} style={styles.chatLine}>
-                  <Text style={styles.chatSender}>{m.sender}: </Text>
-                  {m.message}
-                </Text>
-              ))
-            )}
-            <View style={styles.chatInputRow}>
-              <TextInput
-                style={styles.chatInput}
-                placeholder="Say something…"
-                placeholderTextColor={COLORS.textMuted}
-                value={chatMsg}
-                onChangeText={setChatMsg}
-              />
-              <TouchableOpacity style={styles.sendBtn} onPress={handleSendChat}>
-                <Text style={styles.sendText}>Send</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </>
-      )}
-
       <Modal visible={gameStatus === 'gameover'} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={{ fontSize: 48, marginBottom: 8 }}>
+          <GlassCard style={styles.modalBox}>
+            <Text style={styles.modalEmoji}>
               {winner === 'draw' ? '🤝' : didWin ? '🏆' : '😔'}
             </Text>
             <Text style={styles.modalTitle}>
@@ -283,7 +299,7 @@ const MultiplayerArenaScreen: React.FC = () => {
             <TouchableOpacity style={styles.startBtn} onPress={() => navigation.goBack()}>
               <Text style={styles.startText}>🔄 Play Again</Text>
             </TouchableOpacity>
-          </View>
+          </GlassCard>
         </View>
       </Modal>
     </ScrollView>
@@ -291,36 +307,30 @@ const MultiplayerArenaScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bg },
-  scroll: { padding: 16, paddingBottom: 32, gap: 14 },
-  title: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
+  root: { flex: 1 },
+  scroll: { padding: 16, paddingBottom: 40 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  title: { fontSize: 26, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
   badges: { flexDirection: 'row', justifyContent: 'center', gap: 10, flexWrap: 'wrap' },
   badge: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    ...GLASS_CARD,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     color: COLORS.textPrimary,
     fontSize: 12,
     fontWeight: '700',
   },
-  lobbyCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 20,
-    alignItems: 'center',
-    gap: 16,
-  },
+  lobbyCard: { alignItems: 'center', gap: 16, padding: 22 },
+  lobbyEmoji: { fontSize: 42 },
   vsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' },
   playerBox: {
     flex: 1,
-    backgroundColor: COLORS.surfaceLight,
-    borderRadius: RADIUS.md,
-    padding: 12,
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.lg,
+    padding: 14,
     alignItems: 'center',
   },
   playerName: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 13 },
@@ -328,8 +338,10 @@ const styles = StyleSheet.create({
   vsText: { color: COLORS.textMuted, fontWeight: '900', fontSize: 16 },
   startBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.md,
-    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(196, 181, 253, 0.45)',
+    borderRadius: RADIUS.pill,
+    paddingVertical: 15,
     paddingHorizontal: 28,
     width: '100%',
     alignItems: 'center',
@@ -338,27 +350,20 @@ const styles = StyleSheet.create({
   waitHost: { color: COLORS.textSecondary, fontSize: 13 },
   scoreRow: { flexDirection: 'row', gap: 10, width: '100%' },
   scoreCard: {
+    ...GLASS_CARD,
     flex: 1,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    padding: 12,
+    borderRadius: RADIUS.lg,
+    padding: 14,
     alignItems: 'center',
   },
-  activeTurn: { borderColor: COLORS.cyan, backgroundColor: 'rgba(6, 182, 212, 0.12)' },
+  activeTurn: { borderColor: COLORS.cyan, backgroundColor: 'rgba(6, 182, 212, 0.16)' },
   scoreName: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
   scoreVal: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900', marginVertical: 2 },
   scoreMoves: { color: COLORS.textMuted, fontSize: 11 },
+  boardGlass: { padding: 12, alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  chatCard: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    gap: 8,
-  },
+  dimmed: { opacity: 0.7 },
+  chatCard: { gap: 8, padding: 16 },
   chatTitle: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
   chatEmpty: { color: COLORS.textMuted, fontSize: 12 },
   chatLine: { color: COLORS.textPrimary, fontSize: 13 },
@@ -366,36 +371,31 @@ const styles = StyleSheet.create({
   chatInputRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   chatInput: {
     flex: 1,
-    backgroundColor: COLORS.surfaceLight,
+    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     color: COLORS.textPrimary,
   },
   sendBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: 16,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 18,
     justifyContent: 'center',
   },
   sendText: { color: COLORS.textPrimary, fontWeight: '700' },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(7, 9, 19, 0.85)',
+    backgroundColor: 'rgba(5, 8, 20, 0.8)',
     justifyContent: 'center',
-    padding: 24,
-  },
-  modalBox: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 24,
     alignItems: 'center',
-    gap: 14,
+    padding: 24,
+    ...WEB_BLUR,
   },
+  modalBox: { width: '100%', maxWidth: 420, alignItems: 'center', gap: 14, padding: 24 },
+  modalEmoji: { fontSize: 48 },
   modalTitle: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900' },
 });
 
