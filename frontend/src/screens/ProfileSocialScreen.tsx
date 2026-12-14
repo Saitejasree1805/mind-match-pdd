@@ -5,8 +5,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useOdyssey } from '../context/OdysseyContext';
 import { API_BASE } from '../config';
-import GlassCard from '../components/GlassCard';
-import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
 const ProfileSocialScreen: React.FC = () => {
@@ -52,7 +51,7 @@ const ProfileSocialScreen: React.FC = () => {
     try {
       const { data } = await axios.post(`${API_BASE}/social/clans`, { name: clanName, tag: clanTag }, authHeaders());
       if (data.success) {
-        addToast('Clan created!', 'success');
+        addToast('Clan created', 'success');
         setClanName('');
         setClanTag('');
         loadSocial();
@@ -92,7 +91,7 @@ const ProfileSocialScreen: React.FC = () => {
         authHeaders(),
       );
       if (data.success) {
-        addToast(`Added ${p.username}!`, 'success');
+        addToast(`Added ${p.username}`, 'success');
         loadSocial();
       }
     } catch {
@@ -103,12 +102,17 @@ const ProfileSocialScreen: React.FC = () => {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={TYPE.micro}>IDENTITY // CLANS // FRIENDS // RANKS</Text>
+          <Text style={styles.title}>{user?.username?.toUpperCase()}</Text>
+        </View>
+
         <View style={styles.tabs}>
           {([
-            { id: 'profile', label: '👤 Profile' },
-            { id: 'clans', label: '🏰 Clans' },
-            { id: 'friends', label: '🤝 Friends' },
-            { id: 'ranks', label: '🏆 Ranks' },
+            { id: 'profile', label: 'PROFILE' },
+            { id: 'clans', label: 'CLANS' },
+            { id: 'friends', label: 'FRIENDS' },
+            { id: 'ranks', label: 'RANKS' },
           ] as const).map(t => (
             <TouchableOpacity
               key={t.id}
@@ -121,23 +125,20 @@ const ProfileSocialScreen: React.FC = () => {
 
         {tab === 'profile' && (
           <View style={styles.stack}>
-            <GlassCard style={styles.profileCard}>
-              <Text style={styles.avatar}>🧠</Text>
-              <View style={styles.flex1}>
-                <Text style={styles.username}>{user?.username}</Text>
-                <Text style={styles.sub}>
-                  Lv.{odysseyState?.level || 1} · {odysseyState?.active_title || 'Neural Initiate'} · 💠 {neuralShards}
-                </Text>
-                <Text style={styles.sub}>
-                  Rank: {odysseyState?.ranked_tier || 'Bronze'} ({odysseyState?.ranked_elo || 1000} ELO)
-                </Text>
-              </View>
-            </GlassCard>
+            <View style={styles.panel}>
+              <Text style={TYPE.micro}>EXPLORER RECORD</Text>
+              <Text style={styles.sub}>
+                LEVEL {odysseyState?.level || 1} · {odysseyState?.active_title?.toUpperCase() || 'NEURAL INITIATE'} · {neuralShards} SHARDS
+              </Text>
+              <Text style={styles.sub}>
+                RANKED: {odysseyState?.ranked_tier?.toUpperCase() || 'BRONZE'} ({odysseyState?.ranked_elo || 1000} ELO)
+              </Text>
+            </View>
 
-            <GlassCard style={styles.stack}>
-              <Text style={styles.sectionTitle}>⚙️ Audio & Accessibility</Text>
+            <View style={styles.panel}>
+              <Text style={TYPE.micro}>AUDIO & ACCESSIBILITY</Text>
               <View style={styles.settingRow}>
-                <Text style={styles.settingLabel}>Sound Effects</Text>
+                <Text style={styles.settingLabel}>Synthesized Audio SFX</Text>
                 <TouchableOpacity
                   style={styles.toggleBtn}
                   onPress={() => {
@@ -145,7 +146,7 @@ const ProfileSocialScreen: React.FC = () => {
                     setMuted(m);
                     updateSettings({ sfxVolume: m ? 0 : 1 });
                   }}>
-                  <Text style={styles.toggleText}>{muted ? '🔇 Muted' : '🔊 Enabled'}</Text>
+                  <Text style={styles.toggleText}>{muted ? 'MUTED' : 'ENABLED'}</Text>
                 </TouchableOpacity>
               </View>
               <View style={styles.settingRow}>
@@ -154,30 +155,30 @@ const ProfileSocialScreen: React.FC = () => {
                   style={styles.toggleBtn}
                   onPress={() => updateSettings({ reducedMotion: !odysseyState?.settings?.reducedMotion })}>
                   <Text style={styles.toggleText}>
-                    {odysseyState?.settings?.reducedMotion ? '✓ On' : 'Off'}
+                    {odysseyState?.settings?.reducedMotion ? 'ON' : 'OFF'}
                   </Text>
                 </TouchableOpacity>
               </View>
-            </GlassCard>
+            </View>
 
             {isAdmin && (
               <TouchableOpacity
                 style={styles.adminBtn}
                 onPress={() => navigation.navigate('AdminPanel')}>
-                <Text style={styles.adminText}>⚙️ Open Admin Command Center</Text>
+                <Text style={styles.adminText}>OPEN ADMIN COMMAND CENTER →</Text>
               </TouchableOpacity>
             )}
 
             <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-              <Text style={styles.logoutText}>👋 Logout</Text>
+              <Text style={styles.logoutText}>TERMINATE SESSION (LOGOUT)</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {tab === 'clans' && (
           <View style={styles.stack}>
-            <GlassCard style={styles.stack}>
-              <Text style={styles.sectionTitle}>🏰 Create a Clan</Text>
+            <View style={styles.panel}>
+              <Text style={TYPE.micro}>ESTABLISH CLAN</Text>
               <View style={styles.rowGap}>
                 <TextInput
                   style={[styles.input, styles.flex1]}
@@ -196,75 +197,75 @@ const ProfileSocialScreen: React.FC = () => {
                 />
               </View>
               <TouchableOpacity style={styles.primaryBtn} onPress={handleCreateClan}>
-                <Text style={styles.btnText}>Create Clan</Text>
+                <Text style={styles.btnTextDark}>CREATE CLAN</Text>
               </TouchableOpacity>
-            </GlassCard>
+            </View>
 
-            <Text style={styles.sectionTitle}>🌐 Clan Headquarters</Text>
+            <Text style={TYPE.micro}>CLAN HEADQUARTERS</Text>
             {clans.map(c => (
-              <GlassCard key={c.id} style={styles.listRow}>
+              <View key={c.id} style={styles.listRow}>
                 <View style={styles.flex1}>
                   <Text style={styles.username}>[{c.tag}] {c.name}</Text>
-                  <Text style={styles.sub}>{c.description || 'Competitive Neural Squad'} · 💎 {c.total_points}</Text>
+                  <Text style={styles.sub}>{c.description || 'Competitive Neural Squad'} · {c.total_points} PTS</Text>
                 </View>
                 {myClanId === c.id ? (
-                  <Text style={styles.joinedTag}>✓ Joined</Text>
+                  <Text style={styles.joinedTag}>JOINED</Text>
                 ) : (
                   <TouchableOpacity style={styles.actionBtn} onPress={() => handleJoinClan(c.id)}>
-                    <Text style={styles.actionText}>Join</Text>
+                    <Text style={styles.actionTextDark}>JOIN</Text>
                   </TouchableOpacity>
                 )}
-              </GlassCard>
+              </View>
             ))}
           </View>
         )}
 
         {tab === 'friends' && (
           <View style={styles.stack}>
-            <GlassCard style={styles.rowGap}>
+            <View style={styles.rowGap}>
               <TextInput
                 style={[styles.input, styles.flex1]}
-                placeholder="Search explorer username…"
+                placeholder="Search explorer callsign…"
                 placeholderTextColor={COLORS.textMuted}
                 value={searchQ}
                 onChangeText={setSearchQ}
                 onSubmitEditing={handleSearch}
               />
               <TouchableOpacity style={styles.actionBtn} onPress={handleSearch}>
-                <Text style={styles.actionText}>Search</Text>
+                <Text style={styles.actionTextDark}>SEARCH</Text>
               </TouchableOpacity>
-            </GlassCard>
+            </View>
 
             {searchResults.map(p => (
-              <GlassCard key={p._id} style={styles.listRow}>
+              <View key={p._id} style={styles.listRow}>
                 <View style={styles.flex1}>
                   <Text style={styles.username}>{p.username}</Text>
-                  <Text style={styles.sub}>💎 {p.points} pts</Text>
+                  <Text style={styles.sub}>{p.points} PTS</Text>
                 </View>
                 <TouchableOpacity style={styles.actionBtn} onPress={() => handleAddFriend(p)}>
-                  <Text style={styles.actionText}>+ Add</Text>
+                  <Text style={styles.actionTextDark}>ADD</Text>
                 </TouchableOpacity>
-              </GlassCard>
+              </View>
             ))}
 
-            <Text style={styles.sectionTitle}>🤝 Friends ({friends.length})</Text>
+            <Text style={TYPE.micro}>ALLIED EXPLORERS ({friends.length})</Text>
             {friends.length === 0 ? (
-              <GlassCard>
-                <Text style={styles.sub}>No friends added yet. Search explorers above!</Text>
-              </GlassCard>
+              <View style={styles.panel}>
+                <Text style={styles.sub}>No friends linked yet. Search callsigns above.</Text>
+              </View>
             ) : (
               friends.map(f => (
-                <GlassCard key={f._id} style={styles.listRow}>
+                <View key={f._id} style={styles.listRow}>
                   <View style={styles.flex1}>
-                    <Text style={styles.username}>🟢 {f.username}</Text>
-                    <Text style={styles.sub}>💎 {f.points} pts</Text>
+                    <Text style={styles.username}>{f.username}</Text>
+                    <Text style={styles.sub}>{f.points} PTS</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.actionBtn}
                     onPress={() => navigation.navigate('CyberArena')}>
-                    <Text style={styles.actionText}>⚔️ Duel</Text>
+                    <Text style={styles.actionTextDark}>DUEL</Text>
                   </TouchableOpacity>
-                </GlassCard>
+                </View>
               ))
             )}
           </View>
@@ -272,16 +273,16 @@ const ProfileSocialScreen: React.FC = () => {
 
         {tab === 'ranks' && (
           <View style={styles.stack}>
-            <Text style={styles.sectionTitle}>🏆 Global Leaderboard (Medium)</Text>
+            <Text style={TYPE.micro}>GLOBAL LEADERBOARD // MEDIUM</Text>
             {leaders.map((l, i) => (
-              <GlassCard key={l._id} style={styles.listRow}>
-                <Text style={styles.rankBadge}>#{i + 1}</Text>
+              <View key={l._id} style={styles.listRow}>
+                <Text style={styles.rankBadge}>{String(i + 1).padStart(2, '0')}</Text>
                 <View style={styles.flex1}>
                   <Text style={styles.username}>{l.username}</Text>
                   <Text style={styles.sub}>{l.timeSpent}s · {l.moves} moves</Text>
                 </View>
-                <Text style={styles.points}>💎 {l.score}</Text>
-              </GlassCard>
+                <Text style={styles.points}>{l.score} PTS</Text>
+              </View>
             ))}
           </View>
         )}
@@ -292,77 +293,90 @@ const ProfileSocialScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 32 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  scroll: { padding: 20, paddingBottom: 40 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
   flex1: { flex: 1 },
-  tabs: { ...GLASS_CARD, flexDirection: 'row', borderRadius: RADIUS.pill, padding: 5 },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
+  header: { borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
+  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.6, marginTop: 2 },
+  tabs: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
+  tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRightWidth: 1, borderRightColor: COLORS.border },
   tabActive: { backgroundColor: COLORS.primary },
-  tabText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 12 },
-  tabTextActive: { color: COLORS.textPrimary },
+  tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
+  tabTextActive: { color: '#090A0F' },
   stack: { gap: 12 },
-  profileCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { fontSize: 38 },
-  username: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '800' },
-  sub: { color: COLORS.textSecondary, fontSize: 12, marginTop: 2 },
-  sectionTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '800' },
-  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  settingLabel: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '600' },
-  toggleBtn: {
-    backgroundColor: COLORS.glassStrong,
-    borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  toggleText: { color: COLORS.cyan, fontWeight: '800', fontSize: 12 },
-  adminBtn: {
-    backgroundColor: 'rgba(155, 92, 255, 0.2)',
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  adminText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14 },
-  logoutBtn: {
-    backgroundColor: 'rgba(255, 54, 93, 0.16)',
-    borderWidth: 1,
-    borderColor: COLORS.danger,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  logoutText: { color: '#fda4af', fontWeight: '800', fontSize: 14 },
-  rowGap: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: {
-    backgroundColor: COLORS.glass,
+  panel: {
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.sm,
+    padding: 16,
+    gap: 10,
+  },
+  username: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '800' },
+  sub: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11, marginTop: 2 },
+  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  settingLabel: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '600' },
+  toggleBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  toggleText: { ...TYPE.mono, color: COLORS.cyan, fontWeight: '800', fontSize: 11 },
+  adminBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.volt,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  adminText: { ...TYPE.mono, color: COLORS.volt, fontWeight: '800', fontSize: 12 },
+  logoutBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.danger,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  logoutText: { ...TYPE.mono, color: COLORS.danger, fontWeight: '800', fontSize: 12 },
+  rowGap: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  input: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
     paddingHorizontal: 12,
     paddingVertical: 10,
     color: COLORS.textPrimary,
   },
   primaryBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 12,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 13,
     alignItems: 'center',
   },
-  btnText: { color: COLORS.textPrimary, fontWeight: '800' },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 11 },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    padding: 14,
+  },
   actionBtn: {
     backgroundColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  actionText: { color: '#050711', fontWeight: '900', fontSize: 12 },
-  joinedTag: { color: COLORS.success, fontWeight: '800', fontSize: 12 },
-  rankBadge: { color: COLORS.gold, fontWeight: '900', fontSize: 16, width: 36 },
-  points: { color: COLORS.cyan, fontWeight: '800', fontSize: 14 },
+  actionTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 11 },
+  joinedTag: { ...TYPE.mono, color: COLORS.success, fontWeight: '800', fontSize: 11 },
+  rankBadge: { ...TYPE.mono, color: COLORS.volt, fontWeight: '900', fontSize: 14, width: 32 },
+  points: { ...TYPE.mono, color: COLORS.cyan, fontWeight: '800', fontSize: 13 },
 });
 
 export default ProfileSocialScreen;

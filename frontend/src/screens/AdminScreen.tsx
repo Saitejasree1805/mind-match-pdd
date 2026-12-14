@@ -13,8 +13,8 @@ import {
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
-import GlassCard from '../components/GlassCard';
-import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
+import MonolithPanel from '../components/MonolithPanel';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { Difficulty } from '../hooks/useGame';
 
 const AdminScreen: React.FC = () => {
@@ -159,46 +159,50 @@ const AdminScreen: React.FC = () => {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        <Text style={styles.title}>⚙️ Admin Command Center</Text>
+        <View style={styles.headerBlock}>
+          <Text style={styles.kicker}>SYSTEM GOVERNANCE // ROOT CLEARANCE</Text>
+          <Text style={styles.title}>Admin Command Center</Text>
+        </View>
 
         {metrics && (
           <View style={styles.metricsRow}>
             <View style={styles.metricBox}>
               <Text style={styles.metricVal}>{metrics.totalUsers}</Text>
-              <Text style={styles.metricLbl}>Users</Text>
+              <Text style={styles.metricLbl}>USERS</Text>
             </View>
             <View style={styles.metricBox}>
               <Text style={styles.metricVal}>{metrics.totalGuests}</Text>
-              <Text style={styles.metricLbl}>Guests</Text>
+              <Text style={styles.metricLbl}>GUESTS</Text>
             </View>
             <View style={styles.metricBox}>
               <Text style={styles.metricVal}>{metrics.totalGames}</Text>
-              <Text style={styles.metricLbl}>Games</Text>
+              <Text style={styles.metricLbl}>SESSIONS</Text>
             </View>
             <View style={styles.metricBox}>
-              <Text style={styles.metricVal}>{metrics.avgAccuracy}%</Text>
-              <Text style={styles.metricLbl}>Accuracy</Text>
+              <Text style={[styles.metricVal, { color: COLORS.volt }]}>{metrics.avgAccuracy}%</Text>
+              <Text style={styles.metricLbl}>ACCURACY</Text>
             </View>
           </View>
         )}
 
         <View style={styles.tabs}>
           <TouchableOpacity style={[styles.tab, tab === 'overview' && styles.tabActive]} onPress={() => setTab('overview')}>
-            <Text style={styles.tabText}>🎯 Challenges</Text>
+            <Text style={[styles.tabText, tab === 'overview' && styles.tabTextActive]}>01 CHALLENGES</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, tab === 'users' && styles.tabActive]} onPress={() => setTab('users')}>
-            <Text style={styles.tabText}>👥 Users ({users.length})</Text>
+            <Text style={[styles.tabText, tab === 'users' && styles.tabTextActive]}>02 USERS ({users.length})</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, tab === 'events' && styles.tabActive]} onPress={() => setTab('events')}>
-            <Text style={styles.tabText}>🌍 Events</Text>
+            <Text style={[styles.tabText, tab === 'events' && styles.tabTextActive]}>03 EVENTS</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, tab === 'telemetry' && styles.tabActive]} onPress={() => setTab('telemetry')}>
-            <Text style={styles.tabText}>🛡️ Health</Text>
+            <Text style={[styles.tabText, tab === 'telemetry' && styles.tabTextActive]}>04 TELEMETRY</Text>
           </TouchableOpacity>
         </View>
 
         {tab === 'overview' && (
-          <GlassCard style={styles.card}>
+          <MonolithPanel style={styles.card}>
+            <Text style={styles.sectionKicker}>DIRECTIVE DISPATCH // PUBLISH CHALLENGE</Text>
             <TextInput
               style={styles.input}
               placeholder="Challenge Title"
@@ -220,19 +224,40 @@ const AdminScreen: React.FC = () => {
                   key={d}
                   style={[styles.diffBtn, diff === d && styles.diffActive]}
                   onPress={() => setDiff(d)}>
-                  <Text style={styles.tabText}>{d.toUpperCase()}</Text>
+                  <Text style={[styles.diffText, diff === d && styles.diffTextActive]}>{d.toUpperCase()}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             <View style={styles.diffRow}>
-              <TextInput style={[styles.input, styles.flex1]} value={targetTime} onChangeText={setTargetTime} keyboardType="numeric" placeholder="Time (s)" placeholderTextColor={COLORS.textMuted} />
-              <TextInput style={[styles.input, styles.flex1]} value={targetMoves} onChangeText={setTargetMoves} keyboardType="numeric" placeholder="Moves" placeholderTextColor={COLORS.textMuted} />
-              <TextInput style={[styles.input, styles.flex1]} value={reward} onChangeText={setReward} keyboardType="numeric" placeholder="Reward" placeholderTextColor={COLORS.textMuted} />
+              <TextInput
+                style={[styles.input, styles.flex1]}
+                value={targetTime}
+                onChangeText={setTargetTime}
+                keyboardType="numeric"
+                placeholder="Time (s)"
+                placeholderTextColor={COLORS.textMuted}
+              />
+              <TextInput
+                style={[styles.input, styles.flex1]}
+                value={targetMoves}
+                onChangeText={setTargetMoves}
+                keyboardType="numeric"
+                placeholder="Moves"
+                placeholderTextColor={COLORS.textMuted}
+              />
+              <TextInput
+                style={[styles.input, styles.flex1]}
+                value={reward}
+                onChangeText={setReward}
+                keyboardType="numeric"
+                placeholder="Reward"
+                placeholderTextColor={COLORS.textMuted}
+              />
             </View>
             <TouchableOpacity style={styles.btnPrimary} onPress={handlePublish} disabled={publishing}>
-              <Text style={styles.tabText}>{publishing ? 'Publishing…' : '🚀 Publish Challenge'}</Text>
+              <Text style={styles.btnPrimaryText}>{publishing ? 'PUBLISHING…' : 'PUBLISH CHALLENGE →'}</Text>
             </TouchableOpacity>
-          </GlassCard>
+          </MonolithPanel>
         )}
 
         {tab === 'users' && (
@@ -240,12 +265,14 @@ const AdminScreen: React.FC = () => {
             {users.map(u => (
               <View key={u._id} style={styles.userRow}>
                 <View style={styles.flex1}>
-                  <Text style={styles.userName}>{u.username} ({u.role})</Text>
-                  <Text style={styles.userMeta}>{u.email || 'Guest'} · 🎮 {u.gamesPlayed || 0} · 💎 {u.points || 0}</Text>
+                  <Text style={styles.userName}>{u.username} · [{u.role.toUpperCase()}]</Text>
+                  <Text style={styles.userMeta}>
+                    {u.email || 'GUEST'} · SESSIONS {u.gamesPlayed || 0} · PTS {u.points || 0}
+                  </Text>
                 </View>
                 {u.role !== 'admin' && (
                   <TouchableOpacity style={styles.purgeBtn} onPress={() => handleDeleteUser(u._id, u.username)}>
-                    <Text style={styles.purgeText}>Purge</Text>
+                    <Text style={styles.purgeText}>PURGE</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -255,15 +282,15 @@ const AdminScreen: React.FC = () => {
 
         {tab === 'events' && (
           <View style={styles.usersList}>
-            <GlassCard style={styles.card}>
-              <Text style={styles.userName}>🌍 Launch Dynamic World Event</Text>
+            <MonolithPanel style={styles.card}>
+              <Text style={styles.sectionKicker}>WORLD ANOMALY // LAUNCH EVENT</Text>
               <View style={styles.diffRow}>
                 {['DOUBLE_SHARD_WEEKEND', 'NEURAL_STORM', 'MEMORY_ECLIPSE'].map(et => (
                   <TouchableOpacity
                     key={et}
                     style={[styles.diffBtn, eventType === et && styles.diffActive]}
                     onPress={() => setEventType(et)}>
-                    <Text style={styles.userMeta}>{et.split('_')[0]}</Text>
+                    <Text style={[styles.diffText, eventType === et && styles.diffTextActive]}>{et.split('_')[0]}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -282,14 +309,14 @@ const AdminScreen: React.FC = () => {
                 onChangeText={setEventDesc}
               />
               <TouchableOpacity style={styles.btnPrimary} onPress={handlePublishEvent}>
-                <Text style={styles.tabText}>🚀 Publish World Event</Text>
+                <Text style={styles.btnPrimaryText}>PUBLISH WORLD EVENT →</Text>
               </TouchableOpacity>
-            </GlassCard>
+            </MonolithPanel>
             {events.map((ev, idx) => (
               <View key={ev.id || idx} style={styles.userRow}>
                 <View style={styles.flex1}>
                   <Text style={styles.userName}>{ev.title}</Text>
-                  <Text style={styles.userMeta}>{ev.event_type} · {ev.reward_multiplier}x Rewards</Text>
+                  <Text style={styles.userMeta}>{ev.event_type} · {ev.reward_multiplier}X REWARDS</Text>
                 </View>
               </View>
             ))}
@@ -298,12 +325,13 @@ const AdminScreen: React.FC = () => {
 
         {tab === 'telemetry' && (
           <View style={styles.usersList}>
-            <GlassCard style={styles.card}>
-              <Text style={styles.userName}>System Status: {telemetry?.health?.status || 'NOMINAL'}</Text>
+            <MonolithPanel style={styles.card}>
+              <Text style={styles.sectionKicker}>SYSTEM TELEMETRY // NODE HEALTH</Text>
+              <Text style={styles.userName}>STATUS: {telemetry?.health?.status || 'NOMINAL'}</Text>
               <Text style={styles.userMeta}>
-                Uptime: {telemetry?.health?.uptimeSec || 0}s · Memory: {telemetry?.health?.memoryMb || 0} MB · Odyssey Tables: {telemetry?.health?.odysseyMigrated ? 'Migrated' : 'Fallback'}
+                UPTIME {telemetry?.health?.uptimeSec || 0}S · MEM {telemetry?.health?.memoryMb || 0} MB · ODYSSEY {telemetry?.health?.odysseyMigrated ? 'MIGRATED' : 'FALLBACK'}
               </Text>
-            </GlassCard>
+            </MonolithPanel>
             {(telemetry?.auditLogs || []).map((log: any, idx: number) => (
               <View key={log.id || idx} style={styles.userRow}>
                 <View style={styles.flex1}>
@@ -321,82 +349,98 @@ const AdminScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 28 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  scroll: { padding: 16, paddingBottom: 40 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  flex1: { flex: 1 },
-  title: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
-  metricsRow: { flexDirection: 'row', gap: 8 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
+  headerBlock: { gap: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
+  kicker: { ...TYPE.micro, color: COLORS.primary },
+  title: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 24 },
+  metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   metricBox: {
-    ...GLASS_CARD,
     flex: 1,
-    borderRadius: RADIUS.lg,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  metricVal: { color: COLORS.textPrimary, fontSize: 18, fontWeight: '800' },
-  metricLbl: { color: COLORS.textMuted, fontSize: 11 },
-  tabs: {
-    ...GLASS_CARD,
-    flexDirection: 'row',
-    borderRadius: RADIUS.pill,
-    padding: 5,
-  },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
-  tabActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.78)',
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
-  },
-  tabText: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 13 },
-  card: { gap: 12 },
-  input: {
-    backgroundColor: COLORS.glass,
+    minWidth: 120,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    color: COLORS.textPrimary,
+    borderRadius: RADIUS.sm,
+    padding: 14,
+    alignItems: 'flex-start',
+    gap: 4,
   },
-  textArea: { minHeight: 72 },
+  metricVal: { ...TYPE.display, color: COLORS.textPrimary, fontSize: 28 },
+  metricLbl: { ...TYPE.micro, color: COLORS.textMuted },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tab: {
+    flex: 1,
+    minWidth: 110,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    backgroundColor: COLORS.surfaceSolid,
+    borderRadius: RADIUS.xs,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  tabActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(255, 77, 46, 0.12)' },
+  tabText: { ...TYPE.micro, color: COLORS.textSecondary, fontWeight: '800' },
+  tabTextActive: { color: COLORS.primary },
+  card: { gap: 12 },
+  sectionKicker: { ...TYPE.micro, color: COLORS.cyan },
+  input: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: COLORS.textPrimary,
+    fontSize: 13,
+  },
+  textArea: { minHeight: 74, textAlignVertical: 'top' },
   diffRow: { flexDirection: 'row', gap: 8 },
+  flex1: { flex: 1 },
   diffBtn: {
     flex: 1,
-    backgroundColor: COLORS.glass,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
     paddingVertical: 10,
     alignItems: 'center',
+    borderRadius: RADIUS.xs,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.bg,
   },
-  diffActive: { borderColor: COLORS.primaryLight, backgroundColor: 'rgba(124, 58, 237, 0.28)' },
+  diffActive: { backgroundColor: COLORS.surfaceElevated, borderColor: COLORS.cyan },
+  diffText: { ...TYPE.micro, color: COLORS.textMuted },
+  diffTextActive: { color: COLORS.cyan },
   btnPrimary: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.sm,
     paddingVertical: 14,
     alignItems: 'center',
+    marginTop: 4,
   },
+  btnPrimaryText: { ...TYPE.micro, color: '#090A0F', fontWeight: '900', fontSize: 12 },
   usersList: { gap: 10 },
   userRow: {
-    ...GLASS_CARD,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
     padding: 14,
     gap: 10,
   },
-  userName: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
-  userMeta: { color: COLORS.textMuted, fontSize: 12, marginTop: 2 },
+  userName: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14 },
+  userMeta: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11, marginTop: 3 },
   purgeBtn: {
-    backgroundColor: 'rgba(239, 68, 68, 0.16)',
+    backgroundColor: 'rgba(255, 59, 92, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderColor: COLORS.danger,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  purgeText: { color: '#fca5a5', fontWeight: '700', fontSize: 12 },
+  purgeText: { ...TYPE.micro, color: COLORS.danger, fontWeight: '800' },
 });
 
 export default AdminScreen;

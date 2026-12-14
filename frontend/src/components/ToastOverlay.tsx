@@ -1,17 +1,19 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, GLASS_CARD, RADIUS } from '../theme';
+import { COLORS, RADIUS, TYPE } from '../theme';
 
 const ToastOverlay: React.FC = () => {
   const { toasts, removeToast } = useAuth();
 
-  if (toasts.length === 0) return null;
+  if (toasts.length === 0) {
+    return null;
+  }
 
   const getAccent = (type: string) => {
     if (type === 'success') return COLORS.success;
     if (type === 'error') return COLORS.danger;
-    if (type === 'warning' || type === 'achievement') return COLORS.gold;
+    if (type === 'warning' || type === 'achievement') return COLORS.volt;
     return COLORS.cyan;
   };
 
@@ -33,7 +35,7 @@ const ToastOverlay: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 56,
+    top: 66,
     left: 16,
     right: 16,
     alignItems: 'center',
@@ -41,19 +43,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toast: {
-    ...GLASS_CARD,
-    backgroundColor: 'rgba(15, 22, 44, 0.86)',
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
     borderLeftWidth: 4,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    maxWidth: 480,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    maxWidth: 460,
     width: '100%',
   },
   text: {
+    ...TYPE.mono,
     color: COLORS.textPrimary,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
 

@@ -1,18 +1,47 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, useWindowDimensions, Animated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { useOdyssey } from '../context/OdysseyContext';
-import GlassCard from '../components/GlassCard';
 import StoryCinematicModal from '../components/StoryCinematicModal';
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from '../theme';
+import NeuralGlyph from '../components/NeuralGlyph';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
+
+const ATLAS_NODES = [
+  { code: '01', id: 'neon_cortex', name: 'NEON CORTEX', meta: '4 PAIRS · EASY · CYBER GRID', sym: '🧠', accent: COLORS.cyan },
+  { code: '02', id: 'astral_drift', name: 'ASTRAL DRIFT', meta: '8 PAIRS · MEDIUM · ZERO-G', sym: '🌀', accent: COLORS.textPrimary },
+  { code: '03', id: 'quantum_sanctum', name: 'QUANTUM SANCTUM', meta: '12 PAIRS · HARD · HOLO-RUNES', sym: '💎', accent: COLORS.volt },
+  { code: '04', id: 'the_singularity', name: 'THE SINGULARITY', meta: '16 PAIRS · BOSS · GLITCH TILES', sym: '⚡', accent: COLORS.primary },
+];
 
 const CommandCenterScreen: React.FC = () => {
   const { user } = useAuth();
   const { odysseyState, neuralShards, catalogs, worldEvents, advanceStory, claimMission, claimSeasonReward } = useOdyssey();
   const navigation = useNavigation<any>();
+  const { width } = useWindowDimensions();
+  const isWide = Platform.OS === 'web' && width >= 820;
   const [storyOpen, setStoryOpen] = useState(false);
+  const [selectedAtlasIdx, setSelectedAtlasIdx] = useState(0);
+  const [pulseCount, setPulseCount] = useState(0);
+  const atlasPulse = useRef(new Animated.Value(0)).current;
+
+  const triggerAtlasPulse = (idx?: number) => {
+    if (typeof idx === 'number') {
+      setSelectedAtlasIdx(idx);
+    }
+    setPulseCount(c => c + 1);
+    soundEngine.playMatch(2);
+    atlasPulse.setValue(0);
+    Animated.timing(atlasPulse, {
+      toValue: 1,
+      duration: 520,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const selectedNode = ATLAS_NODES[selectedAtlasIdx] || ATLAS_NODES[0];
+  const pulseScale = atlasPulse.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.03] });
 
   const level = odysseyState?.level || 1;
   const xp = odysseyState?.xp || 0;
@@ -23,7 +52,6 @@ const CommandCenterScreen: React.FC = () => {
   const activeTitle = odysseyState?.active_title || 'Neural Initiate';
   const rankedTier = odysseyState?.ranked_tier || 'Bronze';
   const equippedComp = odysseyState?.equipped_companion || 'ECHO';
-  const avatarColor = odysseyState?.avatar?.color || COLORS.cyan;
 
   const chapters = catalogs?.storyChapters || [];
   const currentChapterIdx = odysseyState?.story_chapter || 0;
@@ -41,152 +69,229 @@ const CommandCenterScreen: React.FC = () => {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        {/* Hero Identity Card */}
-        <GlassCard style={styles.heroCard}>
-          <View style={styles.heroTop}>
-            <View style={[styles.avatarRing, { borderColor: avatarColor }]}>
-              <Text style={styles.avatarEmoji}>
-                {odysseyState?.avatar?.gender === 'cyber-m' ? '🧑‍🚀' : '👩‍🚀'}
-              </Text>
+        {/* Asymmetric Split Hero */}
+        <View style={[styles.splitHero, isWide && styles.splitHeroWide]}>
+          {/* Left: Monolith Play Focal Point & Neural Atlas */}
+          <View style={[styles.heroLeft, isWide && styles.heroLeftWide]}>
+            <View style={styles.eyebrowRow}>
+              <View style={styles.liveDot} />
+              <Text style={TYPE.micro}>NEURAL ODYSSEY // EXPLORER {user?.username?.toUpperCase()}</Text>
             </View>
-            <View style={styles.flex1}>
-              <Text style={styles.tag}>NEURAL COMMAND · LV.{level}</Text>
-              <Text style={styles.username}>{user?.username}</Text>
-              <Text style={styles.titleText}>🎖️ {activeTitle} · 🛡️ {rankedTier} · 🤖 {equippedComp}</Text>
-            </View>
-            <View style={styles.shardsPill}>
-              <Text style={styles.shardsVal}>💠 {neuralShards}</Text>
-            </View>
-          </View>
 
-          <View style={styles.xpWrap}>
-            <View style={styles.xpRow}>
-              <Text style={styles.xpLabel}>Neural XP: {xp}</Text>
-              <Text style={styles.xpLabel}>{xpInLevel}/250 to Lv.{level + 1}</Text>
-            </View>
-            <View style={styles.xpTrack}>
-              <View style={[styles.xpFill, { width: `${xpPct}%` }]} />
-            </View>
-          </View>
+            <Text style={styles.heroTitle}>YOUR MIND IS THE{'\n'}ULTIMATE WEAPON.</Text>
+            <Text style={styles.heroSub}>
+              {activeTitle} · {rankedTier} Tier · Companion {equippedComp}
+            </Text>
 
-          <View style={styles.quickRow}>
-            <TouchableOpacity
-              style={styles.quickBtnPrimary}
-              onPress={() => {
-                soundEngine.playButton();
-                navigation.navigate('Expedition');
-              }}>
-              <Text style={styles.quickText}>🌌 Expeditions</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.quickBtnCyan}
-              onPress={() => {
-                soundEngine.playButton();
-                navigation.navigate('MiniGames');
-              }}>
-              <Text style={styles.quickTextDark}>🧪 6 Mini-Games</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.quickBtnGlass}
-              onPress={() => {
-                soundEngine.playButton();
-                setStoryOpen(true);
-              }}>
-              <Text style={styles.quickText}>📡 Story</Text>
-            </TouchableOpacity>
-          </View>
-        </GlassCard>
-
-        {/* Active World Event */}
-        {activeEvent && (
-          <GlassCard style={styles.eventBanner}>
-            <View style={styles.eventHeader}>
-              <Text style={styles.eventTag}>🌍 ACTIVE WORLD EVENT · {activeEvent.reward_multiplier}x REWARDS</Text>
-            </View>
-            <Text style={styles.eventTitle}>{activeEvent.title}</Text>
-            <Text style={styles.eventDesc}>{activeEvent.description}</Text>
-          </GlassCard>
-        )}
-
-        {/* Boss Encounters */}
-        <Text style={styles.sectionTitle}>👾 Guardian Boss Battles</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bossRow}>
-          {bosses.map((b: any) => (
-            <TouchableOpacity
-              key={b.id}
-              activeOpacity={0.85}
-              onPress={() => {
-                soundEngine.playButton();
-                navigation.navigate('BossArena', { boss: b });
-              }}>
-              <GlassCard style={[styles.bossCard, { borderColor: b.accent }]}>
-                <Text style={[styles.bossTag, { color: b.accent }]}>HP {b.maxHp}</Text>
-                <Text style={styles.bossName}>{b.name}</Text>
-                <Text style={styles.bossSub}>{b.title}</Text>
-                <View style={[styles.fightPill, { backgroundColor: b.accent }]}>
-                  <Text style={styles.fightText}>⚔️ Challenge</Text>
-                </View>
-              </GlassCard>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Daily & Weekly Missions */}
-        <Text style={styles.sectionTitle}>📋 Daily & Weekly Missions</Text>
-        {missions.map((m: any) => {
-          const prog = Math.min(m.target, missionsProgress[m.metric] || 0);
-          const done = prog >= m.target;
-          const claimed = claimedMissions.includes(m.id);
-          return (
-            <GlassCard key={m.id} style={styles.missionRow}>
-              <View style={styles.flex1}>
-                <Text style={styles.missionPeriod}>{m.period.toUpperCase()} MISSION</Text>
-                <Text style={styles.missionTitle}>{m.title}</Text>
-                <Text style={styles.missionMeta}>
-                  Progress: {prog}/{m.target} · +{m.xpReward} XP · 💠 +{m.shardReward}
-                </Text>
-              </View>
-              {claimed ? (
-                <View style={styles.claimedPill}>
-                  <Text style={styles.claimedText}>✓ Claimed</Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  disabled={!done}
-                  onPress={() => claimMission(m.id)}
-                  style={[styles.claimBtn, !done && styles.disabled]}>
-                  <Text style={styles.claimText}>{done ? 'Claim' : `${prog}/${m.target}`}</Text>
+            {/* Interactive Neural Atlas Diagram */}
+            <Animated.View style={[styles.atlasBox, { transform: [{ scale: pulseScale }] }]}>
+              <View style={styles.atlasTopRow}>
+                <Text style={styles.atlasLabel}>SYNAPSE TOPOLOGY // SELECT SECTOR</Text>
+                <TouchableOpacity onPress={() => triggerAtlasPulse()} style={styles.pulseBtn}>
+                  <Text style={styles.pulseBtnText}>PING {pulseCount > 0 ? `[${pulseCount}]` : 'SYNAPSE'}</Text>
                 </TouchableOpacity>
-              )}
-            </GlassCard>
-          );
-        })}
+              </View>
+              <View style={styles.atlasRow}>
+                {ATLAS_NODES.map((node, idx) => {
+                  const active = idx === selectedAtlasIdx;
+                  return (
+                    <React.Fragment key={node.code}>
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => triggerAtlasPulse(idx)}
+                        style={styles.atlasNode}>
+                        <View
+                          style={[
+                            styles.atlasCircle,
+                            { borderColor: active ? node.accent : COLORS.borderHighlight },
+                            active && { backgroundColor: COLORS.surfaceElevated },
+                          ]}>
+                          <NeuralGlyph symbol={node.sym} size={18} color={active ? node.accent : COLORS.textSecondary} />
+                        </View>
+                        <Text style={[styles.atlasCode, active && { color: node.accent }]}>{node.code}</Text>
+                      </TouchableOpacity>
+                      {idx < ATLAS_NODES.length - 1 && (
+                        <View style={[styles.atlasLink, idx < selectedAtlasIdx && { backgroundColor: selectedNode.accent }]} />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </View>
+              <View style={styles.atlasPreviewRow}>
+                <View style={styles.flex1}>
+                  <Text style={[styles.atlasPreviewName, { color: selectedNode.accent }]}>
+                    SECTOR {selectedNode.code} · {selectedNode.name}
+                  </Text>
+                  <Text style={styles.atlasPreviewMeta}>{selectedNode.meta}</Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.atlasDeployBtn, { borderColor: selectedNode.accent }]}
+                  onPress={() => {
+                    soundEngine.playButton();
+                    navigation.navigate('Expedition');
+                  }}>
+                  <Text style={[styles.atlasDeployText, { color: selectedNode.accent }]}>DEPLOY →</Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
 
-        {/* Season Pass Track */}
-        <Text style={styles.sectionTitle}>🏆 Season Pass · Tier {seasonLevel} ({seasonXp} XP)</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bossRow}>
-          {seasonRewards.map((sr: any) => {
-            const unlocked = seasonXp >= sr.xpRequired;
-            const claimed = claimedSeason.includes(sr.level);
-            return (
-              <GlassCard key={sr.level} style={[styles.seasonCard, unlocked && styles.seasonUnlocked]}>
-                <Text style={styles.seasonLvl}>TIER {sr.level}</Text>
-                <Text style={styles.seasonTitle}>{sr.title}</Text>
-                <Text style={styles.seasonMeta}>{sr.xpRequired} XP · 💠 +{sr.shardReward}</Text>
-                {claimed ? (
-                  <Text style={styles.claimedText}>✓ Claimed</Text>
-                ) : (
-                  <TouchableOpacity
-                    disabled={!unlocked}
-                    onPress={() => claimSeasonReward(sr.level)}
-                    style={[styles.claimBtn, !unlocked && styles.disabled]}>
-                    <Text style={styles.claimText}>{unlocked ? 'Claim' : 'Locked'}</Text>
-                  </TouchableOpacity>
-                )}
-              </GlassCard>
-            );
-          })}
-        </ScrollView>
+            {/* Primary Monolith Play CTA */}
+            <View style={styles.ctaRow}>
+              <TouchableOpacity
+                activeOpacity={0.88}
+                style={styles.playMonolith}
+                onPress={() => {
+                  soundEngine.playButton();
+                  navigation.navigate('Expedition');
+                }}>
+                <Text style={styles.playMonolithText}>ENTER EXPEDITION</Text>
+                <Text style={styles.playArrow}>→</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.secondaryAction}
+                onPress={() => {
+                  soundEngine.playButton();
+                  navigation.navigate('MiniGames');
+                }}>
+                <Text style={styles.secondaryText}>6 DRILLS</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.secondaryAction}
+                onPress={() => {
+                  soundEngine.playButton();
+                  setStoryOpen(true);
+                }}>
+                <Text style={styles.secondaryText}>STORY</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Telemetry Ruler */}
+            <View style={styles.ruler}>
+              <View style={styles.rulerStat}>
+                <Text style={styles.rulerNum}>{String(level).padStart(2, '0')}</Text>
+                <Text style={TYPE.micro}>LEVEL</Text>
+              </View>
+              <View style={styles.rulerDivider} />
+              <View style={styles.rulerStat}>
+                <Text style={[styles.rulerNum, { color: COLORS.volt }]}>{neuralShards}</Text>
+                <Text style={TYPE.micro}>SHARDS</Text>
+              </View>
+              <View style={styles.rulerDivider} />
+              <View style={styles.xpCol}>
+                <View style={styles.xpHeader}>
+                  <Text style={TYPE.micro}>XP PROGRESS</Text>
+                  <Text style={styles.xpMono}>{xpInLevel}/250</Text>
+                </View>
+                <View style={styles.xpTrack}>
+                  <View style={[styles.xpFill, { width: `${xpPct}%` }]} />
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Right: Editorial Ticker — World Event + Guardian Threats */}
+          <View style={[styles.heroRight, isWide && styles.heroRightWide]}>
+            {activeEvent && (
+              <View style={styles.eventStrip}>
+                <Text style={styles.eventTag}>ACTIVE ANOMALY · {activeEvent.reward_multiplier}X SHARDS</Text>
+                <Text style={styles.eventTitle}>{activeEvent.title}</Text>
+                <Text style={styles.eventDesc}>{activeEvent.description}</Text>
+              </View>
+            )}
+
+            <View style={styles.blockHeader}>
+              <Text style={TYPE.micro}>GUARDIAN THREATS</Text>
+              <Text style={styles.blockCount}>04</Text>
+            </View>
+
+            {bosses.map((b: any, i: number) => (
+              <TouchableOpacity
+                key={b.id}
+                activeOpacity={0.82}
+                onPress={() => {
+                  soundEngine.playButton();
+                  navigation.navigate('BossArena', { boss: b });
+                }}
+                style={styles.bossRowItem}>
+                <Text style={styles.bossIndex}>0{i + 1}</Text>
+                <View style={styles.flex1}>
+                  <Text style={styles.bossName}>{b.name}</Text>
+                  <Text style={styles.bossSub}>{b.title} · {b.maxHp} HP</Text>
+                </View>
+                <Text style={[styles.bossAction, { color: b.accent }]}>ENGAGE →</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Directives & Season Progression */}
+        <View style={[styles.lowerGrid, isWide && styles.lowerGridWide]}>
+          <View style={styles.lowerCol}>
+            <View style={styles.blockHeader}>
+              <Text style={TYPE.micro}>ACTIVE DIRECTIVES</Text>
+              <Text style={styles.blockCount}>{missions.length}</Text>
+            </View>
+            {missions.map((m: any) => {
+              const prog = Math.min(m.target, missionsProgress[m.metric] || 0);
+              const done = prog >= m.target;
+              const claimed = claimedMissions.includes(m.id);
+              return (
+                <View key={m.id} style={styles.directiveRow}>
+                  <View style={styles.flex1}>
+                    <Text style={styles.directivePeriod}>{`${m.period.toUpperCase()} // +${m.xpReward} XP · +${m.shardReward} SHARDS`}</Text>
+                    <Text style={styles.directiveTitle}>{m.title}</Text>
+                  </View>
+                  {claimed ? (
+                    <Text style={styles.claimedText}>DONE</Text>
+                  ) : (
+                    <TouchableOpacity
+                      disabled={!done}
+                      onPress={() => claimMission(m.id)}
+                      style={[styles.claimBtn, !done && styles.claimBtnPending]}>
+                      <Text style={[styles.claimText, !done && styles.claimTextPending]}>
+                        {done ? 'CLAIM' : `${prog}/${m.target}`}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+
+          <View style={styles.lowerCol}>
+            <View style={styles.blockHeader}>
+              <Text style={TYPE.micro}>SEASON PASS · TIER {seasonLevel}</Text>
+              <Text style={styles.blockCount}>{seasonXp} XP</Text>
+            </View>
+            {seasonRewards.map((sr: any) => {
+              const unlocked = seasonXp >= sr.xpRequired;
+              const claimed = claimedSeason.includes(sr.level);
+              return (
+                <View key={sr.level} style={styles.directiveRow}>
+                  <Text style={styles.bossIndex}>T{sr.level}</Text>
+                  <View style={styles.flex1}>
+                    <Text style={styles.directiveTitle}>{sr.title}</Text>
+                    <Text style={styles.directivePeriod}>{sr.xpRequired} XP · +{sr.shardReward} SHARDS</Text>
+                  </View>
+                  {claimed ? (
+                    <Text style={styles.claimedText}>CLAIMED</Text>
+                  ) : (
+                    <TouchableOpacity
+                      disabled={!unlocked}
+                      onPress={() => claimSeasonReward(sr.level)}
+                      style={[styles.claimBtn, !unlocked && styles.claimBtnPending]}>
+                      <Text style={[styles.claimText, !unlocked && styles.claimTextPending]}>
+                        {unlocked ? 'CLAIM' : 'LOCKED'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        </View>
       </View>
 
       <StoryCinematicModal
@@ -207,108 +312,188 @@ const CommandCenterScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 32 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  scroll: { padding: 20, paddingBottom: 48 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 28 },
   flex1: { flex: 1 },
-  heroCard: { gap: 14 },
-  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatarRing: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    borderWidth: 2,
-    backgroundColor: 'rgba(0, 229, 255, 0.12)',
+  splitHero: { gap: 24 },
+  splitHeroWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 32 },
+  heroLeft: { gap: 18 },
+  heroLeftWide: { flex: 1.35 },
+  heroRight: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingTop: 18,
+    gap: 10,
+  },
+  heroRightWide: {
+    flex: 1,
+    borderTopWidth: 0,
+    borderLeftWidth: 1,
+    borderLeftColor: COLORS.border,
+    paddingTop: 0,
+    paddingLeft: 24,
+  },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveDot: { width: 7, height: 7, backgroundColor: COLORS.primary },
+  heroTitle: {
+    fontSize: 34,
+    fontWeight: '900',
+    letterSpacing: -1.1,
+    lineHeight: 38,
+    color: COLORS.textPrimary,
+  },
+  heroSub: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '600' },
+  atlasBox: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    padding: 16,
+    gap: 12,
+  },
+  atlasTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  atlasLabel: { ...TYPE.micro, color: COLORS.textMuted },
+  pulseBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: COLORS.surfaceSolid,
+  },
+  pulseBtnText: { ...TYPE.micro, fontSize: 9, color: COLORS.cyan },
+  atlasPreviewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  atlasPreviewName: { ...TYPE.micro, fontWeight: '800', fontSize: 11 },
+  atlasPreviewMeta: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 10, marginTop: 2 },
+  atlasDeployBtn: {
+    borderWidth: 1,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    backgroundColor: COLORS.surfaceSolid,
+  },
+  atlasDeployText: { ...TYPE.micro, fontWeight: '800', fontSize: 10 },
+  atlasRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  atlasNode: { alignItems: 'center', gap: 6 },
+  atlasCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 2,
+    borderWidth: 1.5,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarEmoji: { fontSize: 28 },
-  tag: { color: COLORS.cyan, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  username: { color: COLORS.textPrimary, fontSize: 20, fontWeight: '900' },
-  titleText: { color: COLORS.textSecondary, fontSize: 12, marginTop: 2 },
-  shardsPill: {
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  shardsVal: { color: COLORS.cyan, fontWeight: '900', fontSize: 13 },
-  xpWrap: { gap: 5 },
-  xpRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  xpLabel: { color: COLORS.textSecondary, fontSize: 11, fontWeight: '700' },
-  xpTrack: { height: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden' },
-  xpFill: { height: '100%', backgroundColor: COLORS.primary, borderRadius: 4 },
-  quickRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  quickBtnPrimary: {
+  atlasCode: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 10, fontWeight: '700' },
+  atlasLink: { flex: 1, height: 1, backgroundColor: COLORS.borderHighlight, marginHorizontal: 6, marginBottom: 16 },
+  ctaRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  playMonolith: {
     flex: 1,
-    minWidth: 110,
+    minWidth: 190,
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 11,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  quickBtnCyan: {
-    flex: 1,
-    minWidth: 110,
-    backgroundColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 11,
-    alignItems: 'center',
-  },
-  quickBtnGlass: {
-    backgroundColor: COLORS.glassStrong,
+  playMonolithText: { color: '#090A0F', fontSize: 13, fontWeight: '900', letterSpacing: 1.6 },
+  playArrow: { color: '#090A0F', fontSize: 18, fontWeight: '900' },
+  secondaryAction: {
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 14,
+    paddingVertical: 15,
+    justifyContent: 'center',
+  },
+  secondaryText: { color: COLORS.textPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
+  ruler: {
+    flexDirection: 'row',
     alignItems: 'center',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 12,
+    gap: 14,
   },
-  quickText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 13 },
-  quickTextDark: { color: '#050711', fontWeight: '900', fontSize: 13 },
-  eventBanner: {
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.pink,
-    backgroundColor: 'rgba(192, 38, 255, 0.1)',
+  rulerStat: { gap: 2 },
+  rulerNum: { ...TYPE.mono, fontSize: 22, fontWeight: '900', color: COLORS.textPrimary },
+  rulerDivider: { width: 1, height: 32, backgroundColor: COLORS.border },
+  xpCol: { flex: 1, gap: 6 },
+  xpHeader: { flexDirection: 'row', justifyContent: 'space-between' },
+  xpMono: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 10 },
+  xpTrack: { height: 4, backgroundColor: 'rgba(242, 239, 233, 0.1)' },
+  xpFill: { height: '100%', backgroundColor: COLORS.volt },
+  eventStrip: {
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.volt,
+    backgroundColor: COLORS.surface,
+    padding: 14,
     gap: 4,
+    marginBottom: 8,
   },
-  eventHeader: { flexDirection: 'row', justifyContent: 'space-between' },
-  eventTag: { color: COLORS.pink, fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
+  eventTag: { ...TYPE.micro, color: COLORS.volt },
   eventTitle: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '800' },
   eventDesc: { color: COLORS.textSecondary, fontSize: 12 },
-  sectionTitle: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '900', marginTop: 4 },
-  bossRow: { gap: 10, paddingRight: 8 },
-  bossCard: { width: 205, gap: 6 },
-  bossTag: { fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
-  bossName: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '900' },
-  bossSub: { color: COLORS.textSecondary, fontSize: 11 },
-  fightPill: { borderRadius: RADIUS.pill, paddingVertical: 7, alignItems: 'center', marginTop: 4 },
-  fightText: { color: '#050711', fontWeight: '900', fontSize: 12 },
-  missionRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  missionPeriod: { color: COLORS.cyan, fontSize: 10, fontWeight: '900' },
-  missionTitle: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '700', marginTop: 2 },
-  missionMeta: { color: COLORS.textSecondary, fontSize: 11, marginTop: 3 },
-  claimBtn: {
-    backgroundColor: COLORS.success,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  blockHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    paddingBottom: 8,
+    marginBottom: 4,
   },
-  claimText: { color: '#050711', fontWeight: '900', fontSize: 12 },
-  claimedPill: {
-    backgroundColor: 'rgba(39, 245, 165, 0.14)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 12,
+  blockCount: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 11 },
+  bossRowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(242, 239, 233, 0.06)',
+  },
+  bossIndex: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 12, width: 24 },
+  bossName: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.4 },
+  bossSub: { color: COLORS.textSecondary, fontSize: 11, marginTop: 2 },
+  bossAction: { ...TYPE.mono, fontSize: 11, fontWeight: '800' },
+  lowerGrid: { gap: 24 },
+  lowerGridWide: { flexDirection: 'row', gap: 32 },
+  lowerCol: { flex: 1, gap: 6 },
+  directiveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(242, 239, 233, 0.06)',
+  },
+  directivePeriod: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10 },
+  directiveTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  claimBtn: {
+    backgroundColor: COLORS.volt,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  claimedText: { color: COLORS.success, fontWeight: '800', fontSize: 11 },
-  seasonCard: { width: 175, gap: 6, alignItems: 'center' },
-  seasonUnlocked: { borderColor: COLORS.cyan },
-  seasonLvl: { color: COLORS.cyan, fontSize: 10, fontWeight: '900' },
-  seasonTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800', textAlign: 'center' },
-  seasonMeta: { color: COLORS.textSecondary, fontSize: 11 },
-  disabled: { opacity: 0.4 },
+  claimBtnPending: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  claimText: { ...TYPE.mono, color: '#090A0F', fontSize: 10, fontWeight: '900' },
+  claimTextPending: { color: COLORS.textMuted },
+  claimedText: { ...TYPE.mono, color: COLORS.success, fontSize: 10, fontWeight: '800' },
 });
 
 export default CommandCenterScreen;

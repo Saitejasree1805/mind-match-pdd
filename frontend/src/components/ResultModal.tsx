@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
 import CognitiveProfile from './CognitiveProfile';
-import { COLORS, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
+import { COLORS, RADIUS, TYPE } from '../theme';
 import { Difficulty, FlipLogEntry } from '../hooks/useGame';
 
 interface ResultModalProps {
@@ -73,7 +73,7 @@ const ResultModal: React.FC<ResultModalProps> = ({
           }
           data.newAchievements?.forEach((a: any) => {
             if (a) {
-              addToast(`🏆 Achievement Unlocked: ${a.name}!`, 'achievement', 5000);
+              addToast(`ACHIEVEMENT: ${a.name}`, 'achievement', 5000);
             }
           });
           refreshProfile();
@@ -91,7 +91,7 @@ const ResultModal: React.FC<ResultModalProps> = ({
           );
           if (data.success) {
             setSectorResult({ starsEarned: data.starsEarned, shardsEarned: data.shardsEarned });
-            addToast(`💠 +${data.shardsEarned} Neural Shards earned!`, 'success', 4500);
+            addToast(`+${data.shardsEarned} Neural Shards earned`, 'success', 4500);
           }
         } catch (err: any) {
           console.warn('Could not save sector progress:', err.message);
@@ -120,10 +120,10 @@ const ResultModal: React.FC<ResultModalProps> = ({
   }, [visible, difficulty, moves, time, elapsedMs, score, flipLog, challengeId, sectorId, authHeaders, addToast, refreshProfile]);
 
   const getGrade = () => {
-    if (score >= 1800) return { label: 'S', color: COLORS.gold };
+    if (score >= 1800) return { label: 'S', color: COLORS.volt };
     if (score >= 1200) return { label: 'A', color: COLORS.success };
     if (score >= 700) return { label: 'B', color: COLORS.cyan };
-    if (score >= 300) return { label: 'C', color: COLORS.primaryLight };
+    if (score >= 300) return { label: 'C', color: COLORS.primary };
     return { label: 'D', color: COLORS.textSecondary };
   };
 
@@ -135,58 +135,53 @@ const ResultModal: React.FC<ResultModalProps> = ({
       <View style={styles.overlay}>
         <ScrollView contentContainerStyle={styles.scrollCenter} style={styles.modalScroll}>
           <View style={styles.box}>
-            <Text style={styles.celebrate}>🎉</Text>
-            <Text style={styles.title}>{sectorName ? `${sectorName} Cleared!` : 'Puzzle Complete!'}</Text>
-            <View style={styles.modePill}>
-              <Text style={styles.subtitle}>{difficulty.toUpperCase()} MATRIX</Text>
-            </View>
+            <Text style={TYPE.micro}>{`${difficulty.toUpperCase()} // DEBRIEF`}</Text>
+            <Text style={styles.title}>{sectorName ? `${sectorName.toUpperCase()} CLEARED` : 'MATRIX COMPLETE'}</Text>
 
             {sectorResult && (
               <View style={styles.sectorBanner}>
                 <Text style={styles.starsText}>
-                  {'⭐'.repeat(sectorResult.starsEarned)}
-                  {'☆'.repeat(3 - sectorResult.starsEarned)}
+                  {'◆ '.repeat(sectorResult.starsEarned)}
+                  {'◇ '.repeat(3 - sectorResult.starsEarned)}
                 </Text>
-                <Text style={styles.shardsText}>💠 +{sectorResult.shardsEarned} Neural Shards</Text>
+                <Text style={styles.shardsText}>+{sectorResult.shardsEarned} SHARDS</Text>
               </View>
             )}
 
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
                 <Text style={styles.statVal}>{score}</Text>
-                <Text style={styles.statLbl}>Score</Text>
+                <Text style={TYPE.micro}>SCORE</Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statVal}>{formatTime(time)}</Text>
-                <Text style={styles.statLbl}>Time</Text>
+                <Text style={TYPE.micro}>TIME</Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statVal}>{moves}</Text>
-                <Text style={styles.statLbl}>Moves</Text>
+                <Text style={TYPE.micro}>MOVES</Text>
               </View>
               <View style={[styles.statBox, { borderColor: grade.color }]}>
                 <Text style={[styles.statVal, { color: grade.color }]}>{grade.label}</Text>
-                <Text style={styles.statLbl}>Grade</Text>
+                <Text style={TYPE.micro}>GRADE</Text>
               </View>
             </View>
 
-            <View style={styles.profileWrap}>
-              <CognitiveProfile
-                profile={serverAnalytics?.cognitiveProfile || fallbackProfile}
-                calibration={serverAnalytics?.calibration || null}
-                frictionMap={serverAnalytics?.frictionMap || {}}
-              />
-            </View>
+            <CognitiveProfile
+              profile={serverAnalytics?.cognitiveProfile || fallbackProfile}
+              calibration={serverAnalytics?.calibration || null}
+              frictionMap={serverAnalytics?.frictionMap || {}}
+            />
 
             <View style={styles.btnRow}>
               <TouchableOpacity style={[styles.btn, styles.btnPrimary]} onPress={onPlayAgain}>
-                <Text style={styles.btnText}>🔄 Play Again</Text>
+                <Text style={styles.btnTextDark}>REPLAY</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.btn, styles.btnSecondary]} onPress={onExit}>
-                <Text style={styles.btnText}>🏠 Continue</Text>
+                <Text style={styles.btnTextLight}>CONTINUE →</Text>
               </TouchableOpacity>
             </View>
-            {saving && <Text style={styles.savingText}>Syncing telemetry with Supabase…</Text>}
+            {saving && <Text style={styles.savingText}>SYNCING TELEMETRY…</Text>}
           </View>
         </ScrollView>
       </View>
@@ -195,78 +190,51 @@ const ResultModal: React.FC<ResultModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(5, 8, 20, 0.82)',
-    ...WEB_BLUR,
-  },
+  overlay: { flex: 1, backgroundColor: 'rgba(9, 10, 15, 0.92)' },
   modalScroll: { flex: 1 },
-  scrollCenter: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 18,
-  },
+  scrollCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 18 },
   box: {
-    ...GLASS_CARD,
-    backgroundColor: 'rgba(15, 23, 46, 0.9)',
     width: '100%',
-    maxWidth: 500,
-    padding: 22,
-    alignItems: 'center',
-    gap: 12,
-  },
-  celebrate: { fontSize: 40 },
-  title: { fontSize: 22, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
-  modePill: {
-    backgroundColor: 'rgba(6, 182, 212, 0.14)',
+    maxWidth: 520,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.35)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
+    padding: 22,
+    gap: 14,
   },
-  subtitle: { fontSize: 11, fontWeight: '800', color: COLORS.cyan, letterSpacing: 1 },
+  title: { fontSize: 22, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: 0.4 },
   sectorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
+    justifyContent: 'space-between',
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.volt,
+    backgroundColor: COLORS.bg,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  starsText: { fontSize: 16 },
-  shardsText: { color: COLORS.cyan, fontWeight: '800', fontSize: 13 },
+  starsText: { ...TYPE.mono, color: COLORS.volt, fontSize: 14 },
+  shardsText: { ...TYPE.mono, color: COLORS.cyan, fontWeight: '900', fontSize: 12 },
   statsRow: { flexDirection: 'row', gap: 8, width: '100%' },
   statBox: {
     flex: 1,
-    backgroundColor: COLORS.glass,
-    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.bg,
+    borderRadius: RADIUS.xs,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
+    gap: 2,
   },
-  statVal: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary },
-  statLbl: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
-  profileWrap: { width: '100%' },
+  statVal: { ...TYPE.mono, fontSize: 17, fontWeight: '900', color: COLORS.textPrimary },
   btnRow: { flexDirection: 'row', gap: 10, width: '100%', marginTop: 4 },
-  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.pill, alignItems: 'center' },
-  btnPrimary: {
-    backgroundColor: COLORS.primary,
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.4)',
-  },
-  btnSecondary: {
-    backgroundColor: COLORS.glassStrong,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  btnText: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
-  savingText: { color: COLORS.textMuted, fontSize: 11 },
+  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.xs, alignItems: 'center' },
+  btnPrimary: { backgroundColor: COLORS.primary },
+  btnSecondary: { borderWidth: 1, borderColor: COLORS.borderHighlight },
+  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12 },
+  btnTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
+  savingText: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10, textAlign: 'center' },
 });
 
 export default ResultModal;

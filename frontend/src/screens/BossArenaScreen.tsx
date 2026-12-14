@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
-import GlassCard from '../components/GlassCard';
+import MonolithPanel from '../components/MonolithPanel';
+import NeuralGlyph from '../components/NeuralGlyph';
 import { useOdyssey } from '../context/OdysseyContext';
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
 const SYMBOLS = ['🧠', '⚡', '🔮', '🧬', '👁️', '💠', '🌀', '🛡️'];
@@ -18,7 +19,7 @@ const BossArenaScreen: React.FC = () => {
     name: 'THE NULL',
     title: 'Corruptor of the Neural Network',
     maxHp: 900,
-    accent: '#C026FF',
+    accent: COLORS.primary,
   };
 
   const [phase, setPhase] = useState<1 | 2 | 3>(1);
@@ -113,101 +114,143 @@ const BossArenaScreen: React.FC = () => {
   }, [status]);
 
   const hpPct = Math.max(0, Math.round((bossHp / boss.maxHp) * 100));
+  const bossAccent = boss.accent || COLORS.primary;
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        <GlassCard style={[styles.bossCard, { borderColor: boss.accent }]}>
-          <Text style={styles.bossTag}>GUARDIAN ENCOUNTER · PHASE {phase}/3</Text>
-          <Text style={styles.bossName}>{boss.name}</Text>
-          <Text style={styles.bossTitle}>{boss.title}</Text>
-
-          <View style={styles.hpWrap}>
-            <Text style={styles.hpLabel}>Boss Integrity: {bossHp} / {boss.maxHp}</Text>
-            <View style={styles.hpTrack}>
-              <View style={[styles.hpFill, { width: `${hpPct}%`, backgroundColor: boss.accent }]} />
+        <MonolithPanel style={styles.bossCard}>
+          <View style={styles.headerRow}>
+            <View style={styles.headerLeft}>
+              <Text style={styles.bossTag}>GUARDIAN ENCOUNTER · PHASE 0{phase}/03</Text>
+              <Text style={styles.bossName}>{boss.name}</Text>
+              <Text style={styles.bossTitle}>{boss.title}</Text>
+            </View>
+            <View style={[styles.threatBadge, { borderColor: bossAccent }]}>
+              <Text style={[styles.threatCode, { color: bossAccent }]}>
+                {status === 'fighting' ? 'ACTIVE' : status.toUpperCase()}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.hpWrap}>
-            <Text style={styles.hpLabel}>Explorer Shield: {playerHp}%</Text>
-            <View style={styles.hpTrack}>
-              <View style={[styles.hpFill, { width: `${playerHp}%`, backgroundColor: COLORS.success }]} />
+          <View style={styles.telemetryGrid}>
+            <View style={styles.hpWrap}>
+              <View style={styles.hpLabelRow}>
+                <Text style={styles.hpLabel}>GUARDIAN INTEGRITY</Text>
+                <Text style={styles.hpValue}>{bossHp} / {boss.maxHp}</Text>
+              </View>
+              <View style={styles.hpTrack}>
+                <View style={[styles.hpFill, { width: `${hpPct}%`, backgroundColor: bossAccent }]} />
+              </View>
+            </View>
+
+            <View style={styles.hpWrap}>
+              <View style={styles.hpLabelRow}>
+                <Text style={styles.hpLabel}>EXPLORER SHIELD</Text>
+                <Text style={[styles.hpValue, { color: playerHp <= 25 ? COLORS.danger : COLORS.success }]}>{playerHp}%</Text>
+              </View>
+              <View style={styles.hpTrack}>
+                <View style={[styles.hpFill, { width: `${playerHp}%`, backgroundColor: playerHp <= 25 ? COLORS.danger : COLORS.success }]} />
+              </View>
             </View>
           </View>
-        </GlassCard>
+        </MonolithPanel>
 
         {status === 'intro' && (
-          <GlassCard style={styles.centerCard}>
-            <Text style={styles.phaseTitle}>Multi-Phase Neural Duel</Text>
+          <MonolithPanel style={styles.centerCard}>
+            <Text style={styles.kicker}>PROTOCOL // MULTI-PHASE NEURAL DUEL</Text>
+            <Text style={styles.phaseTitle}>INITIATE COGNITIVE OVERRIDE</Text>
             <Text style={styles.desc}>
-              Phase 1: Memory Attack · Phase 2: Neural Distortion · Phase 3: Final Synchronization.
-              Memorize the guardian's sequence and strike back in exact order.
+              PHASE 01: MEMORY ATTACK · PHASE 02: NEURAL DISTORTION · PHASE 03: FINAL SYNCHRONIZATION.
+              Memorize the guardian's geometric sequence and strike back in exact order.
             </Text>
-            <TouchableOpacity style={styles.primaryBtn} onPress={beginBattle}>
-              <Text style={styles.btnText}>⚔️ Engage {boss.name}</Text>
-            </TouchableOpacity>
-          </GlassCard>
+            <View style={styles.btnRow}>
+              <TouchableOpacity style={styles.primaryBtn} onPress={beginBattle}>
+                <Text style={styles.primaryBtnText}>ENGAGE {boss.name} →</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.secondaryBtn} onPress={() => navigation.goBack()}>
+                <Text style={styles.secondaryBtnText}>ABORT</Text>
+              </TouchableOpacity>
+            </View>
+          </MonolithPanel>
         )}
 
         {status === 'fighting' && (
-          <GlassCard style={styles.centerCard}>
-            <Text style={styles.phaseTitle}>
-              {phase === 1 ? 'PHASE 1 · MEMORY ATTACK' : phase === 2 ? 'PHASE 2 · NEURAL DISTORTION' : 'PHASE 3 · FINAL SYNCHRONIZATION'}
+          <MonolithPanel style={styles.centerCard}>
+            <Text style={styles.kicker}>
+              {phase === 1
+                ? 'PHASE 01 // MEMORY ATTACK'
+                : phase === 2
+                  ? 'PHASE 02 // NEURAL DISTORTION'
+                  : 'PHASE 03 // FINAL SYNCHRONIZATION'}
             </Text>
             <Text style={styles.desc}>
-              {showingSeq ? 'Memorize this neural sequence…' : `Reproduce sequence (${playerInput.length}/${sequence.length})`}
+              {showingSeq
+                ? 'OBSERVE AND ENCODE SEQUENCE…'
+                : `REPRODUCE SEQUENCE [${playerInput.length}/${sequence.length}]`}
             </Text>
 
             <View style={[styles.seqBox, phase === 2 && !showingSeq && styles.distortionGlow]}>
-              {showingSeq ? (
-                sequence.map((s, idx) => (
-                  <Text key={idx} style={styles.seqSymbol}>{s}</Text>
-                ))
-              ) : (
-                sequence.map((_, idx) => (
-                  <Text key={idx} style={styles.seqSymbol}>
-                    {playerInput[idx] || '▫️'}
-                  </Text>
-                ))
-              )}
+              {showingSeq
+                ? sequence.map((s, idx) => (
+                    <View key={idx} style={styles.seqSlot}>
+                      <NeuralGlyph symbol={s} size={28} color={bossAccent} />
+                    </View>
+                  ))
+                : sequence.map((_, idx) => (
+                    <View key={idx} style={[styles.seqSlot, playerInput[idx] ? styles.seqSlotFilled : null]}>
+                      {playerInput[idx] ? (
+                        <NeuralGlyph symbol={playerInput[idx]} size={28} color={COLORS.volt} />
+                      ) : (
+                        <Text style={styles.seqPlaceholder}>—</Text>
+                      )}
+                    </View>
+                  ))}
             </View>
 
             <View style={styles.padGrid}>
-              {SYMBOLS.map(sym => (
+              {SYMBOLS.map((sym, idx) => (
                 <TouchableOpacity
                   key={sym}
                   disabled={showingSeq}
                   onPress={() => handleSymbolTap(sym)}
                   style={[styles.padBtn, showingSeq && styles.disabled]}>
-                  <Text style={styles.padEmoji}>{sym}</Text>
+                  <Text style={styles.padIndex}>0{idx + 1}</Text>
+                  <NeuralGlyph symbol={sym} size={30} color={COLORS.textPrimary} />
                 </TouchableOpacity>
               ))}
             </View>
-          </GlassCard>
+          </MonolithPanel>
         )}
 
         {(status === 'victory' || status === 'defeat') && (
-          <GlassCard style={styles.centerCard}>
-            <Text style={styles.resultEmoji}>{status === 'victory' ? '👑' : '💥'}</Text>
+          <MonolithPanel style={styles.centerCard}>
+            <Text style={[styles.kicker, { color: status === 'victory' ? COLORS.volt : COLORS.danger }]}>
+              {status === 'victory' ? 'OVERRIDE COMPLETE' : 'SIGNAL LOST'}
+            </Text>
+            <Text style={styles.resultNumeral}>
+              {status === 'victory' ? 'VICTORY' : 'SEVERED'}
+            </Text>
             <Text style={styles.phaseTitle}>
-              {status === 'victory' ? `${boss.name} Defeated!` : 'Neural Link Severed'}
+              {status === 'victory' ? `${boss.name} Neutralized` : 'Neural Link Severed'}
             </Text>
             {rewardInfo && (
-              <Text style={styles.rewardText}>
-                +{rewardInfo.xpEarned} XP · 💠 +{rewardInfo.shardsEarned} Shards
-                {rewardInfo.rewardTitle ? ` · 🎖️ Title: ${rewardInfo.rewardTitle}` : ''}
-              </Text>
+              <View style={styles.rewardBox}>
+                <Text style={styles.rewardText}>
+                  +{rewardInfo.xpEarned} XP · +{rewardInfo.shardsEarned} SHARDS
+                  {rewardInfo.rewardTitle ? ` · TITLE: ${rewardInfo.rewardTitle}` : ''}
+                </Text>
+              </View>
             )}
             <View style={styles.btnRow}>
               <TouchableOpacity style={styles.primaryBtn} onPress={beginBattle}>
-                <Text style={styles.btnText}>🔄 Rematch</Text>
+                <Text style={styles.primaryBtnText}>REMATCH →</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => navigation.goBack()}>
-                <Text style={styles.btnText}>🏠 Return</Text>
+                <Text style={styles.secondaryBtnText}>RETURN TO BASE</Text>
               </TouchableOpacity>
             </View>
-          </GlassCard>
+          </MonolithPanel>
         )}
       </View>
     </ScrollView>
@@ -217,64 +260,116 @@ const BossArenaScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 40 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
-  bossCard: { gap: 10 },
-  bossTag: { color: COLORS.cyan, fontSize: 11, fontWeight: '900', letterSpacing: 1 },
-  bossName: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900' },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
+  bossCard: { gap: 14 },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  headerLeft: { flex: 1, gap: 4 },
+  bossTag: { ...TYPE.micro, color: COLORS.cyan },
+  bossName: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 26 },
   bossTitle: { color: COLORS.textSecondary, fontSize: 13 },
-  hpWrap: { gap: 4 },
-  hpLabel: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '700' },
-  hpTrack: { height: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 5, overflow: 'hidden' },
-  hpFill: { height: '100%', borderRadius: 5 },
-  centerCard: { alignItems: 'center', gap: 14, padding: 22 },
-  phaseTitle: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '900', textAlign: 'center' },
-  desc: { color: COLORS.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 19 },
-  seqBox: {
-    flexDirection: 'row',
-    gap: 10,
-    backgroundColor: 'rgba(5, 7, 17, 0.7)',
+  threatBadge: {
+    borderWidth: 1,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: COLORS.surfaceSolid,
+  },
+  threatCode: { ...TYPE.micro, fontWeight: '800' },
+  telemetryGrid: { gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border },
+  hpWrap: { gap: 5 },
+  hpLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  hpLabel: { ...TYPE.micro, color: COLORS.textSecondary },
+  hpValue: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 12, fontWeight: '800' },
+  hpTrack: {
+    height: 6,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 18,
+    borderRadius: RADIUS.xs,
+    overflow: 'hidden',
+  },
+  hpFill: { height: '100%' },
+  centerCard: { alignItems: 'center', gap: 16, padding: 24 },
+  kicker: { ...TYPE.micro, color: COLORS.primary },
+  phaseTitle: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 18, textAlign: 'center' },
+  desc: { color: COLORS.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 20, maxWidth: 520 },
+  seqBox: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  distortionGlow: { borderColor: COLORS.pink },
-  seqSymbol: { fontSize: 26 },
-  padGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 320 },
-  padBtn: {
-    width: 66,
-    height: 62,
-    backgroundColor: COLORS.glassStrong,
+  distortionGlow: { borderColor: COLORS.primary },
+  seqSlot: {
+    width: 44,
+    height: 44,
     borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.md,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  padEmoji: { fontSize: 26 },
-  disabled: { opacity: 0.4 },
-  resultEmoji: { fontSize: 48 },
-  rewardText: { color: COLORS.cyan, fontWeight: '800', fontSize: 14, textAlign: 'center' },
-  btnRow: { flexDirection: 'row', gap: 10, width: '100%' },
+  seqSlotFilled: { borderColor: COLORS.volt },
+  seqPlaceholder: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 16 },
+  padGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 340 },
+  padBtn: {
+    width: 74,
+    height: 70,
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  padIndex: {
+    ...TYPE.micro,
+    fontSize: 9,
+    color: COLORS.textMuted,
+    position: 'absolute',
+    top: 4,
+    left: 6,
+  },
+  disabled: { opacity: 0.35 },
+  resultNumeral: { ...TYPE.display, fontSize: 38, color: COLORS.textPrimary, letterSpacing: 2 },
+  rewardBox: {
+    borderWidth: 1,
+    borderColor: COLORS.volt,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: COLORS.surfaceSolid,
+  },
+  rewardText: { ...TYPE.mono, color: COLORS.volt, fontWeight: '800', fontSize: 13, textAlign: 'center' },
+  btnRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 420 },
   primaryBtn: {
     flex: 1,
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.sm,
     paddingVertical: 14,
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     alignItems: 'center',
   },
+  primaryBtnText: { ...TYPE.micro, color: '#090A0F', fontWeight: '900', fontSize: 12 },
   secondaryBtn: {
     flex: 1,
-    backgroundColor: COLORS.glassStrong,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
     paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: 'center',
   },
-  btnText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14 },
+  secondaryBtnText: { ...TYPE.micro, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
 });
 
 export default BossArenaScreen;

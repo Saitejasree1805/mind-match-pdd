@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TouchableOpacity, Text, StyleSheet, Animated, View, Platform } from 'react-native';
 import { CardItem } from '../hooks/useGame';
-import { COLORS, RADIUS, WEB_BLUR } from '../theme';
+import { COLORS, RADIUS, TYPE } from '../theme';
+import NeuralGlyph from './NeuralGlyph';
 
 interface CardProps {
   card: CardItem;
@@ -14,11 +15,11 @@ interface CardProps {
   isOpponentFocused?: boolean;
 }
 
-const THEME_BACK_COLORS: Record<string, { bg: string; border: string; glow: string }> = {
-  'neon-brain': { bg: 'rgba(124, 58, 237, 0.18)', border: 'rgba(167, 139, 250, 0.5)', glow: '#7c3aed' },
-  'space-nebula': { bg: 'rgba(6, 182, 212, 0.18)', border: 'rgba(34, 211, 238, 0.5)', glow: '#06b6d4' },
-  'magic-runes': { bg: 'rgba(16, 185, 129, 0.18)', border: 'rgba(52, 211, 153, 0.5)', glow: '#10b981' },
-  'retro-pixel': { bg: 'rgba(236, 72, 153, 0.18)', border: 'rgba(244, 114, 182, 0.55)', glow: '#ec4899' },
+const THEME_ACCENTS: Record<string, string> = {
+  'neon-brain': COLORS.cyan,
+  'space-nebula': COLORS.textPrimary,
+  'magic-runes': COLORS.volt,
+  'retro-pixel': COLORS.primary,
 };
 
 const Card: React.FC<CardProps> = ({
@@ -32,31 +33,43 @@ const Card: React.FC<CardProps> = ({
   isOpponentFocused = false,
 }) => {
   const { isFlipped, isMatched, value, isGlitch } = card;
-  const themeStyle = THEME_BACK_COLORS[cardTheme] || THEME_BACK_COLORS['neon-brain'];
+  const accent = THEME_ACCENTS[cardTheme] || COLORS.cyan;
   const revealed = isFlipped || isMatched;
 
   const flipAnim = useRef(new Animated.Value(revealed ? 1 : 0)).current;
   const shakeAnim = useRef(new Animated.Value(0)).current;
+  const pressAnim = useRef(new Animated.Value(1)).current;
+  const matchAnim = useRef(new Animated.Value(1)).current;
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     Animated.spring(flipAnim, {
       toValue: revealed ? 1 : 0,
       friction: 7,
-      tension: 90,
+      tension: 95,
       useNativeDriver: true,
     }).start();
   }, [revealed, flipAnim]);
+
+  useEffect(() => {
+    if (!isMatched) {
+      return;
+    }
+    Animated.sequence([
+      Animated.spring(matchAnim, { toValue: 1.12, friction: 4, tension: 140, useNativeDriver: true }),
+      Animated.spring(matchAnim, { toValue: 1, friction: 6, tension: 110, useNativeDriver: true }),
+    ]).start();
+  }, [isMatched, matchAnim]);
 
   useEffect(() => {
     if (!isMismatched) {
       return;
     }
     Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -5, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -4, duration: 45, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 45, useNativeDriver: true }),
     ]).start();
   }, [isMismatched, shakeAnim]);
 
@@ -67,7 +80,7 @@ const Card: React.FC<CardProps> = ({
 
   const scale = flipAnim.interpolate({
     inputRange: [0, 0.5, 1],
-    outputRange: [hovered ? 1.05 : 1, 0.94, isMatched ? 1.03 : 1],
+    outputRange: [hovered ? 1.03 : 1, 0.94, 1],
   });
 
   const borderColor = isSonarTarget
@@ -75,20 +88,22 @@ const Card: React.FC<CardProps> = ({
     : isMatched
       ? COLORS.success
       : revealed
-        ? COLORS.cyan
+        ? accent
         : isOpponentFocused
-          ? COLORS.gold
+          ? COLORS.volt
           : isGlitch
-            ? COLORS.pink
-            : themeStyle.border;
+            ? COLORS.primary
+            : hovered
+              ? COLORS.borderHighlight
+              : COLORS.border;
 
   const bgColor = isSonarTarget
-    ? 'rgba(6, 182, 212, 0.34)'
+    ? 'rgba(56, 189, 248, 0.16)'
     : isMatched
-      ? 'rgba(16, 185, 129, 0.22)'
+      ? 'rgba(46, 229, 157, 0.14)'
       : revealed
-        ? 'rgba(255, 255, 255, 0.14)'
-        : themeStyle.bg;
+        ? COLORS.surfaceElevated
+        : COLORS.surface;
 
   const webHoverProps: any = Platform.OS === 'web'
     ? {
@@ -107,12 +122,18 @@ const Card: React.FC<CardProps> = ({
           { perspective: 1000 },
           { translateX: shakeAnim },
           { rotateY },
-          { scale },
+          { scale: Animated.multiply(Animated.multiply(scale, pressAnim), matchAnim) },
         ],
       }}>
       <TouchableOpacity
-        activeOpacity={0.85}
+        activeOpacity={0.9}
         disabled={revealed}
+        onPressIn={() => {
+          Animated.spring(pressAnim, { toValue: 0.93, friction: 6, tension: 180, useNativeDriver: true }).start();
+        }}
+        onPressOut={() => {
+          Animated.spring(pressAnim, { toValue: 1, friction: 6, tension: 160, useNativeDriver: true }).start();
+        }}
         onPress={() => {
           onHover?.();
           onPress();
@@ -125,32 +146,34 @@ const Card: React.FC<CardProps> = ({
             height: size,
             backgroundColor: bgColor,
             borderColor,
-            shadowColor: isSonarTarget || revealed ? COLORS.cyan : isMatched ? COLORS.success : themeStyle.glow,
           },
-          isSonarTarget && styles.sonarGlow,
-          hovered && !revealed && styles.hoverGlow,
+          isSonarTarget && styles.sonarBorder,
         ]}>
-        <View style={[styles.specularSheen, hovered && styles.specularSheenBright]} pointerEvents="none" />
-        {isGlitch && !revealed && (
-          <View style={styles.glitchBadge} pointerEvents="none">
-            <Text style={styles.glitchText}>⚡</Text>
-          </View>
-        )}
-        {isOpponentFocused && !revealed && (
-          <View style={styles.reticleBadge} pointerEvents="none">
-            <Text style={styles.reticleText}>🎯</Text>
-          </View>
-        )}
-        <Text
-          style={[
-            styles.emoji,
-            {
-              fontSize: size * 0.44,
-              transform: [{ scaleX: revealed ? -1 : 1 }],
-            },
-          ]}>
-          {revealed ? (value || '❓') : '🧠'}
+        {/* Architectural corner index */}
+        <Text style={[styles.tileIndex, revealed && { transform: [{ scaleX: -1 }] }]}>
+          {String(card.id + 1).padStart(2, '0')}
         </Text>
+
+        {isGlitch && !revealed && <View style={styles.glitchDot} />}
+        {isOpponentFocused && !revealed && (
+          <View style={styles.reticleBox} pointerEvents="none">
+            <Text style={styles.reticleText}>[ + ]</Text>
+          </View>
+        )}
+
+        {revealed && value ? (
+          <View style={{ transform: [{ scaleX: -1 }] }}>
+            <NeuralGlyph
+              symbol={value}
+              size={Math.round(size * 0.44)}
+              color={isMatched ? COLORS.success : accent}
+            />
+          </View>
+        ) : (
+          <View style={styles.backMark}>
+            <View style={[styles.backInner, { borderColor: isGlitch ? COLORS.primary : COLORS.border }]} />
+          </View>
+        )}
       </TouchableOpacity>
     </Animated.View>
   );
@@ -158,52 +181,54 @@ const Card: React.FC<CardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
-    borderTopColor: 'rgba(255, 255, 255, 0.38)',
+    borderRadius: RADIUS.xs,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     margin: 4,
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.32,
-    shadowRadius: 12,
-    elevation: 5,
-    ...WEB_BLUR,
   },
-  sonarGlow: {
-    borderWidth: 2.5,
-    shadowOpacity: 0.7,
-    shadowRadius: 18,
+  sonarBorder: {
+    borderWidth: 2,
   },
-  hoverGlow: {
-    borderColor: 'rgba(255, 255, 255, 0.65)',
-  },
-  specularSheen: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '40%',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  specularSheenBright: {
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  glitchBadge: {
+  tileIndex: {
+    ...TYPE.mono,
     position: 'absolute',
     top: 4,
-    right: 5,
+    left: 5,
+    fontSize: 8,
+    color: COLORS.textMuted,
   },
-  glitchText: { fontSize: 10 },
-  reticleBadge: {
+  glitchDot: {
     position: 'absolute',
-    bottom: 4,
+    top: 5,
+    right: 5,
+    width: 5,
+    height: 5,
+    backgroundColor: COLORS.primary,
+  },
+  reticleBox: {
+    position: 'absolute',
+    bottom: 3,
     right: 4,
   },
-  reticleText: { fontSize: 12 },
-  emoji: {
-    textAlign: 'center',
+  reticleText: {
+    ...TYPE.mono,
+    fontSize: 9,
+    fontWeight: '900',
+    color: COLORS.volt,
+  },
+  backMark: {
+    width: '36%',
+    height: '36%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backInner: {
+    width: '100%',
+    height: '100%',
+    borderWidth: 1,
+    transform: [{ rotate: '45deg' }],
   },
 });
 

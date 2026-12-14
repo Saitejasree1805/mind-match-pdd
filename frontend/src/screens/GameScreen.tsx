@@ -14,24 +14,23 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
 import { useGame, Difficulty } from '../hooks/useGame';
 import Card from '../components/Card';
-import GlassCard from '../components/GlassCard';
 import NeuralHUD from '../components/NeuralHUD';
 import SectorMap, { SectorItem, RelicItem } from '../components/SectorMap';
 import ResultModal from '../components/ResultModal';
-import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS, WEB_BLUR } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 
-const DIFFICULTIES: Array<{ key: Difficulty; icon: string; grid: string; label: string }> = [
-  { key: 'easy', icon: '🟢', grid: '8 cards', label: 'Easy' },
-  { key: 'medium', icon: '🟡', grid: '16 cards', label: 'Medium' },
-  { key: 'hard', icon: '🔴', grid: '24 cards', label: 'Hard' },
-  { key: 'singularity', icon: '👾', grid: '32 cards', label: 'Boss' },
+const DIFFICULTIES: Array<{ key: Difficulty; code: string; grid: string; label: string }> = [
+  { key: 'easy', code: '01', grid: '8 TILES', label: 'EASY' },
+  { key: 'medium', code: '02', grid: '16 TILES', label: 'MEDIUM' },
+  { key: 'hard', code: '03', grid: '24 TILES', label: 'HARD' },
+  { key: 'singularity', code: '04', grid: '32 TILES', label: 'BOSS' },
 ];
 
 const THEMES = [
-  { key: 'neon-brain', label: '⚡ Neon' },
-  { key: 'space-nebula', label: '🌌 Space' },
-  { key: 'magic-runes', label: '🌿 Runes' },
-  { key: 'retro-pixel', label: '🎮 Glitch' },
+  { key: 'neon-brain', label: 'CORTEX CYAN' },
+  { key: 'space-nebula', label: 'ASTRAL BONE' },
+  { key: 'magic-runes', label: 'QUANTUM VOLT' },
+  { key: 'retro-pixel', label: 'VERMILION' },
 ];
 
 const GameScreen: React.FC = () => {
@@ -142,41 +141,41 @@ const GameScreen: React.FC = () => {
       <View style={styles.container}>
         {gameStatus === 'idle' && (
           <View style={styles.setupWrap}>
-            <Text style={styles.title}>{challenge ? '🎯 Daily Challenge' : 'Neural Arena'}</Text>
-            <Text style={styles.subtitle}>
-              {challenge ? challenge.title : 'Conquer futuristic sectors or launch a quick cognitive drill'}
-            </Text>
-
-            {!challenge && (
-              <View style={styles.tabs}>
-                <TouchableOpacity
-                  style={[styles.tab, modeTab === 'expeditions' && styles.tabActive]}
-                  onPress={() => setModeTab('expeditions')}>
-                  <Text style={[styles.tabText, modeTab === 'expeditions' && styles.tabTextActive]}>
-                    ✨ Sector Map
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.tab, modeTab === 'quick' && styles.tabActive]}
-                  onPress={() => {
-                    setActiveSector(null);
-                    setModeTab('quick');
-                  }}>
-                  <Text style={[styles.tabText, modeTab === 'quick' && styles.tabTextActive]}>
-                    ⚡ Quick Play
-                  </Text>
-                </TouchableOpacity>
+            <View style={styles.topHeader}>
+              <View>
+                <Text style={TYPE.micro}>{challenge ? 'DIRECTIVE RUN' : 'SECTOR OPERATIONS'}</Text>
+                <Text style={styles.title}>{challenge ? challenge.title : 'EXPEDITIONS'}</Text>
               </View>
-            )}
+              {!challenge && (
+                <View style={styles.modeSwitch}>
+                  <TouchableOpacity
+                    style={[styles.modeBtn, modeTab === 'expeditions' && styles.modeBtnActive]}
+                    onPress={() => setModeTab('expeditions')}>
+                    <Text style={[styles.modeText, modeTab === 'expeditions' && styles.modeTextActive]}>
+                      WORLDS
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.modeBtn, modeTab === 'quick' && styles.modeBtnActive]}
+                    onPress={() => {
+                      setActiveSector(null);
+                      setModeTab('quick');
+                    }}>
+                    <Text style={[styles.modeText, modeTab === 'quick' && styles.modeTextActive]}>
+                      CUSTOM
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
 
             {challenge && (
-              <GlassCard style={styles.challengeBanner}>
-                <Text style={styles.challengeTag}>CHALLENGE TARGETS</Text>
-                <Text style={styles.challengeTitle}>{challenge.title}</Text>
+              <View style={styles.challengeStrip}>
+                <Text style={styles.challengeTag}>TARGET CONSTRAINTS</Text>
                 <Text style={styles.challengeMeta}>
-                  ⏱️ &lt;= {challenge.targetTime}s · 🖱️ &lt;= {challenge.targetMoves} moves · 💎 +{challenge.pointsReward} pts
+                  TIME &lt;= {challenge.targetTime}S · MOVES &lt;= {challenge.targetMoves} · +{challenge.pointsReward} PTS
                 </Text>
-              </GlassCard>
+              </View>
             )}
 
             {modeTab === 'expeditions' && !challenge ? (
@@ -189,44 +188,42 @@ const GameScreen: React.FC = () => {
                 onUnlockRelic={handleUnlockRelic}
               />
             ) : (
-              <>
-                <GlassCard style={styles.sectionCard}>
-                  <Text style={styles.sectionTitle}>Difficulty</Text>
-                  <View style={styles.diffRow}>
-                    {DIFFICULTIES.map(d => {
-                      const active = difficulty === d.key;
-                      const locked = !!challenge && !active;
-                      return (
-                        <TouchableOpacity
-                          key={d.key}
-                          disabled={locked}
-                          onPress={() => !challenge && setDifficulty(d.key)}
-                          style={[styles.diffBtn, active && styles.diffBtnActive, locked && styles.locked]}>
-                          <Text style={styles.diffIcon}>{d.icon}</Text>
-                          <Text style={styles.diffLabel}>{d.label}</Text>
-                          <Text style={styles.diffGrid}>{d.grid}</Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <Text style={[styles.sectionTitle, { marginTop: 10 }]}>Glass Card Theme</Text>
-                  <View style={styles.themeRow}>
-                    {THEMES.map(t => (
+              <View style={styles.customBox}>
+                <Text style={TYPE.micro}>MATRIX COMPLEXITY</Text>
+                <View style={styles.diffRow}>
+                  {DIFFICULTIES.map(d => {
+                    const active = difficulty === d.key;
+                    const locked = !!challenge && !active;
+                    return (
                       <TouchableOpacity
-                        key={t.key}
-                        onPress={() => setCardTheme(t.key)}
-                        style={[styles.themeBtn, cardTheme === t.key && styles.themeBtnActive]}>
-                        <Text style={styles.themeText}>{t.label}</Text>
+                        key={d.key}
+                        disabled={locked}
+                        onPress={() => !challenge && setDifficulty(d.key)}
+                        style={[styles.diffBtn, active && styles.diffBtnActive, locked && styles.locked]}>
+                        <Text style={styles.diffCode}>{d.code}</Text>
+                        <Text style={styles.diffLabel}>{d.label}</Text>
+                        <Text style={styles.diffGrid}>{d.grid}</Text>
                       </TouchableOpacity>
-                    ))}
-                  </View>
-                </GlassCard>
+                    );
+                  })}
+                </View>
+
+                <Text style={[TYPE.micro, { marginTop: 8 }]}>TILE PALETTE</Text>
+                <View style={styles.themeRow}>
+                  {THEMES.map(t => (
+                    <TouchableOpacity
+                      key={t.key}
+                      onPress={() => setCardTheme(t.key)}
+                      style={[styles.themeBtn, cardTheme === t.key && styles.themeBtnActive]}>
+                      <Text style={styles.themeText}>{t.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
 
                 <TouchableOpacity style={styles.startBtn} onPress={startGame}>
-                  <Text style={styles.startText}>🧠 Start Session</Text>
+                  <Text style={styles.startText}>INITIALIZE MATRIX →</Text>
                 </TouchableOpacity>
-              </>
+              </View>
             )}
           </View>
         )}
@@ -234,9 +231,9 @@ const GameScreen: React.FC = () => {
         {(gameStatus === 'playing' || gameStatus === 'paused') && (
           <View style={styles.boardWrap}>
             {activeSector && (
-              <View style={styles.sectorPill}>
-                <Text style={styles.sectorPillText}>
-                  SEC {activeSector.code} · {activeSector.name}
+              <View style={styles.sectorHeader}>
+                <Text style={styles.sectorLabel}>
+                  {`SECTOR ${activeSector.code} // ${activeSector.name.toUpperCase()}`}
                 </Text>
               </View>
             )}
@@ -259,7 +256,7 @@ const GameScreen: React.FC = () => {
               onPause={pauseGame}
             />
 
-            <GlassCard style={[styles.boardGlass, distortionActive && styles.distortionBorder]}>
+            <View style={[styles.boardFrame, distortionActive && styles.distortionBorder]}>
               <View style={[styles.grid, { width: gridWidth }]}>
                 {cards.map(card => (
                   <Card
@@ -273,15 +270,15 @@ const GameScreen: React.FC = () => {
                   />
                 ))}
               </View>
-            </GlassCard>
+            </View>
 
             <TouchableOpacity
-              style={styles.restartBtn}
+              style={styles.abortBtn}
               onPress={() => {
                 setActiveSector(null);
                 resetGame();
               }}>
-              <Text style={styles.restartText}>↩ Back to Arena</Text>
+              <Text style={styles.abortText}>ABORT SESSION</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -289,12 +286,12 @@ const GameScreen: React.FC = () => {
 
       <Modal visible={gameStatus === 'paused'} transparent animationType="fade">
         <View style={styles.pauseOverlay}>
-          <GlassCard style={styles.pauseBox}>
-            <Text style={styles.pauseEmoji}>⏸</Text>
-            <Text style={styles.pauseTitle}>Game Paused</Text>
+          <View style={styles.pauseBox}>
+            <Text style={TYPE.micro}>SESSION SUSPENDED</Text>
+            <Text style={styles.pauseTitle}>PAUSED</Text>
             <View style={styles.pauseBtns}>
               <TouchableOpacity style={[styles.pBtn, styles.pBtnPrimary]} onPress={pauseGame}>
-                <Text style={styles.pBtnText}>▶ Resume</Text>
+                <Text style={styles.pBtnDark}>RESUME</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.pBtn, styles.pBtnSecondary]}
@@ -302,10 +299,10 @@ const GameScreen: React.FC = () => {
                   setActiveSector(null);
                   resetGame();
                 }}>
-                <Text style={styles.pBtnText}>🏠 Exit</Text>
+                <Text style={styles.pBtnLight}>EXIT</Text>
               </TouchableOpacity>
             </View>
-          </GlassCard>
+          </View>
         </View>
       </Modal>
 
@@ -337,118 +334,126 @@ const GameScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { flexGrow: 1, padding: 16, paddingTop: 20, paddingBottom: 28 },
+  scroll: { flexGrow: 1, padding: 20, paddingBottom: 40 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
-  setupWrap: { gap: 14 },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
-  subtitle: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center', marginBottom: 4 },
-  tabs: {
-    ...GLASS_CARD,
+  setupWrap: { gap: 18 },
+  topHeader: {
     flexDirection: 'row',
-    borderRadius: RADIUS.pill,
-    padding: 5,
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    paddingBottom: 14,
   },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
-  tabActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.78)',
+  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.6, marginTop: 2 },
+  modeSwitch: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
+  modeBtn: { paddingHorizontal: 14, paddingVertical: 8 },
+  modeBtnActive: { backgroundColor: COLORS.primary },
+  modeText: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11, fontWeight: '800' },
+  modeTextActive: { color: '#090A0F' },
+  challengeStrip: {
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.volt,
+    backgroundColor: COLORS.surface,
+    padding: 14,
+    gap: 4,
+  },
+  challengeTag: { ...TYPE.micro, color: COLORS.volt },
+  challengeMeta: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 12 },
+  customBox: {
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    padding: 18,
+    gap: 14,
   },
-  tabText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 13 },
-  tabTextActive: { color: COLORS.textPrimary },
-  challengeBanner: {
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.gold,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
-    padding: 16,
-  },
-  challengeTag: { color: COLORS.gold, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  challengeTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '800', marginVertical: 4 },
-  challengeMeta: { color: COLORS.textSecondary, fontSize: 12 },
-  sectionCard: { gap: 12 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8 },
   diffRow: { flexDirection: 'row', gap: 8 },
   diffBtn: {
     flex: 1,
-    backgroundColor: COLORS.glass,
+    backgroundColor: COLORS.bg,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.lg,
-    paddingVertical: 12,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 14,
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
   },
-  diffBtnActive: {
-    borderColor: COLORS.primaryLight,
-    backgroundColor: 'rgba(124, 58, 237, 0.28)',
-  },
+  diffBtnActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(255, 77, 46, 0.12)' },
   locked: { opacity: 0.35 },
-  diffIcon: { fontSize: 20 },
-  diffLabel: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 13 },
-  diffGrid: { color: COLORS.textMuted, fontSize: 10 },
+  diffCode: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10 },
+  diffLabel: { color: COLORS.textPrimary, fontWeight: '900', fontSize: 12, letterSpacing: 0.8 },
+  diffGrid: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 10 },
   themeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   themeBtn: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: COLORS.glass,
+    backgroundColor: COLORS.bg,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 12,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 11,
     alignItems: 'center',
   },
-  themeBtnActive: {
-    borderColor: COLORS.cyan,
-    backgroundColor: 'rgba(6, 182, 212, 0.22)',
-  },
-  themeText: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 13 },
+  themeBtnActive: { borderColor: COLORS.cyan },
+  themeText: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '700', fontSize: 11 },
   startBtn: {
     backgroundColor: COLORS.primary,
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.xs,
     paddingVertical: 16,
     alignItems: 'center',
+    marginTop: 4,
   },
-  startText: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '800' },
-  boardWrap: { alignItems: 'center', gap: 12 },
-  sectorPill: {
-    backgroundColor: 'rgba(124, 58, 237, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.4)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-  },
-  sectorPillText: { color: COLORS.primaryLight, fontSize: 12, fontWeight: '800', letterSpacing: 0.6 },
-  boardGlass: { padding: 12, width: '100%', alignItems: 'center' },
-  distortionBorder: { borderColor: COLORS.pink, borderWidth: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  restartBtn: {
-    backgroundColor: COLORS.glass,
+  startText: { ...TYPE.mono, color: '#090A0F', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
+  boardWrap: { alignItems: 'center', gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  sectorHeader: { alignSelf: 'flex-start' },
+  sectorLabel: { ...TYPE.mono, color: COLORS.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  boardFrame: {
+    backgroundColor: COLORS.bgSecondary,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    borderRadius: RADIUS.sm,
+    padding: 12,
+    width: '100%',
+    alignItems: 'center',
   },
-  restartText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 13 },
+  distortionBorder: { borderColor: COLORS.primary, borderWidth: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  abortBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 9,
+    paddingHorizontal: 18,
+  },
+  abortText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '700', fontSize: 11 },
   pauseOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(5, 8, 20, 0.8)',
+    backgroundColor: 'rgba(9, 10, 15, 0.9)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 28,
-    ...WEB_BLUR,
   },
-  pauseBox: { width: '100%', maxWidth: 360, alignItems: 'center', padding: 24 },
-  pauseEmoji: { fontSize: 40, marginBottom: 8 },
-  pauseTitle: { color: COLORS.textPrimary, fontSize: 22, fontWeight: '800', marginBottom: 18 },
-  pauseBtns: { flexDirection: 'row', gap: 12, width: '100%' },
-  pBtn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.pill, alignItems: 'center' },
+  pauseBox: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
+    padding: 24,
+    alignItems: 'center',
+    gap: 12,
+  },
+  pauseTitle: { color: COLORS.textPrimary, fontSize: 24, fontWeight: '900', letterSpacing: 2 },
+  pauseBtns: { flexDirection: 'row', gap: 10, width: '100%', marginTop: 6 },
+  pBtn: { flex: 1, paddingVertical: 13, borderRadius: RADIUS.xs, alignItems: 'center' },
   pBtnPrimary: { backgroundColor: COLORS.primary },
-  pBtnSecondary: { backgroundColor: COLORS.glassStrong, borderWidth: 1, borderColor: COLORS.border },
-  pBtnText: { color: COLORS.textPrimary, fontWeight: '700' },
+  pBtnSecondary: { borderWidth: 1, borderColor: COLORS.border },
+  pBtnDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12 },
+  pBtnLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
 });
 
 export default GameScreen;

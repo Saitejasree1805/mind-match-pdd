@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import GlassCard from '../components/GlassCard';
+import MonolithPanel from '../components/MonolithPanel';
+import NeuralGlyph from '../components/NeuralGlyph';
 import { useOdyssey } from '../context/OdysseyContext';
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
 type MiniMode =
@@ -13,13 +14,13 @@ type MiniMode =
   | 'neural_maze'
   | 'focus_tracker';
 
-const MODES: Array<{ id: MiniMode; icon: string; name: string; desc: string }> = [
-  { id: 'sequence_recall', icon: '🔢', name: 'Sequence Recall', desc: 'Memorize and reproduce the symbol order.' },
-  { id: 'spatial_matrix', icon: '🟦', name: 'Spatial Matrix', desc: 'Reconstruct the highlighted grid cells.' },
-  { id: 'pattern_breaker', icon: '🧩', name: 'Pattern Breaker', desc: 'Spot the anomaly symbol in the matrix.' },
-  { id: 'cognitive_rush', icon: '⚡', name: 'Cognitive Rush', desc: 'Rapid-fire matching under 15s pressure.' },
-  { id: 'neural_maze', icon: '🧭', name: 'Neural Maze', desc: 'Trace the vanished glowing path.' },
-  { id: 'focus_tracker', icon: '🎯', name: 'Focus Tracker', desc: 'Track the target orb among distractors.' },
+const MODES: Array<{ id: MiniMode; code: string; glyph: string; name: string; desc: string }> = [
+  { id: 'sequence_recall', code: '01', glyph: '🧬', name: 'SEQUENCE RECALL', desc: 'Memorize and reproduce the exact symbol order.' },
+  { id: 'spatial_matrix', code: '02', glyph: '💠', name: 'SPATIAL MATRIX', desc: 'Reconstruct the highlighted grid coordinates.' },
+  { id: 'pattern_breaker', code: '03', glyph: '👁️', name: 'PATTERN BREAKER', desc: 'Locate the anomaly glyph in the 3x3 matrix.' },
+  { id: 'cognitive_rush', code: '04', glyph: '⚡', name: 'COGNITIVE RUSH', desc: 'Rapid-fire target matching under 15s pressure.' },
+  { id: 'neural_maze', code: '05', glyph: '🌀', name: 'NEURAL MAZE', desc: 'Trace the vanished synaptic path nodes.' },
+  { id: 'focus_tracker', code: '06', glyph: '🔮', name: 'FOCUS TRACKER', desc: 'Lock onto target nodes among distractors.' },
 ];
 
 const SYMS = ['🧠', '⚡', '🔮', '💎', '🌀', '🧬'];
@@ -53,9 +54,9 @@ const MiniGamesScreen: React.FC = () => {
         accuracy,
         timeMs: Date.now() - startRef.current,
       });
-      setResultMsg(`Score ${finalScore} · +${res.xpEarned} XP · 💠 +${res.shardsEarned} Shards`);
+      setResultMsg(`SCORE ${finalScore} · +${res.xpEarned} XP · +${res.shardsEarned} SHARDS`);
     } catch {
-      setResultMsg(`Score ${finalScore} recorded!`);
+      setResultMsg(`SCORE ${finalScore} RECORDED`);
     }
   };
 
@@ -137,40 +138,64 @@ const MiniGamesScreen: React.FC = () => {
     }
   };
 
+  const activeMeta = MODES.find(m => m.id === activeMode);
+
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
-        <Text style={styles.title}>🧪 Cognitive Training Lab</Text>
-        <Text style={styles.subtitle}>6 specialized mini-games to sharpen distinct neural axes</Text>
+        <View style={styles.headerBlock}>
+          <Text style={styles.kicker}>CALIBRATION MODULES // 06 PROTOCOLS</Text>
+          <Text style={styles.title}>Cognitive Training Lab</Text>
+          <Text style={styles.subtitle}>
+            Specialized micro-drills engineered to sharpen distinct neural axes.
+          </Text>
+        </View>
 
         {!activeMode ? (
           <View style={styles.gridList}>
             {MODES.map(m => (
-              <GlassCard key={m.id} style={styles.modeCard}>
-                <Text style={styles.modeIcon}>{m.icon}</Text>
+              <MonolithPanel key={m.id} style={styles.modeCard}>
+                <View style={styles.modeTop}>
+                  <Text style={styles.modeCode}>MODULE {m.code}</Text>
+                  <NeuralGlyph symbol={m.glyph} size={22} color={COLORS.cyan} />
+                </View>
                 <Text style={styles.modeName}>{m.name}</Text>
                 <Text style={styles.modeDesc}>{m.desc}</Text>
                 <TouchableOpacity style={styles.playBtn} onPress={() => launchMode(m.id)}>
-                  <Text style={styles.playText}>Launch ▶</Text>
+                  <Text style={styles.playText}>INITIATE →</Text>
                 </TouchableOpacity>
-              </GlassCard>
+              </MonolithPanel>
             ))}
           </View>
         ) : (
-          <GlassCard style={styles.arenaCard}>
+          <MonolithPanel style={styles.arenaCard}>
             <View style={styles.arenaHeader}>
-              <Text style={styles.arenaTitle}>{MODES.find(m => m.id === activeMode)?.name}</Text>
-              <Text style={styles.arenaScore}>Score: {score}</Text>
+              <View>
+                <Text style={styles.kicker}>MODULE {activeMeta?.code}</Text>
+                <Text style={styles.arenaTitle}>{activeMeta?.name}</Text>
+              </View>
+              <View style={styles.scoreBadge}>
+                <Text style={styles.scoreLabel}>SCORE</Text>
+                <Text style={styles.arenaScore}>{score}</Text>
+              </View>
             </View>
 
             {activeMode === 'sequence_recall' && stage !== 'done' && (
               <>
                 <Text style={styles.hint}>
-                  {stage === 'memorize' ? 'Memorize this sequence…' : `Tap in order (${seqInput.length}/${seq.length})`}
+                  {stage === 'memorize'
+                    ? 'OBSERVE AND ENCODE SEQUENCE…'
+                    : `REPRODUCE IN ORDER [${seqInput.length}/${seq.length}]`}
                 </Text>
                 <View style={styles.seqRow}>
-                  {(stage === 'memorize' ? seq : seq.map((_, i) => seqInput[i] || '▫️')).map((s, i) => (
-                    <Text key={i} style={styles.seqChar}>{s}</Text>
+                  {(stage === 'memorize' ? seq : seq.map((_, i) => seqInput[i] || '')).map((s, i) => (
+                    <View key={i} style={[styles.seqSlot, s ? styles.seqSlotActive : null]}>
+                      {s ? (
+                        <NeuralGlyph symbol={s} size={26} color={stage === 'memorize' ? COLORS.cyan : COLORS.volt} />
+                      ) : (
+                        <Text style={styles.seqPlaceholder}>—</Text>
+                      )}
+                    </View>
                   ))}
                 </View>
                 <View style={styles.symPad}>
@@ -178,7 +203,7 @@ const MiniGamesScreen: React.FC = () => {
                     <TouchableOpacity
                       key={s}
                       disabled={stage !== 'play'}
-                      style={styles.symBtn}
+                      style={[styles.symBtn, stage !== 'play' && styles.disabled]}
                       onPress={() => {
                         const expected = seq[seqInput.length];
                         if (s === expected) {
@@ -194,7 +219,7 @@ const MiniGamesScreen: React.FC = () => {
                           finishGame('sequence_recall', Math.max(40, score), Math.round((seqInput.length / seq.length) * 100));
                         }
                       }}>
-                      <Text style={styles.symText}>{s}</Text>
+                      <NeuralGlyph symbol={s} size={28} color={COLORS.textPrimary} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -204,7 +229,9 @@ const MiniGamesScreen: React.FC = () => {
             {(activeMode === 'spatial_matrix' || activeMode === 'neural_maze' || activeMode === 'focus_tracker') && stage !== 'done' && (
               <>
                 <Text style={styles.hint}>
-                  {stage === 'memorize' ? 'Memorize the cyan nodes…' : `Select all ${targetCells.length} target nodes`}
+                  {stage === 'memorize'
+                    ? 'MEMORIZE ILLUMINATED COORDINATES…'
+                    : `SELECT ALL ${targetCells.length} TARGET NODES`}
                 </Text>
                 <View style={styles.matrix4x4}>
                   {Array.from({ length: 16 }, (_, idx) => {
@@ -217,7 +244,11 @@ const MiniGamesScreen: React.FC = () => {
                         disabled={stage !== 'play'}
                         onPress={() => handleGridTap(idx)}
                         style={[styles.cell, lit && styles.cellLit]}>
-                        <Text style={styles.cellText}>{lit ? '💠' : ''}</Text>
+                        {lit ? (
+                          <NeuralGlyph symbol="💠" size={24} color={COLORS.cyan} />
+                        ) : (
+                          <Text style={styles.cellIdx}>{idx < 9 ? `0${idx + 1}` : `${idx + 1}`}</Text>
+                        )}
                       </TouchableOpacity>
                     );
                   })}
@@ -227,7 +258,7 @@ const MiniGamesScreen: React.FC = () => {
 
             {activeMode === 'pattern_breaker' && stage !== 'done' && (
               <>
-                <Text style={styles.hint}>Round {round}/3 · Tap the anomaly symbol!</Text>
+                <Text style={styles.hint}>ROUND 0{round}/03 · ISOLATE THE ANOMALY GLYPH</Text>
                 <View style={styles.matrix3x3}>
                   {oddSyms.map((s, idx) => (
                     <TouchableOpacity
@@ -253,7 +284,7 @@ const MiniGamesScreen: React.FC = () => {
                           finishGame('pattern_breaker', Math.max(40, score), 65);
                         }
                       }}>
-                      <Text style={styles.symText}>{s}</Text>
+                      <NeuralGlyph symbol={s} size={30} color={COLORS.textPrimary} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -262,7 +293,12 @@ const MiniGamesScreen: React.FC = () => {
 
             {activeMode === 'cognitive_rush' && stage !== 'done' && (
               <>
-                <Text style={styles.hint}>⏱️ {rushTime}s · Tap matching target: {rushTarget}</Text>
+                <View style={styles.rushTargetRow}>
+                  <Text style={styles.hint}>T-{rushTime}S · MATCH TARGET:</Text>
+                  <View style={styles.rushTargetBox}>
+                    <NeuralGlyph symbol={rushTarget} size={28} color={COLORS.volt} />
+                  </View>
+                </View>
                 <View style={styles.symPad}>
                   {SYMS.map(s => (
                     <TouchableOpacity
@@ -277,7 +313,7 @@ const MiniGamesScreen: React.FC = () => {
                           soundEngine.playMismatch();
                         }
                       }}>
-                      <Text style={styles.symText}>{s}</Text>
+                      <NeuralGlyph symbol={s} size={28} color={COLORS.textPrimary} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -286,19 +322,20 @@ const MiniGamesScreen: React.FC = () => {
 
             {stage === 'done' && (
               <View style={styles.doneBox}>
-                <Text style={styles.doneEmoji}>🏆</Text>
+                <Text style={styles.doneKicker}>CALIBRATION COMPLETE</Text>
+                <Text style={styles.doneScore}>{score}</Text>
                 <Text style={styles.doneText}>{resultMsg}</Text>
                 <View style={styles.btnRow}>
                   <TouchableOpacity style={styles.playBtn} onPress={() => launchMode(activeMode)}>
-                    <Text style={styles.playText}>🔄 Replay</Text>
+                    <Text style={styles.playText}>REPLAY →</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.backBtn} onPress={() => setActiveMode(null)}>
-                    <Text style={styles.playText}>← All Modes</Text>
+                    <Text style={styles.backText}>ALL MODULES</Text>
                   </TouchableOpacity>
                 </View>
               </View>
             )}
-          </GlassCard>
+          </MonolithPanel>
         )}
       </View>
     </ScrollView>
@@ -308,78 +345,130 @@ const MiniGamesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 40 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
-  title: { fontSize: 26, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
-  subtitle: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center' },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
+  headerBlock: { gap: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
+  kicker: { ...TYPE.micro, color: COLORS.primary },
+  title: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 26 },
+  subtitle: { color: COLORS.textSecondary, fontSize: 13 },
   gridList: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  modeCard: { flexBasis: '47%', flexGrow: 1, minWidth: 160, alignItems: 'center', gap: 8 },
-  modeIcon: { fontSize: 30 },
-  modeName: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 15, textAlign: 'center' },
-  modeDesc: { color: COLORS.textSecondary, fontSize: 12, textAlign: 'center' },
+  modeCard: { minWidth: 270, flex: 1, gap: 10 },
+  modeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  modeCode: { ...TYPE.micro, color: COLORS.textMuted },
+  modeName: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 16 },
+  modeDesc: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 18, minHeight: 36 },
   playBtn: {
+    flex: 1,
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    marginTop: 4,
+    borderRadius: RADIUS.sm,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  playText: { ...TYPE.micro, color: '#090A0F', fontWeight: '900', fontSize: 12 },
   backBtn: {
-    backgroundColor: COLORS.glassStrong,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    marginTop: 4,
-  },
-  playText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 13 },
-  arenaCard: { alignItems: 'center', gap: 16, padding: 22 },
-  arenaHeader: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center' },
-  arenaTitle: { color: COLORS.textPrimary, fontSize: 18, fontWeight: '900' },
-  arenaScore: { color: COLORS.cyan, fontSize: 16, fontWeight: '800' },
-  hint: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '600' },
-  seqRow: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: COLORS.glass, borderRadius: RADIUS.lg },
-  seqChar: { fontSize: 26 },
-  symPad: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 260 },
-  symBtn: {
-    width: 72,
-    height: 64,
-    backgroundColor: COLORS.glassStrong,
+    flex: 1,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
     borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.sm,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  symText: { fontSize: 26 },
-  matrix4x4: { flexDirection: 'row', flexWrap: 'wrap', width: 256, gap: 8, justifyContent: 'center' },
-  cell: {
-    width: 56,
-    height: 56,
-    backgroundColor: COLORS.glass,
+  backText: { ...TYPE.micro, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
+  arenaCard: { gap: 18, alignItems: 'center', padding: 22 },
+  arenaHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    paddingBottom: 12,
+  },
+  arenaTitle: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 18, marginTop: 2 },
+  scoreBadge: {
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: COLORS.surfaceSolid,
+    alignItems: 'flex-end',
+  },
+  scoreLabel: { ...TYPE.micro, fontSize: 9, color: COLORS.textMuted },
+  arenaScore: { ...TYPE.mono, color: COLORS.volt, fontSize: 18, fontWeight: '900' },
+  hint: { ...TYPE.micro, color: COLORS.cyan, fontSize: 11, textAlign: 'center' },
+  seqRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center' },
+  seqSlot: {
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.xs,
+    backgroundColor: COLORS.surfaceSolid,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellLit: { backgroundColor: 'rgba(0, 229, 255, 0.25)', borderColor: COLORS.cyan },
-  cellText: { fontSize: 22 },
-  matrix3x3: { flexDirection: 'row', flexWrap: 'wrap', width: 228, gap: 8, justifyContent: 'center' },
-  cell3: {
-    width: 68,
+  seqSlotActive: { borderColor: COLORS.cyan },
+  seqPlaceholder: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 16 },
+  symPad: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', maxWidth: 300 },
+  symBtn: {
+    width: 82,
     height: 68,
-    backgroundColor: COLORS.glassStrong,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  doneBox: { alignItems: 'center', gap: 12 },
-  doneEmoji: { fontSize: 44 },
-  doneText: { color: COLORS.cyan, fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  btnRow: { flexDirection: 'row', gap: 10 },
+  disabled: { opacity: 0.4 },
+  matrix4x4: { flexDirection: 'row', flexWrap: 'wrap', width: 276, gap: 8 },
+  cell: {
+    width: 63,
+    height: 63,
+    borderRadius: RADIUS.xs,
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cellLit: {
+    backgroundColor: 'rgba(56, 189, 248, 0.14)',
+    borderColor: COLORS.cyan,
+  },
+  cellIdx: { ...TYPE.micro, fontSize: 9, color: COLORS.textMuted },
+  matrix3x3: { flexDirection: 'row', flexWrap: 'wrap', width: 246, gap: 9 },
+  cell3: {
+    width: 76,
+    height: 76,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.surfaceSolid,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rushTargetRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rushTargetBox: {
+    width: 48,
+    height: 48,
+    borderRadius: RADIUS.xs,
+    borderWidth: 1,
+    borderColor: COLORS.volt,
+    backgroundColor: COLORS.surfaceSolid,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneBox: { alignItems: 'center', gap: 12, width: '100%', paddingVertical: 8 },
+  doneKicker: { ...TYPE.micro, color: COLORS.volt },
+  doneScore: { ...TYPE.display, fontSize: 48, color: COLORS.textPrimary },
+  doneText: { ...TYPE.mono, color: COLORS.cyan, fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  btnRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 380, marginTop: 6 },
 });
 
 export default MiniGamesScreen;

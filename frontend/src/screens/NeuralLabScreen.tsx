@@ -5,12 +5,12 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useOdyssey } from '../context/OdysseyContext';
 import { API_BASE } from '../config';
-import GlassCard from '../components/GlassCard';
 import CognitiveProfile from '../components/CognitiveProfile';
-import { COLORS, CONTENT_MAX_WIDTH, GLASS_CARD, RADIUS } from '../theme';
+import NeuralGlyph from '../components/NeuralGlyph';
+import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { Difficulty } from '../hooks/useGame';
 
-const AVATAR_COLORS = ['#00E5FF', '#9B5CFF', '#C026FF', '#27F5A5', '#f59e0b'];
+const AVATAR_COLORS = ['#FF4D2E', '#D9FF4D', '#38BDF8', '#2EE59D', '#F2EFE9'];
 
 const NeuralLabScreen: React.FC = () => {
   const { authHeaders, addToast } = useAuth();
@@ -67,20 +67,21 @@ const NeuralLabScreen: React.FC = () => {
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.title}>🧬 Neural Lab</Text>
-            <Text style={styles.subtitle}>AI Analytics · Avatar · Companions · Armory</Text>
+            <Text style={TYPE.micro}>ANALYTICS // AVATAR // ALLIES // ARMORY</Text>
+            <Text style={styles.title}>NEURAL LAB</Text>
           </View>
-          <View style={styles.shardsPill}>
-            <Text style={styles.shardsVal}>💠 {neuralShards}</Text>
+          <View style={styles.shardBox}>
+            <Text style={TYPE.micro}>SHARDS</Text>
+            <Text style={styles.shardsVal}>{neuralShards}</Text>
           </View>
         </View>
 
         <View style={styles.tabs}>
           {([
-            { id: 'intelligence', label: '🧠 AI Lab' },
-            { id: 'avatar', label: '👤 Avatar' },
-            { id: 'companions', label: '🤖 Allies' },
-            { id: 'armory', label: '⚡ Armory' },
+            { id: 'intelligence', label: 'AI LAB' },
+            { id: 'avatar', label: 'AVATAR' },
+            { id: 'companions', label: 'ALLIES' },
+            { id: 'armory', label: 'ARMORY' },
           ] as const).map(t => (
             <TouchableOpacity
               key={t.id}
@@ -98,32 +99,36 @@ const NeuralLabScreen: React.FC = () => {
               calibration={statsData?.calibration || null}
               frictionMap={statsData?.latestFrictionMap || {}}
               onStartCalibration={(diff: Difficulty) => {
-                addToast('Starting 60s Neural Calibration!', 'info');
+                addToast('Starting 60s Neural Calibration', 'info');
                 navigation.navigate('Expedition', { calibrationDifficulty: diff });
               }}
             />
             <TouchableOpacity
               style={styles.miniBtn}
               onPress={() => navigation.navigate('MiniGames')}>
-              <Text style={styles.miniBtnText}>🧪 Open 6 Cognitive Mini-Games ▶</Text>
+              <Text style={styles.miniBtnText}>OPEN 6 COGNITIVE MINI-GAMES →</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {tab === 'avatar' && (
           <View style={styles.stack}>
-            <GlassCard style={styles.avatarPreview}>
-              <View style={[styles.avatarOrb, { borderColor: avatar.color || COLORS.cyan }]}>
-                <Text style={styles.avatarEmoji}>{avatar.gender === 'cyber-m' ? '🧑‍🚀' : '👩‍🚀'}</Text>
+            <View style={styles.avatarPreview}>
+              <View style={[styles.avatarOrb, { borderColor: avatar.color || COLORS.primary }]}>
+                <NeuralGlyph
+                  symbol={avatar.gender === 'cyber-m' ? '👑' : '🧠'}
+                  size={34}
+                  color={avatar.color || COLORS.primary}
+                />
               </View>
-              <Text style={styles.previewTitle}>{odysseyState?.active_title || 'Neural Initiate'}</Text>
+              <Text style={styles.previewTitle}>{odysseyState?.active_title?.toUpperCase() || 'NEURAL INITIATE'}</Text>
               <View style={styles.genderRow}>
                 {(['cyber-f', 'cyber-m'] as const).map(g => (
                   <TouchableOpacity
                     key={g}
                     style={[styles.pillBtn, avatar.gender === g && styles.pillActive]}
                     onPress={() => updateAvatar({ equip: { gender: g } })}>
-                    <Text style={styles.pillText}>{g === 'cyber-f' ? '👩‍🚀 Cyber-F' : '🧑‍🚀 Cyber-M'}</Text>
+                    <Text style={styles.pillText}>{g === 'cyber-f' ? 'MODEL F' : 'MODEL M'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -136,34 +141,33 @@ const NeuralLabScreen: React.FC = () => {
                   />
                 ))}
               </View>
-            </GlassCard>
+            </View>
 
             <View style={styles.grid}>
               {cosmetics.map((c: any) => {
                 const owned = unlockedCosmetics.includes(c.id);
-                const equipped =
-                  avatar[c.category] === c.id || odysseyState?.active_title === c.id;
+                const equipped = avatar[c.category] === c.id || odysseyState?.active_title === c.id;
                 return (
-                  <GlassCard key={c.id} style={styles.itemCard}>
-                    <Text style={styles.itemIcon}>{c.icon}</Text>
-                    <Text style={styles.itemName}>{c.name}</Text>
-                    <Text style={styles.itemRarity}>{c.rarity} · {c.category}</Text>
+                  <View key={c.id} style={styles.itemCard}>
+                    <NeuralGlyph symbol={c.icon} size={24} color={equipped ? COLORS.volt : COLORS.textPrimary} />
+                    <Text style={styles.itemName}>{c.name.toUpperCase()}</Text>
+                    <Text style={styles.itemRarity}>{c.rarity.toUpperCase()} · {c.category.toUpperCase()}</Text>
                     {equipped ? (
-                      <Text style={styles.equippedTag}>✓ EQUIPPED</Text>
+                      <Text style={styles.equippedTag}>EQUIPPED</Text>
                     ) : owned ? (
                       <TouchableOpacity
                         style={styles.actionBtn}
                         onPress={() => updateAvatar({ equip: { [c.category]: c.id } })}>
-                        <Text style={styles.actionText}>Equip</Text>
+                        <Text style={styles.actionTextDark}>EQUIP</Text>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
                         style={styles.buyBtn}
                         onPress={() => updateAvatar({ buyCosmeticId: c.id, equip: { [c.category]: c.id } })}>
-                        <Text style={styles.actionText}>💠 {c.cost}</Text>
+                        <Text style={styles.actionTextDark}>{c.cost} SHARDS</Text>
                       </TouchableOpacity>
                     )}
-                  </GlassCard>
+                  </View>
                 );
               })}
             </View>
@@ -178,37 +182,39 @@ const NeuralLabScreen: React.FC = () => {
               const isEquipped = equippedComp === comp.id;
               const upgradeCost = (info?.level || 1) * 35;
               return (
-                <GlassCard key={comp.id} style={styles.compRow}>
-                  <Text style={styles.compIcon}>{comp.icon}</Text>
+                <View key={comp.id} style={styles.compRow}>
+                  <NeuralGlyph symbol={comp.icon} size={26} color={isEquipped ? COLORS.volt : COLORS.cyan} />
                   <View style={styles.flex1}>
                     <Text style={styles.itemName}>
-                      {comp.name} {unlocked ? `· Lv.${info.level}` : ''}
+                      {comp.name} {unlocked ? `// LV.${info.level}` : ''}
                     </Text>
-                    <Text style={styles.compAbility}>{comp.rarity} · {comp.ability}</Text>
+                    <Text style={styles.compAbility}>{comp.rarity.toUpperCase()} · {comp.ability}</Text>
                   </View>
                   <View style={styles.compActions}>
                     {!unlocked ? (
                       <TouchableOpacity
                         style={styles.buyBtn}
                         onPress={() => companionAction(comp.id, 'unlock')}>
-                        <Text style={styles.actionText}>Unlock 💠 {comp.unlockCost}</Text>
+                        <Text style={styles.actionTextDark}>UNLOCK {comp.unlockCost}</Text>
                       </TouchableOpacity>
                     ) : (
                       <>
                         <TouchableOpacity
                           style={[styles.actionBtn, isEquipped && styles.equippedBtn]}
                           onPress={() => companionAction(comp.id, isEquipped ? 'unequip' : 'equip')}>
-                          <Text style={styles.actionText}>{isEquipped ? 'Unequip' : 'Equip'}</Text>
+                          <Text style={isEquipped ? styles.actionTextLight : styles.actionTextDark}>
+                            {isEquipped ? 'UNEQUIP' : 'EQUIP'}
+                          </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.buyBtn}
                           onPress={() => companionAction(comp.id, 'upgrade')}>
-                          <Text style={styles.actionText}>↑ 💠 {upgradeCost}</Text>
+                          <Text style={styles.actionTextDark}>UPGRADE {upgradeCost}</Text>
                         </TouchableOpacity>
                       </>
                     )}
                   </View>
-                </GlassCard>
+                </View>
               );
             })}
           </View>
@@ -216,43 +222,43 @@ const NeuralLabScreen: React.FC = () => {
 
         {tab === 'armory' && (
           <View style={styles.stack}>
-            <Text style={styles.sectionTitle}>⚡ Neural Powers & Relics</Text>
+            <Text style={TYPE.micro}>TACTICAL POWERS & RELICS</Text>
             <View style={styles.grid}>
               {powers.map((p: any) => {
                 const lvl = powerLevels[p.id] || 0;
                 const cost = p.baseCost + lvl * 25;
                 return (
-                  <GlassCard key={p.id} style={styles.itemCard}>
-                    <Text style={styles.itemIcon}>{p.icon}</Text>
-                    <Text style={styles.itemName}>{p.name}</Text>
-                    <Text style={styles.itemRarity}>Lv.{lvl} · {p.energyCost} Energy</Text>
+                  <View key={p.id} style={styles.itemCard}>
+                    <NeuralGlyph symbol={p.icon} size={24} color={COLORS.cyan} />
+                    <Text style={styles.itemName}>{p.name.toUpperCase()}</Text>
+                    <Text style={styles.itemRarity}>LV.{lvl} · {p.energyCost} ENERGY</Text>
                     <Text style={styles.powerDesc}>{p.desc}</Text>
                     <TouchableOpacity style={styles.buyBtn} onPress={() => upgradePower(p.id)}>
-                      <Text style={styles.actionText}>{lvl === 0 ? 'Unlock' : 'Upgrade'} 💠 {cost}</Text>
+                      <Text style={styles.actionTextDark}>{lvl === 0 ? 'UNLOCK' : 'UPGRADE'} {cost}</Text>
                     </TouchableOpacity>
-                  </GlassCard>
+                  </View>
                 );
               })}
             </View>
 
-            <Text style={styles.sectionTitle}>🌳 Neural Skill Tree</Text>
+            <Text style={[TYPE.micro, { marginTop: 8 }]}>NEURAL SKILL TREE</Text>
             {skillTree.map((sk: any) => {
               const active = unlockedSkills.includes(sk.id);
               return (
-                <GlassCard key={sk.id} style={styles.compRow}>
-                  <Text style={styles.compIcon}>{sk.icon}</Text>
+                <View key={sk.id} style={styles.compRow}>
+                  <NeuralGlyph symbol={sk.icon} size={24} color={active ? COLORS.success : COLORS.textSecondary} />
                   <View style={styles.flex1}>
-                    <Text style={styles.itemName}>{sk.name}</Text>
+                    <Text style={styles.itemName}>{sk.name.toUpperCase()}</Text>
                     <Text style={styles.compAbility}>{sk.effect}</Text>
                   </View>
                   {active ? (
-                    <Text style={styles.equippedTag}>✓ ACTIVE</Text>
+                    <Text style={styles.equippedTag}>ACTIVE</Text>
                   ) : (
                     <TouchableOpacity style={styles.buyBtn} onPress={() => unlockSkillNode(sk.id)}>
-                      <Text style={styles.actionText}>💠 {sk.cost}</Text>
+                      <Text style={styles.actionTextDark}>{sk.cost} SHARDS</Text>
                     </TouchableOpacity>
                   )}
-                </GlassCard>
+                </View>
               );
             })}
           </View>
@@ -264,86 +270,108 @@ const NeuralLabScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 32 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  scroll: { padding: 20, paddingBottom: 40 },
+  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 18 },
   flex1: { flex: 1 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 26, fontWeight: '900', color: COLORS.textPrimary },
-  subtitle: { fontSize: 12, color: COLORS.textSecondary },
-  shardsPill: {
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    paddingBottom: 14,
   },
-  shardsVal: { color: COLORS.cyan, fontWeight: '900', fontSize: 14 },
-  tabs: { ...GLASS_CARD, flexDirection: 'row', borderRadius: RADIUS.pill, padding: 5 },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
+  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.6, marginTop: 2 },
+  shardBox: { alignItems: 'flex-end' },
+  shardsVal: { ...TYPE.mono, color: COLORS.volt, fontWeight: '900', fontSize: 22 },
+  tabs: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
+  tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRightWidth: 1, borderRightColor: COLORS.border },
   tabActive: { backgroundColor: COLORS.primary },
-  tabText: { color: COLORS.textSecondary, fontWeight: '700', fontSize: 12 },
-  tabTextActive: { color: COLORS.textPrimary },
+  tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
+  tabTextActive: { color: '#090A0F' },
   stack: { gap: 12 },
   miniBtn: {
-    backgroundColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 14,
+    backgroundColor: COLORS.volt,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 15,
     alignItems: 'center',
   },
-  miniBtnText: { color: '#050711', fontWeight: '900', fontSize: 14 },
-  avatarPreview: { alignItems: 'center', gap: 12 },
+  miniBtnText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.2 },
+  avatarPreview: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    padding: 20,
+    alignItems: 'center',
+    gap: 12,
+  },
   avatarOrb: {
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    borderWidth: 2.5,
-    backgroundColor: 'rgba(155, 92, 255, 0.2)',
+    width: 72,
+    height: 72,
+    borderWidth: 2,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarEmoji: { fontSize: 40 },
-  previewTitle: { color: COLORS.cyan, fontSize: 14, fontWeight: '800' },
+  previewTitle: { ...TYPE.mono, color: COLORS.cyan, fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
   genderRow: { flexDirection: 'row', gap: 8 },
   pillBtn: {
-    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.xs,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  pillActive: { borderColor: COLORS.cyan, backgroundColor: 'rgba(0, 229, 255, 0.18)' },
-  pillText: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
+  pillActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(255, 77, 46, 0.14)' },
+  pillText: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 11, fontWeight: '700' },
   colorRow: { flexDirection: 'row', gap: 10 },
-  colorDot: { width: 26, height: 26, borderRadius: 13 },
-  colorActive: { borderWidth: 2.5, borderColor: '#fff' },
+  colorDot: { width: 22, height: 22, borderRadius: 2 },
+  colorActive: { borderWidth: 2, borderColor: '#fff' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  itemCard: { flexBasis: '47%', flexGrow: 1, minWidth: 155, alignItems: 'center', gap: 6 },
-  itemIcon: { fontSize: 28 },
-  itemName: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14, textAlign: 'center' },
-  itemRarity: { color: COLORS.textSecondary, fontSize: 11 },
+  itemCard: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minWidth: 160,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    padding: 16,
+    alignItems: 'center',
+    gap: 6,
+  },
+  itemName: { color: COLORS.textPrimary, fontWeight: '900', fontSize: 13 },
+  itemRarity: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10 },
   powerDesc: { color: COLORS.textSecondary, fontSize: 11, textAlign: 'center' },
-  equippedTag: { color: COLORS.success, fontWeight: '900', fontSize: 11 },
+  equippedTag: { ...TYPE.mono, color: COLORS.success, fontWeight: '900', fontSize: 10 },
   actionBtn: {
     backgroundColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  equippedBtn: { backgroundColor: COLORS.glassStrong },
+  equippedBtn: { backgroundColor: 'transparent', borderWidth: 1, borderColor: COLORS.borderHighlight },
   buyBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  actionText: { color: '#fff', fontWeight: '800', fontSize: 12 },
-  compRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  compIcon: { fontSize: 30 },
+  actionTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 10 },
+  actionTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 10 },
+  compRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    padding: 14,
+  },
   compAbility: { color: COLORS.textSecondary, fontSize: 12, marginTop: 2 },
   compActions: { gap: 6, alignItems: 'flex-end' },
-  sectionTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '900', marginTop: 4 },
 });
 
 export default NeuralLabScreen;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, GLASS_CARD, RADIUS } from '../theme';
+import { COLORS, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
 interface NeuralHUDProps {
@@ -44,55 +44,52 @@ const NeuralHUD: React.FC<NeuralHUDProps> = ({
 
   const hasSonar = unlockedRelics.includes('sonar_pulse');
   const hasChrono = unlockedRelics.includes('chrono_anchor');
-
-  const multColor = multiplier >= 4 ? COLORS.pink : multiplier >= 2 ? COLORS.gold : COLORS.cyan;
+  const multColor = multiplier >= 4 ? COLORS.primary : multiplier >= 2 ? COLORS.volt : COLORS.textPrimary;
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.topRow}>
-        {/* Circular-style Progress Pill */}
-        <View style={styles.hudStat}>
-          <View style={[styles.ringBadge, { borderColor: COLORS.cyan }]}>
-            <Text style={styles.ringText}>{progressPct}%</Text>
-          </View>
-          <View>
-            <Text style={styles.hudVal}>{matchesFound}/{pairs}</Text>
-            <Text style={styles.hudLbl}>Pairs</Text>
-          </View>
+      {/* Precision Telemetry Ruler */}
+      <View style={styles.ruler}>
+        <View style={styles.cell}>
+          <Text style={TYPE.micro}>SYNC</Text>
+          <Text style={styles.val}>{progressPct}% · {matchesFound}/{pairs}</Text>
+        </View>
+        <View style={styles.div} />
+        <View style={styles.cell}>
+          <Text style={TYPE.micro}>{chronoActive ? 'FROZEN' : 'CLOCK'}</Text>
+          <Text style={[styles.val, chronoActive && { color: COLORS.cyan }]}>
+            {chronoActive ? 'ANCHOR' : formatTime(time)}
+          </Text>
+        </View>
+        <View style={styles.div} />
+        <View style={styles.cell}>
+          <Text style={TYPE.micro}>MOVES</Text>
+          <Text style={styles.val}>{String(moves).padStart(2, '0')}</Text>
+        </View>
+        <View style={styles.div} />
+        <View style={styles.cell}>
+          <Text style={TYPE.micro}>COMBO</Text>
+          <Text style={[styles.val, { color: multColor }]}>
+            {multiplier}X{combo >= 3 ? '!' : ''}
+          </Text>
         </View>
 
-        {/* Timer */}
-        <View style={[styles.hudStat, chronoActive && styles.chronoBorder]}>
-          <View>
-            <Text style={[styles.hudVal, chronoActive && { color: COLORS.cyan }]}>
-              {chronoActive ? '⏳ FREEZE' : formatTime(time)}
-            </Text>
-            <Text style={styles.hudLbl}>{moves} moves</Text>
-          </View>
-        </View>
-
-        {/* Combo Multiplier */}
-        <View style={[styles.hudStat, { borderColor: multColor }]}>
-          <View>
-            <Text style={[styles.hudVal, { color: multColor }]}>{multiplier}x</Text>
-            <Text style={styles.hudLbl}>{combo >= 3 ? 'OVERDRIVE' : `Combo ${combo}`}</Text>
-          </View>
-        </View>
-
-        {/* Audio & Pause Controls */}
-        <View style={styles.controlsCol}>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => setMuted(soundEngine.toggleMute())}>
-            <Text style={styles.iconText}>{muted ? '🔇' : '🔊'}</Text>
+        <View style={styles.actions}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => setMuted(soundEngine.toggleMute())}>
+            <Text style={styles.iconText}>{muted ? 'MUTE' : 'SFX'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={onPause}>
-            <Text style={styles.iconText}>{gameStatus === 'paused' ? '▶' : '⏸'}</Text>
+            <Text style={styles.iconText}>{gameStatus === 'paused' ? '▶' : 'II'}</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Relic Triggers & Distortion Alert */}
+      {/* Progress Hairline Bar */}
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
+      </View>
+
+      {/* Relics & Distortion Strip */}
       {(hasSonar || hasChrono || distortionActive) && (
         <View style={styles.relicRow}>
           {hasSonar && (
@@ -100,7 +97,7 @@ const NeuralHUD: React.FC<NeuralHUDProps> = ({
               disabled={sonarUsed}
               onPress={onSonar}
               style={[styles.relicBtn, sonarUsed && styles.relicUsed]}>
-              <Text style={styles.relicText}>📡 Sonar Pulse {sonarUsed ? '(Used)' : ''}</Text>
+              <Text style={styles.relicText}>SONAR PULSE {sonarUsed ? '[USED]' : '[READY]'}</Text>
             </TouchableOpacity>
           )}
           {hasChrono && (
@@ -108,12 +105,12 @@ const NeuralHUD: React.FC<NeuralHUDProps> = ({
               disabled={chronoUsed}
               onPress={onChrono}
               style={[styles.relicBtn, chronoUsed && styles.relicUsed]}>
-              <Text style={styles.relicText}>⏳ Chrono Anchor {chronoUsed ? '(Used)' : ''}</Text>
+              <Text style={styles.relicText}>CHRONO ANCHOR {chronoUsed ? '[USED]' : '[READY]'}</Text>
             </TouchableOpacity>
           )}
           {distortionActive && (
             <View style={styles.distortionPill}>
-              <Text style={styles.distortionText}>⚡ GLITCH SCRAMBLE!</Text>
+              <Text style={styles.distortionText}>SINGULARITY SCRAMBLE</Text>
             </View>
           )}
         </View>
@@ -124,63 +121,51 @@ const NeuralHUD: React.FC<NeuralHUDProps> = ({
 
 const styles = StyleSheet.create({
   wrap: { width: '100%', gap: 8 },
-  topRow: { flexDirection: 'row', gap: 8, width: '100%', alignItems: 'center' },
-  hudStat: {
-    ...GLASS_CARD,
-    flex: 1,
-    borderRadius: RADIUS.lg,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+  ruler: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 10,
   },
-  chronoBorder: {
-    borderColor: COLORS.cyan,
-    backgroundColor: 'rgba(6, 182, 212, 0.16)',
-  },
-  ringBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
-  },
-  ringText: { color: COLORS.textPrimary, fontSize: 10, fontWeight: '800' },
-  hudVal: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '800' },
-  hudLbl: { color: COLORS.textMuted, fontSize: 10, fontWeight: '700' },
-  controlsCol: { flexDirection: 'row', gap: 6 },
+  cell: { flex: 1, gap: 2 },
+  div: { width: 1, height: 26, backgroundColor: COLORS.border },
+  val: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 14, fontWeight: '800' },
+  actions: { flexDirection: 'row', gap: 6 },
   iconBtn: {
-    ...GLASS_CARD,
-    borderRadius: RADIUS.lg,
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
   },
-  iconText: { fontSize: 16, color: COLORS.textPrimary },
-  relicRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
+  iconText: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 10, fontWeight: '800' },
+  progressTrack: { height: 2, backgroundColor: 'rgba(242, 239, 233, 0.1)', width: '100%' },
+  progressFill: { height: '100%', backgroundColor: COLORS.primary },
+  relicRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   relicBtn: {
-    backgroundColor: 'rgba(6, 182, 212, 0.18)',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.5)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  relicUsed: { opacity: 0.4 },
-  relicText: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
-  distortionPill: {
-    backgroundColor: 'rgba(236, 72, 153, 0.22)',
-    borderWidth: 1,
-    borderColor: COLORS.pink,
-    borderRadius: RADIUS.pill,
+    borderColor: COLORS.cyan,
+    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+    borderRadius: RADIUS.xs,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  distortionText: { color: '#f9a8d4', fontSize: 11, fontWeight: '800' },
+  relicUsed: { opacity: 0.35, borderColor: COLORS.border },
+  relicText: { ...TYPE.mono, color: COLORS.cyan, fontSize: 10, fontWeight: '800' },
+  distortionPill: {
+    backgroundColor: 'rgba(255, 77, 46, 0.2)',
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    borderRadius: RADIUS.xs,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  distortionText: { ...TYPE.mono, color: COLORS.primary, fontSize: 10, fontWeight: '900' },
 });
 
 export default NeuralHUD;

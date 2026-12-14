@@ -10,8 +10,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import GlassCard from '../components/GlassCard';
-import { COLORS, GLASS_CARD, RADIUS } from '../theme';
+import NeuralGlyph from '../components/NeuralGlyph';
+import { COLORS, RADIUS, TYPE } from '../theme';
 
 const AuthScreen: React.FC = () => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -66,13 +66,15 @@ const AuthScreen: React.FC = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.inner}>
-          <View style={styles.logoOrb}>
-            <Text style={styles.logo}>🧠</Text>
+          <View style={styles.brandRow}>
+            <View style={styles.emblem}>
+              <NeuralGlyph symbol="🧠" size={28} color={COLORS.primary} />
+            </View>
+            <View>
+              <Text style={TYPE.micro}>NEURAL ODYSSEY // ACCESS GATE</Text>
+              <Text style={styles.title}>MIND MATCH</Text>
+            </View>
           </View>
-          <Text style={styles.title}>Mind Match</Text>
-          <Text style={styles.subtitle}>
-            {mode === 'login' ? 'Welcome back, challenger' : 'Enter the cognitive arena'}
-          </Text>
 
           <View style={styles.tabs}>
             <TouchableOpacity
@@ -81,7 +83,7 @@ const AuthScreen: React.FC = () => {
                 setMode('login');
                 setError('');
               }}>
-              <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>Login</Text>
+              <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>SIGN IN</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.tab, mode === 'register' && styles.tabActive]}
@@ -89,17 +91,17 @@ const AuthScreen: React.FC = () => {
                 setMode('register');
                 setError('');
               }}>
-              <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>Register</Text>
+              <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>REGISTER</Text>
             </TouchableOpacity>
           </View>
 
-          <GlassCard style={styles.card}>
+          <View style={styles.panel}>
             {mode === 'register' && (
               <View style={styles.field}>
-                <Text style={styles.label}>Username</Text>
+                <Text style={TYPE.micro}>EXPLORER CALLSIGN</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Your gamer tag…"
+                  placeholder="callsign"
                   placeholderTextColor={COLORS.textMuted}
                   value={username}
                   onChangeText={setUsername}
@@ -109,10 +111,10 @@ const AuthScreen: React.FC = () => {
             )}
 
             <View style={styles.field}>
-              <Text style={styles.label}>Email</Text>
+              <Text style={TYPE.micro}>EMAIL</Text>
               <TextInput
                 style={styles.input}
-                placeholder="your@email.com"
+                placeholder="explorer@domain.com"
                 placeholderTextColor={COLORS.textMuted}
                 value={email}
                 onChangeText={setEmail}
@@ -122,10 +124,10 @@ const AuthScreen: React.FC = () => {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Password</Text>
+              <Text style={TYPE.micro}>PASSWORD</Text>
               <TextInput
                 style={styles.input}
-                placeholder={mode === 'register' ? 'Min. 6 characters' : 'Your password'}
+                placeholder={mode === 'register' ? 'min. 6 characters' : '••••••••'}
                 placeholderTextColor={COLORS.textMuted}
                 value={password}
                 onChangeText={setPassword}
@@ -137,7 +139,7 @@ const AuthScreen: React.FC = () => {
 
             {!!error && (
               <View style={styles.errorBox}>
-                <Text style={styles.errorText}>⚠️ {error}</Text>
+                <Text style={styles.errorText}>{error}</Text>
               </View>
             )}
 
@@ -145,8 +147,8 @@ const AuthScreen: React.FC = () => {
               style={[styles.btnPrimary, loading && styles.disabled]}
               onPress={handleSubmit}
               disabled={loading}>
-              <Text style={styles.btnText}>
-                {loading ? '⏳ Please wait…' : mode === 'login' ? '🚀 Login' : '✨ Create Account'}
+              <Text style={styles.btnTextDark}>
+                {loading ? 'AUTHENTICATING…' : mode === 'login' ? 'AUTHENTICATE →' : 'INITIALIZE ACCOUNT →'}
               </Text>
             </TouchableOpacity>
 
@@ -156,10 +158,9 @@ const AuthScreen: React.FC = () => {
               style={[styles.btnSecondary, loading && styles.disabled]}
               onPress={handleGuest}
               disabled={loading}>
-              <Text style={styles.btnText}>👤 Continue as Guest</Text>
+              <Text style={styles.btnTextLight}>DEPLOY AS GUEST</Text>
             </TouchableOpacity>
-            <Text style={styles.guestNote}>Instant access · Cross-platform sync</Text>
-          </GlassCard>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -169,83 +170,67 @@ const AuthScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  inner: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  logoOrb: {
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    alignSelf: 'center',
+  inner: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: 18 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  emblem: {
+    width: 56,
+    height: 56,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
-    ...GLASS_CARD,
-    backgroundColor: 'rgba(124, 58, 237, 0.22)',
-    borderColor: 'rgba(196, 181, 253, 0.4)',
   },
-  logo: { fontSize: 42 },
-  title: { fontSize: 30, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center', letterSpacing: 0.5 },
-  subtitle: { fontSize: 14, color: COLORS.textSecondary, textAlign: 'center', marginTop: 4, marginBottom: 22 },
-  tabs: {
-    ...GLASS_CARD,
-    flexDirection: 'row',
-    borderRadius: RADIUS.pill,
-    padding: 5,
-    marginBottom: 16,
-  },
-  tab: { flex: 1, paddingVertical: 11, borderRadius: RADIUS.pill, alignItems: 'center' },
-  tabActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.78)',
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
-  },
-  tabText: { color: COLORS.textSecondary, fontWeight: '700' },
-  tabTextActive: { color: COLORS.textPrimary },
-  card: { gap: 14, padding: 22 },
-  field: { gap: 6 },
-  label: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 },
-  input: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: 1 },
+  tabs: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
+  tab: { flex: 1, paddingVertical: 11, alignItems: 'center' },
+  tabActive: { backgroundColor: COLORS.primary },
+  tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
+  tabTextActive: { color: '#090A0F' },
+  panel: {
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.sm,
+    padding: 22,
+    gap: 14,
+  },
+  field: { gap: 6 },
+  input: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.xs,
     paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingVertical: 12,
     color: COLORS.textPrimary,
-    fontSize: 15,
+    fontSize: 14,
   },
   errorBox: {
-    backgroundColor: 'rgba(239, 68, 68, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.45)',
-    borderRadius: RADIUS.md,
-    padding: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.danger,
+    backgroundColor: 'rgba(255, 59, 92, 0.12)',
+    padding: 10,
   },
-  errorText: { color: '#fca5a5', fontSize: 13, fontWeight: '600' },
+  errorText: { color: '#fda4af', fontSize: 12, fontWeight: '700' },
   btnPrimary: {
     backgroundColor: COLORS.primary,
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.xs,
     paddingVertical: 15,
     alignItems: 'center',
     marginTop: 4,
-    shadowColor: COLORS.primary,
-    shadowOpacity: 0.45,
-    shadowRadius: 14,
-    elevation: 6,
   },
   btnSecondary: {
-    backgroundColor: COLORS.glassStrong,
     borderWidth: 1,
     borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.xs,
     paddingVertical: 14,
     alignItems: 'center',
   },
-  btnText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 15 },
-  divider: { height: 1, backgroundColor: COLORS.border, marginVertical: 2 },
-  guestNote: { color: COLORS.textMuted, fontSize: 11, textAlign: 'center' },
-  disabled: { opacity: 0.6 },
+  btnTextDark: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
+  btnTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12, letterSpacing: 1.2 },
+  divider: { height: 1, backgroundColor: COLORS.border },
+  disabled: { opacity: 0.5 },
 });
 
 export default AuthScreen;

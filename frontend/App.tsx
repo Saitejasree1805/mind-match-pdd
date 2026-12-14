@@ -8,7 +8,7 @@ import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-nati
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OdysseyProvider } from './src/context/OdysseyContext';
 import { SocketProvider } from './src/context/SocketContext';
-import LiquidBackground from './src/components/LiquidBackground';
+import MonolithCanvas from './src/components/MonolithCanvas';
 import ToastOverlay from './src/components/ToastOverlay';
 import WebTopNavbar from './src/components/WebTopNavbar';
 
@@ -22,7 +22,7 @@ import ProfileSocialScreen from './src/screens/ProfileSocialScreen';
 import BossArenaScreen from './src/screens/BossArenaScreen';
 import MiniGamesScreen from './src/screens/MiniGamesScreen';
 import AdminScreen from './src/screens/AdminScreen';
-import { COLORS, RADIUS, WEB_BLUR } from './src/theme';
+import { COLORS, TYPE } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -32,20 +32,22 @@ const NavTheme = {
   colors: {
     ...DefaultTheme.colors,
     background: 'transparent',
-    card: 'rgba(12, 18, 38, 0.72)',
+    card: COLORS.bg,
     text: COLORS.textPrimary,
     border: COLORS.border,
-    primary: COLORS.primaryLight,
+    primary: COLORS.primary,
   },
 };
 
-const TabIcon = ({ icon }: { icon: string }) => <Text style={styles.tabIcon}>{icon}</Text>;
+const TabCode = ({ code, focused }: { code: string; focused: boolean }) => (
+  <Text style={[styles.tabCode, focused && styles.tabCodeActive]}>{code}</Text>
+);
 
-const CommandIcon = () => <TabIcon icon="🌌" />;
-const ExpeditionIcon = () => <TabIcon icon="🗺️" />;
-const ArenaIcon = () => <TabIcon icon="⚔️" />;
-const LabIcon = () => <TabIcon icon="🧬" />;
-const ProfileIcon = () => <TabIcon icon="👤" />;
+const CommandIcon = ({ focused }: { focused: boolean }) => <TabCode code="01" focused={focused} />;
+const ExpeditionIcon = ({ focused }: { focused: boolean }) => <TabCode code="02" focused={focused} />;
+const ArenaIcon = ({ focused }: { focused: boolean }) => <TabCode code="03" focused={focused} />;
+const LabIcon = ({ focused }: { focused: boolean }) => <TabCode code="04" focused={focused} />;
+const ProfileIcon = ({ focused }: { focused: boolean }) => <TabCode code="05" focused={focused} />;
 
 const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isFocused = useIsFocused();
@@ -73,51 +75,48 @@ const MainTabs = () => {
           tabBarPosition: isDesktopWeb ? 'top' : 'bottom',
           sceneStyle: { backgroundColor: 'transparent' },
           tabBarStyle: {
-          backgroundColor: 'rgba(12, 18, 38, 0.85)',
-          borderTopWidth: 1,
-          borderTopColor: COLORS.borderHighlight,
-          borderRadius: RADIUS.xl,
-          marginHorizontal: 14,
-          marginBottom: 10,
-          height: 62,
-          paddingBottom: 6,
-          paddingTop: 6,
-          elevation: 10,
-          shadowColor: '#000',
-          shadowOpacity: 0.35,
-          shadowRadius: 18,
-          ...WEB_BLUR,
-        } as any,
-        tabBarActiveTintColor: COLORS.cyan,
-        tabBarInactiveTintColor: COLORS.textMuted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-      }}>
-      <Tab.Screen
-        name="NeuralCommand"
-        component={CommandCenterScreen}
-        options={{ title: '🌌 Command', tabBarLabel: 'Command', tabBarIcon: CommandIcon }}
-      />
-      <Tab.Screen
-        name="Expedition"
-        component={GameScreen}
-        options={{ title: '🗺️ Expedition', tabBarLabel: 'Expedition', tabBarIcon: ExpeditionIcon }}
-      />
-      <Tab.Screen
-        name="CyberArena"
-        component={MultiplayerScreen}
-        options={{ title: '⚔️ Cyber Arena', tabBarLabel: 'Arena', tabBarIcon: ArenaIcon }}
-      />
-      <Tab.Screen
-        name="NeuralLab"
-        component={NeuralLabScreen}
-        options={{ title: '🧬 Neural Lab', tabBarLabel: 'Lab', tabBarIcon: LabIcon }}
-      />
-      <Tab.Screen
-        name="Profile"
-        component={ProfileSocialScreen}
-        options={{ title: '👤 Profile', tabBarLabel: 'Profile', tabBarIcon: ProfileIcon }}
-      />
-    </Tab.Navigator>
+            backgroundColor: COLORS.bgSecondary,
+            borderTopWidth: 1,
+            borderTopColor: COLORS.border,
+            height: 58,
+            paddingBottom: 6,
+            paddingTop: 6,
+          },
+          tabBarActiveTintColor: COLORS.textPrimary,
+          tabBarInactiveTintColor: COLORS.textMuted,
+          tabBarLabelStyle: {
+            fontSize: 9,
+            fontWeight: '800',
+            letterSpacing: 1.4,
+            textTransform: 'uppercase',
+          },
+        }}>
+        <Tab.Screen
+          name="NeuralCommand"
+          component={CommandCenterScreen}
+          options={{ title: 'Command', tabBarLabel: 'COMMAND', tabBarIcon: CommandIcon }}
+        />
+        <Tab.Screen
+          name="Expedition"
+          component={GameScreen}
+          options={{ title: 'Expedition', tabBarLabel: 'SECTORS', tabBarIcon: ExpeditionIcon }}
+        />
+        <Tab.Screen
+          name="CyberArena"
+          component={MultiplayerScreen}
+          options={{ title: 'Arena', tabBarLabel: 'ARENA', tabBarIcon: ArenaIcon }}
+        />
+        <Tab.Screen
+          name="NeuralLab"
+          component={NeuralLabScreen}
+          options={{ title: 'Lab', tabBarLabel: 'LAB', tabBarIcon: LabIcon }}
+        />
+        <Tab.Screen
+          name="Profile"
+          component={ProfileSocialScreen}
+          options={{ title: 'Profile', tabBarLabel: 'PROFILE', tabBarIcon: ProfileIcon }}
+        />
+      </Tab.Navigator>
     </SafeAreaView>
   );
 };
@@ -128,7 +127,7 @@ const RootNavigator = () => {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color={COLORS.cyan} />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -138,11 +137,9 @@ const RootNavigator = () => {
       <Stack.Navigator
         screenOptions={{
           contentStyle: { backgroundColor: 'transparent' },
-          headerStyle: {
-            backgroundColor: 'rgba(12, 18, 38, 0.72)',
-            ...WEB_BLUR,
-          } as any,
+          headerStyle: { backgroundColor: COLORS.bg },
           headerTintColor: COLORS.textPrimary,
+          headerTitleStyle: { fontWeight: '800', fontSize: 14 },
         }}>
         {!isAuthenticated ? (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
@@ -152,22 +149,22 @@ const RootNavigator = () => {
             <Stack.Screen
               name="MultiplayerArena"
               component={MultiplayerArenaScreen}
-              options={{ title: '⚔️ Cyber Arena Match' }}
+              options={{ title: 'CYBER DUEL // LIVE' }}
             />
             <Stack.Screen
               name="BossArena"
               component={BossArenaScreen}
-              options={{ title: '👾 Guardian Boss Battle' }}
+              options={{ title: 'GUARDIAN ENCOUNTER' }}
             />
             <Stack.Screen
               name="MiniGames"
               component={MiniGamesScreen}
-              options={{ title: '🧪 Cognitive Mini-Games' }}
+              options={{ title: 'COGNITIVE DRILLS' }}
             />
             <Stack.Screen
               name="AdminPanel"
               component={AdminScreen}
-              options={{ title: '⚙️ Admin Command Center' }}
+              options={{ title: 'SYSTEM COMMAND // ADMIN' }}
             />
           </>
         )}
@@ -188,7 +185,7 @@ class ErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <View style={styles.loading}>
-          <Text style={styles.errorTitle}>App Error</Text>
+          <Text style={styles.errorTitle}>SYSTEM FAULT</Text>
           <Text style={styles.errorBody}>{this.state.error.message}</Text>
         </View>
       );
@@ -206,7 +203,7 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics ?? WEB_FALLBACK_METRICS}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
-      <LiquidBackground>
+      <MonolithCanvas>
         <ErrorBoundary>
           <AuthProvider>
             <OdysseyProvider>
@@ -217,28 +214,33 @@ export default function App() {
             </OdysseyProvider>
           </AuthProvider>
         </ErrorBoundary>
-      </LiquidBackground>
+      </MonolithCanvas>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
+  safeArea: { flex: 1 },
   loading: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
-  tabIcon: {
-    fontSize: 18,
+  tabCode: {
+    ...TYPE.mono,
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.textMuted,
+  },
+  tabCodeActive: {
+    color: COLORS.primary,
   },
   errorTitle: {
     color: COLORS.danger,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '900',
+    letterSpacing: 2,
     marginBottom: 8,
   },
   errorBody: {

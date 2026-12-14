@@ -2,54 +2,62 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, GLASS_CARD, RADIUS } from '../theme';
+import { COLORS, TYPE } from '../theme';
+import { soundEngine } from '../utils/soundEngine';
 
-const TAB_LABELS: Record<string, string> = {
-  NeuralCommand: '🌌 Command',
-  Expedition: '🗺️ Expedition',
-  CyberArena: '⚔️ Arena',
-  NeuralLab: '🧬 Neural Lab',
-  Profile: '👤 Profile',
+const TAB_LABELS: Record<string, { num: string; label: string }> = {
+  NeuralCommand: { num: '01', label: 'COMMAND' },
+  Expedition: { num: '02', label: 'EXPEDITION' },
+  CyberArena: { num: '03', label: 'ARENA' },
+  NeuralLab: { num: '04', label: 'LAB' },
+  Profile: { num: '05', label: 'PROFILE' },
 };
 
 const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const { user, logout } = useAuth();
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.bar}>
+    <View style={styles.bar}>
+      <View style={styles.inner}>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => navigation.navigate('NeuralCommand')}
+          onPress={() => {
+            soundEngine.playNav();
+            navigation.navigate('NeuralCommand');
+          }}
           style={styles.brand}>
-          <Text style={styles.brandIcon}>🧠</Text>
-          <Text style={styles.brandText}>Mind Match</Text>
+          <View style={styles.brandMark} />
+          <Text style={styles.brandText}>MIND MATCH</Text>
+          <Text style={styles.brandSub}>{'// ODYSSEY'}</Text>
         </TouchableOpacity>
 
         <View style={styles.links}>
           {state.routes.map((route, index) => {
             const focused = state.index === index;
+            const meta = TAB_LABELS[route.name] || { num: '00', label: route.name.toUpperCase() };
             return (
               <TouchableOpacity
                 key={route.key}
                 activeOpacity={0.8}
-                onPress={() => navigation.navigate(route.name)}
+                onPress={() => {
+                  soundEngine.playNav();
+                  navigation.navigate(route.name);
+                }}
                 style={[styles.linkBtn, focused && styles.linkBtnActive]}>
-                <Text style={[styles.linkText, focused && styles.linkTextActive]}>
-                  {TAB_LABELS[route.name] || route.name}
-                </Text>
+                <Text style={[styles.linkNum, focused && styles.linkNumActive]}>{meta.num}</Text>
+                <Text style={[styles.linkText, focused && styles.linkTextActive]}>{meta.label}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
 
         <View style={styles.right}>
-          <View style={styles.userPill}>
+          <View style={styles.userBox}>
             <Text style={styles.userName}>{user?.username}</Text>
-            <Text style={styles.userPts}>💎 {user?.stats?.points || 0}</Text>
+            <Text style={styles.userPts}>{user?.stats?.points || 0} PTS</Text>
           </View>
           <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-            <Text style={styles.logoutText}>Logout</Text>
+            <Text style={styles.logoutText}>EXIT</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -58,64 +66,56 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
-    paddingHorizontal: 24,
-    paddingTop: 14,
-    paddingBottom: 6,
-    width: '100%',
-    alignItems: 'center',
-  },
   bar: {
-    ...GLASS_CARD,
     width: '100%',
-    maxWidth: 1080,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    backgroundColor: COLORS.bg,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    paddingHorizontal: 24,
+  },
+  inner: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    height: 60,
     gap: 16,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandIcon: { fontSize: 22 },
-  brandText: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '900', letterSpacing: 0.3 },
-  links: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center' },
+  brandMark: { width: 10, height: 10, backgroundColor: COLORS.primary },
+  brandText: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '900', letterSpacing: 2 },
+  brandSub: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 11 },
+  links: { flexDirection: 'row', alignItems: 'center', gap: 4, height: '100%' },
   linkBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
-  },
-  linkBtnActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(196, 181, 253, 0.45)',
-  },
-  linkText: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '700' },
-  linkTextActive: { color: COLORS.textPrimary },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  userPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: COLORS.glass,
+    gap: 6,
+    paddingHorizontal: 14,
+    height: '100%',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  linkBtnActive: {
+    borderBottomColor: COLORS.primary,
+  },
+  linkNum: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10 },
+  linkNumActive: { color: COLORS.primary },
+  linkText: { color: COLORS.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 },
+  linkTextActive: { color: COLORS.textPrimary },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  userBox: { alignItems: 'flex-end' },
+  userName: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
+  userPts: { ...TYPE.mono, color: COLORS.volt, fontSize: 11, fontWeight: '700' },
+  logoutBtn: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 2,
   },
-  userName: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
-  userPts: { color: COLORS.cyan, fontSize: 12, fontWeight: '800' },
-  logoutBtn: {
-    backgroundColor: 'rgba(239, 68, 68, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  logoutText: { color: '#fca5a5', fontSize: 12, fontWeight: '700' },
+  logoutText: { color: COLORS.textSecondary, fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
 });
 
 export default WebTopNavbar;

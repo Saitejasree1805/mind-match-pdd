@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import GlassCard from './GlassCard';
-import { COLORS, RADIUS, WEB_BLUR } from '../theme';
+import { COLORS, RADIUS, TYPE } from '../theme';
+import NeuralGlyph from './NeuralGlyph';
 
 interface StoryCinematicModalProps {
   visible: boolean;
@@ -28,19 +28,19 @@ const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        <GlassCard style={styles.box}>
+        <View style={styles.box}>
           <View style={styles.topRow}>
-            <Text style={styles.tag}>NEURAL ODYSSEY · TRANSMISSION</Text>
+            <Text style={styles.tag}>TRANSMISSION // CH.0{chapter.id}</Text>
             <TouchableOpacity onPress={onSkip} style={styles.skipBtn}>
-              <Text style={styles.skipText}>Skip ⏭</Text>
+              <Text style={styles.skipText}>SKIP ⏭</Text>
             </TouchableOpacity>
           </View>
 
-          <View style={styles.holoOrb}>
-            <Text style={styles.orbEmoji}>🌌</Text>
+          <View style={styles.emblem}>
+            <NeuralGlyph symbol="🧠" size={38} color={COLORS.primary} />
           </View>
 
-          <Text style={styles.title}>{chapter.title}</Text>
+          <Text style={styles.title}>{chapter.title.toUpperCase()}</Text>
           <Text style={styles.speaker}>{chapter.speaker}</Text>
 
           <View style={styles.dialogueBox}>
@@ -48,9 +48,9 @@ const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
           </View>
 
           <TouchableOpacity style={styles.ctaBtn} onPress={onContinue}>
-            <Text style={styles.ctaText}>⚡ Acknowledge & Deploy</Text>
+            <Text style={styles.ctaText}>ACKNOWLEDGE & DEPLOY →</Text>
           </TouchableOpacity>
-        </GlassCard>
+        </View>
       </View>
     </Modal>
   );
@@ -59,64 +59,56 @@ const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(5, 7, 17, 0.88)',
+    backgroundColor: 'rgba(9, 10, 15, 0.92)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    ...WEB_BLUR,
   },
   box: {
     width: '100%',
     maxWidth: 480,
-    backgroundColor: 'rgba(17, 26, 46, 0.94)',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+    borderRadius: RADIUS.sm,
     padding: 24,
-    alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%' },
-  tag: { color: COLORS.cyan, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tag: { ...TYPE.mono, color: COLORS.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
   skipBtn: {
-    backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.xs,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  skipText: { color: COLORS.textSecondary, fontSize: 11, fontWeight: '700' },
-  holoOrb: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(0, 229, 255, 0.14)',
-    borderWidth: 1.5,
-    borderColor: COLORS.cyan,
+  skipText: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 10, fontWeight: '700' },
+  emblem: {
+    width: 64,
+    height: 64,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  orbEmoji: { fontSize: 34 },
-  title: { color: COLORS.textPrimary, fontSize: 21, fontWeight: '900', textAlign: 'center' },
-  speaker: { color: COLORS.primaryLight, fontSize: 12, fontWeight: '800', letterSpacing: 0.6 },
+  title: { color: COLORS.textPrimary, fontSize: 20, fontWeight: '900', letterSpacing: 0.4 },
+  speaker: { ...TYPE.mono, color: COLORS.cyan, fontSize: 11, fontWeight: '800' },
   dialogueBox: {
-    width: '100%',
-    backgroundColor: 'rgba(5, 7, 17, 0.55)',
+    backgroundColor: COLORS.bg,
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.cyan,
-    borderRadius: RADIUS.md,
-    padding: 14,
+    borderLeftColor: COLORS.primary,
+    padding: 16,
   },
-  dialogue: { color: COLORS.textPrimary, fontSize: 14, lineHeight: 21, fontStyle: 'italic' },
+  dialogue: { color: COLORS.textPrimary, fontSize: 14, lineHeight: 22 },
   ctaBtn: {
-    width: '100%',
     backgroundColor: COLORS.primary,
-    borderWidth: 1,
-    borderColor: COLORS.cyan,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 14,
+    borderRadius: RADIUS.xs,
+    paddingVertical: 15,
     alignItems: 'center',
-    marginTop: 4,
   },
-  ctaText: { color: COLORS.textPrimary, fontWeight: '800', fontSize: 14 },
+  ctaText: { ...TYPE.mono, color: '#090A0F', fontWeight: '900', fontSize: 12, letterSpacing: 1.4 },
 });
 
 export default StoryCinematicModal;
