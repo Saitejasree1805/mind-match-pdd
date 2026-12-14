@@ -8,6 +8,10 @@ const shimPath = path.resolve(__dirname, 'web-shims.js');
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
+    global: 'globalThis',
+  },
   resolve: {
     alias: [
       { find: /^react-native$/, replacement: shimPath },
