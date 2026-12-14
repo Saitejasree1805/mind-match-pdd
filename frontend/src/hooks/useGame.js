@@ -32,11 +32,18 @@ export const useGame = (difficulty = 'medium') => {
   const lockRef = useRef(false)    // prevent clicks during pair evaluation
   const timerRef = useRef(null)
   const startTimeRef = useRef(null)
+  const cardsRef = useRef([])
+  const movesRef = useRef(0)
+  const matchesRef = useRef(0)
 
   const { pairs, scoreBase } = DIFFICULTY_CONFIG[difficulty]
 
   const startGame = useCallback(() => {
-    setCards(generateBoard(difficulty))
+    const initialBoard = generateBoard(difficulty)
+    cardsRef.current = initialBoard
+    movesRef.current = 0
+    matchesRef.current = 0
+    setCards(initialBoard)
     setMoves(0)
     setMatchesFound(0)
     setTime(0)
@@ -67,19 +74,18 @@ export const useGame = (difficulty = 'medium') => {
 
   const flipCard = useCallback((index) => {
     if (lockRef.current || gameStatus !== 'playing') return
-    const card = cards[index]
+    const card = cardsRef.current[index]
     if (!card || card.isFlipped || card.isMatched) return
 
     // Log the flip for AI analysis
     const logEntry = { cardIndex: index, cardValue: card.value, timestamp: Date.now() }
-
     setFlipLog(prev => [...prev, logEntry])
 
-    setCards(prev => {
-      const next = [...prev]
-      next[index] = { ...next[index], isFlipped: true }
-      return next
-    })
+    const updatedBoard = cardsRef.current.map((c, idx) =>
+      idx === index ? { ...c, isFlipped: true } : c
+    )
+    cardsRef.current = updatedBoard
+    setCards(updatedBoard)
 
     flippedRef.current = [...flippedRef.current, index]
 
@@ -88,45 +94,55 @@ export const useGame = (difficulty = 'medium') => {
       const [i1, i2] = flippedRef.current
       flippedRef.current = []
 
-      setMoves(m => m + 1)
+      const nextMoves = movesRef.current + 1
+      movesRef.current = nextMoves
+      setMoves(nextMoves)
 
       setTimeout(() => {
-        setCards(prev => {
-          const next = [...prev]
-          if (next[i1].value === next[i2].value) {
-            // Match!
-            next[i1] = { ...next[i1], isMatched: true }
-            next[i2] = { ...next[i2], isMatched: true }
+        const currentBoard = cardsRef.current
+        if (!currentBoard[i1] || !currentBoard[i2]) {
+          lockRef.current = false
+          return
+        }
 
-            setMatchesFound(m => {
-              const newMatches = m + 1
-              if (newMatches === pairs) {
-                // Win!
-                clearInterval(timerRef.current)
-                const finalTime = Math.floor((Date.now() - startTimeRef.current) / 1000)
-                const finalMoves = moves + 1
-                const timeBonusRaw = Math.max(0, scoreBase - finalTime * 8)
-                const movePenalty = Math.max(0, (finalMoves - pairs) * 15)
-                const finalScore = Math.max(100, timeBonusRaw - movePenalty + (pairs * 50))
-                setScore(finalScore)
-                setGameStatus('complete')
-              }
-              return newMatches
-            })
-          } else {
-            // No match — flip back
-            next[i1] = { ...next[i1], isFlipped: false }
-            next[i2] = { ...next[i2], isFlipped: false }
+        if (currentBoard[i1].value === currentBoard[i2].value) {
+          const matchedBoard = currentBoard.map((c, idx) =>
+            idx === i1 || idx === i2 ? { ...c, isMatched: true } : c
+          )
+          cardsRef.current = matchedBoard
+          setCards(matchedBoard)
+
+          const newMatches = matchesRef.current + 1
+          matchesRef.current = newMatches
+          setMatchesFound(newMatches)
+
+          if (newMatches === pairs) {
+            clearInterval(timerRef.current)
+            const finalTime = Math.floor((Date.now() - startTimeRef.current) / 1000)
+            const timeBonusRaw = Math.max(0, scoreBase - finalTime * 8)
+            const movePenalty = Math.max(0, (nextMoves - pairs) * 15)
+            const finalScore = Math.max(100, timeBonusRaw - movePenalty + (pairs * 50))
+            setTime(finalTime)
+            setScore(finalScore)
+            setGameStatus('complete')
           }
-          return next
-        })
+        } else {
+          const resetBoard = currentBoard.map((c, idx) =>
+            idx === i1 || idx === i2 ? { ...c, isFlipped: false } : c
+          )
+          cardsRef.current = resetBoard
+          setCards(resetBoard)
+        }
         lockRef.current = false
       }, 900)
     }
-  }, [cards, gameStatus, pairs, scoreBase, moves])
+  }, [gameStatus, pairs, scoreBase])
 
   const resetGame = useCallback(() => {
     clearInterval(timerRef.current)
+    cardsRef.current = []
+    movesRef.current = 0
+    matchesRef.current = 0
     setGameStatus('idle')
     setCards([])
     setMoves(0)

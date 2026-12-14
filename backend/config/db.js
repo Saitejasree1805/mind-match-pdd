@@ -1,8 +1,31 @@
 import mongoose from 'mongoose';
+import { createClient } from '@supabase/supabase-js';
 
 const DEFAULT_MONGO_URI = 'mongodb://127.0.0.1:27017/mind_match';
 
 export let isUsingMockDB = false;
+export let isUsingSupabase = false;
+export let supabase = null;
+
+export const mapSupabaseUser = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    username: row.username,
+    email: row.email,
+    password: row.password,
+    isGuest: row.is_guest,
+    avatarSeed: row.avatar_seed,
+    theme: row.theme,
+    cardTheme: row.card_theme,
+    soundEnabled: row.sound_enabled,
+    role: row.role,
+    stats: row.stats,
+    achievementsUnlocked: row.achievements_unlocked || [],
+    dailyStreak: row.daily_streak || { count: 0, lastActive: null },
+    createdAt: row.created_at
+  };
+};
 
 // Mock database storage for out-of-the-box operation when MongoDB is not running.
 export const mockDB = {
@@ -64,11 +87,33 @@ const seedMockDB = () => {
 };
 
 export const connectDB = async () => {
+  const sbUrl = process.env.SUPABASE_URL;
+  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (sbUrl && sbKey && !sbUrl.includes('your-project') && !sbKey.includes('your_service_role_key')) {
+    try {
+      const client = createClient(sbUrl, sbKey, {
+        auth: { persistSession: false, autoRefreshToken: false }
+      });
+      const { error } = await client.from('users').select('id').limit(1);
+      if (error) {
+        throw new Error(error.message);
+      }
+      supabase = client;
+      isUsingSupabase = true;
+      console.log('✅ Supabase connected successfully!');
+      return;
+    } catch (error) {
+      console.warn('⚠️ Could not connect to Supabase (' + error.message + ').');
+      console.warn('🚀 Falling back to MongoDB / In-Memory Mock DB...');
+    }
+  }
+
   const uri = process.env.MONGO_URI || DEFAULT_MONGO_URI;
   try {
     mongoose.set('strictQuery', false);
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 2000 // Quick timeout to trigger fallback
+      serverSelectionTimeoutMS: process.env.MONGO_URI ? 8000 : 2000 // Allow time for Atlas SRV+TLS, fast fallback locally
     });
     console.log('✅ MongoDB connected successfully to ' + uri);
   } catch (error) {

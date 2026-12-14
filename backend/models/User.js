@@ -10,7 +10,8 @@ const UserSchema = new mongoose.Schema({
   email: {
     type: String,
     required: function() { return !this.isGuest; },
-    unique: function() { return !this.isGuest && this.email; },
+    unique: true,
+    sparse: true,
     trim: true,
     lowercase: true
   },

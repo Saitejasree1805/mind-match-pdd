@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
+import { API_BASE } from '../config'
 
-const API = 'https://mind-match-s0na.onrender.com/api'
 const DIFFICULTIES = ['easy', 'medium', 'hard']
 
 const LeaderboardPage = () => {
@@ -15,7 +15,7 @@ const LeaderboardPage = () => {
     const fetchLeaderboard = async () => {
       setLoading(true)
       try {
-        const { data } = await axios.get(`${API}/game/leaderboard?difficulty=${difficulty}`, authHeaders())
+        const { data } = await axios.get(`${API_BASE}/game/leaderboard?difficulty=${difficulty}`, authHeaders())
         if (data.success) {
           setLeaders(data.leaderboard || [])
         }

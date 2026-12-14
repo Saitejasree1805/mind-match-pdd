@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
-
-const API = 'https://mind-match-s0na.onrender.com/api'
+import { API_BASE } from '../config'
 
 const PerfBar = ({ label, value, type }) => {
   const [width, setWidth] = useState(0)
@@ -23,24 +22,39 @@ const PerfBar = ({ label, value, type }) => {
 }
 
 const ResultModal = ({ score, moves, time, difficulty, flipLog, newAchievements = [], challengeId = null, onPlayAgain, onExit, onClose }) => {
-  const { authHeaders, addToast } = useAuth()
-  const [aiStats, setAiStats] = useState(null)
+  const { authHeaders, addToast, refreshProfile } = useAuth()
+  const [serverAiStats, setServerAiStats] = useState(null)
   const [saving, setSaving] = useState(true)
+  const savedRef = useRef(false)
+
+  const fallbackAiStats = useMemo(() => ({
+    spatialAccuracy: Math.min(100, Math.max(30, Math.round(100 - (moves - (flipLog.length / 4)) * 5))),
+    attentionFocusScore: Math.min(100, Math.max(30, Math.round(120 - time * 0.8))),
+    forgettingRate: parseFloat((moves / Math.max(1, flipLog.length / 2)).toFixed(2))
+  }), [moves, time, flipLog.length])
+
+  const aiStats = serverAiStats || fallbackAiStats
 
   const formatTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
   useEffect(() => {
+    if (savedRef.current) return
+    savedRef.current = true
+
     const saveSession = async () => {
       try {
-        const { data } = await axios.post(`${API}/game/session`, {
+        const { data } = await axios.post(`${API_BASE}/game/session`, {
           difficulty, moves, timeSpent: time, score, flipLog
         }, authHeaders())
 
         if (data.success) {
-          // Show achievement toasts
+          if (data.session?.aiAnalytics) {
+            setServerAiStats(data.session.aiAnalytics)
+          }
           data.newAchievements?.forEach(a => {
             if (a) addToast(`🏆 Achievement Unlocked: ${a.name}!`, 'achievement', 5000)
           })
+          refreshProfile()
         }
       } catch (err) {
         console.warn('Could not save session:', err.message)
@@ -49,11 +63,12 @@ const ResultModal = ({ score, moves, time, difficulty, flipLog, newAchievements 
       // Submit challenge completion if active
       if (challengeId) {
         try {
-          const { data } = await axios.post(`${API}/challenges/${challengeId}/complete`, {
+          const { data } = await axios.post(`${API_BASE}/challenges/${challengeId}/complete`, {
             timeSpent: time, moves
           }, authHeaders())
           if (data.success) {
             addToast(data.message, 'success', 6000)
+            refreshProfile()
           } else {
             addToast(data.message, 'warning', 6000)
           }
@@ -65,15 +80,8 @@ const ResultModal = ({ score, moves, time, difficulty, flipLog, newAchievements 
       setSaving(false)
     }
 
-    // Simple AI stats calculated locally for display (real computation on backend)
-    setAiStats({
-      spatialAccuracy: Math.min(100, Math.max(30, 100 - (moves - (flipLog.length / 4)) * 5)),
-      attentionFocusScore: Math.min(100, Math.max(30, 120 - time * 0.8)),
-      forgettingRate: parseFloat((moves / Math.max(1, flipLog.length / 2)).toFixed(2))
-    })
-
     saveSession()
-  }, [])
+  }, [difficulty, moves, time, score, flipLog, challengeId, authHeaders, addToast, refreshProfile])
 
   const getGrade = () => {
     if (score >= 1800) return { label: 'S', color: '#f59e0b' }

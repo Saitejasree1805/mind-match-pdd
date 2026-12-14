@@ -79,7 +79,17 @@ export const getAllUsers = async (req, res) => {
         createdAt: u.createdAt
       }));
     } else {
-      list = await User.find({}).select('username email isGuest role stats createdAt');
+      const dbUsers = await User.find({}).select('username email isGuest role stats createdAt');
+      list = dbUsers.map(u => ({
+        _id: u._id,
+        username: u.username,
+        email: u.email,
+        isGuest: u.isGuest,
+        role: u.role,
+        gamesPlayed: u.stats?.gamesPlayed || 0,
+        points: u.stats?.points || 0,
+        createdAt: u.createdAt
+      }));
     }
 
     res.json({

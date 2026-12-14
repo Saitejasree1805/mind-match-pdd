@@ -1,61 +1,82 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
-import { io } from 'socket.io-client'
 
 const MultiplayerPage = () => {
   const { user, addToast } = useAuth()
+  const { connected, getSocket } = useSocket()
   const navigate = useNavigate()
   const [tab, setTab] = useState('create') // create | join | quick
-  const [roomCode, setRoomCode] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [difficulty, setDifficulty] = useState('medium')
-  const [socket, setSocket] = useState(null)
   const [waiting, setWaiting] = useState(false)
   const [createdRoom, setCreatedRoom] = useState(null)
 
-  useEffect(() => {
-    const s = io('https://mind-match-s0na.onrender.com', { transports: ['websocket'] })
-    setSocket(s)
+  const createdRoomRef = useRef(null)
+  const navigatingToArenaRef = useRef(false)
 
-    s.on('room_created', (room) => {
+  useEffect(() => {
+    const s = getSocket()
+    if (!s) return
+
+    const onRoomCreated = (room) => {
+      createdRoomRef.current = room
       setCreatedRoom(room)
       setWaiting(true)
       addToast(`Room ${room.code} created! Waiting for opponent…`, 'info')
-    })
+    }
 
-    s.on('room_ready', (room) => {
-      addToast('Opponent joined! Starting…', 'success')
-      navigate('/multiplayer/arena', { state: { room, socket: null, socketId: s.id } })
-      // Pass socket id via sessionStorage
-      sessionStorage.setItem('mp_socket_id', s.id)
+    const onRoomReady = (room) => {
+      navigatingToArenaRef.current = true
       sessionStorage.setItem('mp_room', JSON.stringify(room))
-    })
+      addToast('Opponent joined! Starting…', 'success')
+      navigate('/multiplayer/arena', { state: { room } })
+    }
 
-    s.on('join_error', (msg) => {
+    const onJoinError = (msg) => {
       addToast(msg, 'error')
       setWaiting(false)
-    })
+    }
 
-    return () => { s.disconnect() }
-  }, [])
+    s.on('room_created', onRoomCreated)
+    s.on('room_ready', onRoomReady)
+    s.on('join_error', onJoinError)
+
+    return () => {
+      s.off('room_created', onRoomCreated)
+      s.off('room_ready', onRoomReady)
+      s.off('join_error', onJoinError)
+      if (createdRoomRef.current && !navigatingToArenaRef.current) {
+        s.emit('leave_room', { roomCode: createdRoomRef.current.code })
+      }
+    }
+  }, [connected, getSocket, addToast, navigate])
 
   const handleCreateRoom = () => {
-    if (!socket) return
-    socket.emit('create_room', { username: user.username, difficulty })
+    const s = getSocket()
+    if (!s || !s.connected) {
+      addToast('Connecting to multiplayer server…', 'warning')
+      return
+    }
+    s.emit('create_room', { username: user.username, difficulty })
   }
 
   const handleJoinRoom = () => {
-    if (!socket || !joinCode.trim()) return
-    socket.emit('join_room', { username: user.username, roomCode: joinCode.trim().toUpperCase() })
+    const s = getSocket()
+    if (!s || !s.connected || !joinCode.trim()) return
+    s.emit('join_room', { username: user.username, roomCode: joinCode.trim().toUpperCase() })
   }
 
   const handleQuickMatch = () => {
-    if (!socket) return
+    const s = getSocket()
+    if (!s || !s.connected) {
+      addToast('Connecting to multiplayer server…', 'warning')
+      return
+    }
     setWaiting(true)
     addToast('Finding a match…', 'info')
-    socket.emit('quick_match', { username: user.username })
+    s.emit('quick_match', { username: user.username })
   }
 
   const handleCopyCode = () => {
@@ -93,8 +114,8 @@ const MultiplayerPage = () => {
                   ))}
                 </div>
               </div>
-              <button id="btn-create-room" className="btn btn-primary btn-lg" onClick={handleCreateRoom}>
-                🏠 Create Room
+              <button id="btn-create-room" className="btn btn-primary btn-lg" onClick={handleCreateRoom} disabled={!connected}>
+                {connected ? '🏠 Create Room' : '⏳ Connecting…'}
               </button>
             </div>
           )}
@@ -134,9 +155,9 @@ const MultiplayerPage = () => {
                 id="btn-join-room"
                 className="btn btn-primary btn-lg"
                 onClick={handleJoinRoom}
-                disabled={!joinCode.trim()}
+                disabled={!connected || !joinCode.trim()}
               >
-                🚪 Join Room
+                {connected ? '🚪 Join Room' : '⏳ Connecting…'}
               </button>
             </div>
           )}
@@ -159,8 +180,8 @@ const MultiplayerPage = () => {
                   </div>
                 </div>
               ) : (
-                <button id="btn-quick-match" className="btn btn-gold btn-lg" onClick={handleQuickMatch}>
-                  ⚡ Find Match
+                <button id="btn-quick-match" className="btn btn-gold btn-lg" onClick={handleQuickMatch} disabled={!connected}>
+                  {connected ? '⚡ Find Match' : '⏳ Connecting…'}
                 </button>
               )}
             </div>

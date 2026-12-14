@@ -8,10 +8,10 @@ const AuthPage = () => {
   const [form, setForm] = useState({ username: '', email: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { login, register, guestLogin, isAuthenticated, addToast } = useAuth()
+  const { login, register, guestLogin, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
-  useEffect(() => { if (isAuthenticated) navigate('/game') }, [isAuthenticated])
+  useEffect(() => { if (isAuthenticated) navigate('/game') }, [isAuthenticated, navigate])
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 

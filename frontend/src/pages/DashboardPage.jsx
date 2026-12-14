@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
-
-const API = 'https://mind-match-s0na.onrender.com/api'
+import { API_BASE } from '../config'
 
 const DashboardPage = () => {
   const { user, authHeaders, addToast } = useAuth()
@@ -15,12 +14,12 @@ const DashboardPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const statsRes = await axios.get(`${API}/game/stats`, authHeaders())
+        const statsRes = await axios.get(`${API_BASE}/game/stats`, authHeaders())
         if (statsRes.data.success) {
           setStatsData(statsRes.data)
         }
 
-        const challengesRes = await axios.get(`${API}/challenges`, authHeaders())
+        const challengesRes = await axios.get(`${API_BASE}/challenges`, authHeaders())
         if (challengesRes.data.success) {
           setChallenges(challengesRes.data.challenges)
         }
@@ -49,7 +48,7 @@ const DashboardPage = () => {
     unlockedAchievements = [],
     allAchievements = [],
     cognitiveTrend = [],
-    streak = 0
+    streak = { count: 0 }
   } = statsData || {}
 
   // Calculate cognitive aggregates
@@ -178,12 +177,12 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', lgGridTemplateColumns: '2fr 1fr', gap: 32 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 32 }}>
         {/* Left Side: Daily Challenges & Performance History */}
         <div>
           {/* Daily Challenges */}
           <div style={{ marginBottom: 32 }}>
-            <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, marginBottom: 16, display: 'flex', alignItems: 'center', justifyComposite: 'space-between', justifyContent: 'space-between' }}>
+            <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>🎯 Daily Challenges</span>
               <span className="btn btn-secondary btn-sm" style={{ pointerEvents: 'none' }}>Active Today</span>
             </h3>

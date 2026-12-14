@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { isUsingMockDB, mockDB } from '../config/db.js';
+import { isUsingMockDB, isUsingSupabase, supabase, mapSupabaseUser, mockDB } from '../config/db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'mind_match_secret_super_key_123!';
 
@@ -15,7 +15,17 @@ export const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, JWT_SECRET);
 
-      if (isUsingMockDB) {
+      if (isUsingSupabase) {
+        const { data: row, error } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', decoded.id)
+          .single();
+        if (error || !row) {
+          return res.status(401).json({ success: false, message: 'Not authorized, user not found' });
+        }
+        req.user = mapSupabaseUser(row);
+      } else if (isUsingMockDB) {
         // Retrieve mock user
         const user = mockDB.users.find(u => u._id === decoded.id);
         if (!user) {

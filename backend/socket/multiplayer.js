@@ -145,10 +145,11 @@ export const initMultiplayerSocket = (io) => {
     // Start Multiplayer Match
     socket.on('start_game', ({ roomCode }) => {
       const room = rooms.get(roomCode);
-      if (!room || room.host.id !== socket.id) return;
+      if (!room || room.host.id !== socket.id || !room.guest) return;
 
       room.board = generateMultiplayerBoard(room.difficulty);
       room.status = 'playing';
+      room.activeFlips = [];
 
       io.to(roomCode).emit('game_started', {
         board: room.board.map(c => ({ id: c.id, isFlipped: false, isMatched: false })), // obfuscated values, server handles checks!
@@ -169,6 +170,7 @@ export const initMultiplayerSocket = (io) => {
 
       const activePlayer = room.host.id === socket.id ? room.host : room.guest;
       const opponentPlayer = room.host.id === socket.id ? room.guest : room.host;
+      if (!activePlayer || !opponentPlayer) return;
       
       const flippedCard = room.board[cardIndex];
       
@@ -176,6 +178,7 @@ export const initMultiplayerSocket = (io) => {
 
       // Track active turn flips
       if (!room.activeFlips) room.activeFlips = [];
+      if (room.activeFlips.length >= 2) return;
 
       flippedCard.isFlipped = true;
       room.activeFlips.push(cardIndex);

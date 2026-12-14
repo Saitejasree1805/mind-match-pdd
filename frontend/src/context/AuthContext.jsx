@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { API_BASE } from '../config';
 
-const API_BASE = 'https://mind-match-s0na.onrender.com/api';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
@@ -88,9 +88,19 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const refreshProfile = useCallback(async () => {
+    if (!token) return;
+    try {
+      const { data } = await axios.get(`${API_BASE}/auth/profile`, authHeaders());
+      if (data.success) setUser(data.user);
+    } catch {
+      // ignore
+    }
+  }, [token, authHeaders]);
+
   const value = {
     user, token, loading,
-    register, login, guestLogin, logout, updateProfile,
+    register, login, guestLogin, logout, updateProfile, refreshProfile,
     authHeaders, addToast,
     toasts, removeToast,
     isAdmin: user?.role === 'admin',
@@ -100,6 +110,7 @@ export const AuthProvider = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');

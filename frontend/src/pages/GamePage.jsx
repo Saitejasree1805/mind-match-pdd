@@ -1,14 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useGame } from '../hooks/useGame'
 import GameCard from '../components/GameCard'
 import GameHUD from '../components/GameHUD'
 import ResultModal from '../components/ResultModal'
 import ConfettiCanvas from '../components/ConfettiCanvas'
-import { useAuth } from '../context/AuthContext'
 
 const DIFFICULTIES = ['easy', 'medium', 'hard']
-const CARD_THEMES = ['neon-brain', 'space-nebula', 'magic-runes', 'retro-pixel']
 
 const GamePage = () => {
   const [searchParams] = useSearchParams()
@@ -18,20 +16,15 @@ const GamePage = () => {
   const challengeMoves = searchParams.get('targetMoves')
   const challengeTitle = searchParams.get('title')
 
-  const [difficulty, setDifficulty] = useState('medium')
+  const [difficulty, setDifficulty] = useState(() =>
+    challengeDiff && DIFFICULTIES.includes(challengeDiff) ? challengeDiff : 'medium'
+  )
   const [cardTheme, setCardTheme] = useState('neon-brain')
-  const { user } = useAuth()
   const navigate = useNavigate()
-
-  useEffect(() => {
-    if (challengeDiff && DIFFICULTIES.includes(challengeDiff)) {
-      setDifficulty(challengeDiff)
-    }
-  }, [challengeDiff])
 
   const {
     cards, moves, matchesFound, time, score, gameStatus,
-    flipLog, pairs, startGame, pauseGame, flipCard, resetGame, config
+    flipLog, pairs, startGame, pauseGame, flipCard, resetGame
   } = useGame(difficulty)
 
   const handleCardClick = (id) => flipCard(id)

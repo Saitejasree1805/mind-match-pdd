@@ -69,6 +69,26 @@ export const submitChallengeCompletion = async (req, res) => {
     }
 
     // Award bonus points and advance daily streak
+    const updateStreak = (user) => {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (user.dailyStreak.lastActive) {
+        const last = new Date(user.dailyStreak.lastActive);
+        const lastMidnight = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+        const diffDays = Math.round((todayMidnight - lastMidnight) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          user.dailyStreak.count += 1;
+        } else if (diffDays > 1) {
+          user.dailyStreak.count = 1;
+        } else if (!user.dailyStreak.count) {
+          user.dailyStreak.count = 1;
+        }
+      } else {
+        user.dailyStreak.count = 1;
+      }
+      user.dailyStreak.lastActive = now;
+    };
+
     let updatedPoints = 0;
     let newStreak = 1;
 
@@ -77,22 +97,7 @@ export const submitChallengeCompletion = async (req, res) => {
       if (userIndex !== -1) {
         const user = mockDB.users[userIndex];
         user.stats.points += challenge.pointsReward;
-        
-        // Streak calculation
-        const now = new Date();
-        if (user.dailyStreak.lastActive) {
-          const diffTime = Math.abs(now - new Date(user.dailyStreak.lastActive));
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          if (diffDays === 1) {
-            user.dailyStreak.count += 1;
-          } else if (diffDays > 1) {
-            user.dailyStreak.count = 1;
-          }
-        } else {
-          user.dailyStreak.count = 1;
-        }
-        user.dailyStreak.lastActive = now;
-        
+        updateStreak(user);
         updatedPoints = user.stats.points;
         newStreak = user.dailyStreak.count;
         mockDB.users[userIndex] = user;
@@ -101,21 +106,7 @@ export const submitChallengeCompletion = async (req, res) => {
       const user = await User.findById(req.user._id);
       if (user) {
         user.stats.points += challenge.pointsReward;
-        
-        const now = new Date();
-        if (user.dailyStreak.lastActive) {
-          const diffTime = Math.abs(now - new Date(user.dailyStreak.lastActive));
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          if (diffDays === 1) {
-            user.dailyStreak.count += 1;
-          } else if (diffDays > 1) {
-            user.dailyStreak.count = 1;
-          }
-        } else {
-          user.dailyStreak.count = 1;
-        }
-        user.dailyStreak.lastActive = now;
-        
+        updateStreak(user);
         await user.save();
         updatedPoints = user.stats.points;
         newStreak = user.dailyStreak.count;

@@ -1,104 +1,126 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { io } from 'socket.io-client'
 import { useAuth } from '../context/AuthContext'
+import { useSocket } from '../context/SocketContext'
 import GameCard from '../components/GameCard'
 import ConfettiCanvas from '../components/ConfettiCanvas'
 
+function getInitialRoom(locationState) {
+  if (locationState?.room) return locationState.room
+  const saved = sessionStorage.getItem('mp_room')
+  if (!saved) return null
+  try {
+    return JSON.parse(saved)
+  } catch {
+    return null
+  }
+}
+
 const MultiplayerArenaPage = () => {
   const { user, addToast } = useAuth()
+  const { connected, getSocket } = useSocket()
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [socket, setSocket] = useState(null)
-  const [room, setRoom] = useState(null)
+  const [room, setRoom] = useState(() => getInitialRoom(location.state))
   const [board, setBoard] = useState([])
   const [myScore, setMyScore] = useState(0)
   const [oppScore, setOppScore] = useState(0)
   const [myMoves, setMyMoves] = useState(0)
   const [oppMoves, setOppMoves] = useState(0)
   const [currentTurn, setCurrentTurn] = useState(null)
-  const [mySocketId, setMySocketId] = useState(null)
   const [gameStatus, setGameStatus] = useState('lobby') // lobby | playing | gameover
   const [winner, setWinner] = useState(null)
   const [chat, setChat] = useState([])
   const [chatMsg, setChatMsg] = useState('')
   const [confetti, setConfetti] = useState(false)
   const chatRef = useRef(null)
+  const roomRef = useRef(room)
+  const gameStatusRef = useRef(gameStatus)
 
-  // Initialize from session storage (set by MultiplayerPage)
   useEffect(() => {
-    const savedRoom = sessionStorage.getItem('mp_room')
-    const savedSocketId = sessionStorage.getItem('mp_socket_id')
+    roomRef.current = room
+  }, [room])
 
-    if (!savedRoom) {
+  useEffect(() => {
+    gameStatusRef.current = gameStatus
+  }, [gameStatus])
+
+  const mySocketId = getSocket()?.id || null
+
+  useEffect(() => {
+    const s = getSocket()
+    if (!roomRef.current || !s) {
       navigate('/multiplayer')
       return
     }
 
-    const roomData = JSON.parse(savedRoom)
-    setRoom(roomData)
+    const syncMovesAndScores = (scoreHost, scoreGuest, movesHost, movesGuest) => {
+      const currentRoom = roomRef.current
+      const isHost = currentRoom?.host?.id === s.id
+      if (scoreHost !== undefined && scoreGuest !== undefined) {
+        setMyScore(isHost ? scoreHost : scoreGuest)
+        setOppScore(isHost ? scoreGuest : scoreHost)
+      }
+      if (movesHost !== undefined && movesGuest !== undefined) {
+        setMyMoves(isHost ? movesHost : movesGuest)
+        setOppMoves(isHost ? movesGuest : movesHost)
+      }
+    }
 
-    const s = io('https://mind-match-s0na.onrender.com', { transports: ['websocket'] })
-    setSocket(s)
-
-    s.on('connect', () => {
-      setMySocketId(s.id)
-      // Rejoin the room
-      s.emit('join_room', { username: user.username, roomCode: roomData.code })
-    })
-
-    s.on('room_ready', (updatedRoom) => {
+    const onRoomReady = (updatedRoom) => {
       setRoom(updatedRoom)
-    })
+    }
 
-    s.on('game_started', ({ board: serverBoard, turn, room: updatedRoom }) => {
-      setBoard(serverBoard.map((c, idx) => ({
+    const onGameStarted = ({ board: serverBoard, turn, room: updatedRoom }) => {
+      setBoard(serverBoard.map((_, idx) => ({
         id: idx, value: null, isFlipped: false, isMatched: false
       })))
       setCurrentTurn(turn)
       setRoom(updatedRoom)
       setGameStatus('playing')
-    })
+    }
 
-    s.on('card_revealed', ({ cardIndex, value, playerSocketId }) => {
+    const onCardRevealed = ({ cardIndex, value }) => {
       setBoard(prev => {
         const next = [...prev]
-        next[cardIndex] = { ...next[cardIndex], isFlipped: true, value }
+        if (next[cardIndex]) {
+          next[cardIndex] = { ...next[cardIndex], isFlipped: true, value }
+        }
         return next
       })
-    })
+    }
 
-    s.on('match_success', ({ matchIndices, scoreHost, scoreGuest, movesHost, movesGuest }) => {
+    const onMatchSuccess = ({ matchIndices, scoreHost, scoreGuest, movesHost, movesGuest }) => {
       setBoard(prev => {
         const next = [...prev]
-        matchIndices.forEach(i => { next[i] = { ...next[i], isMatched: true } })
+        matchIndices.forEach(i => {
+          if (next[i]) next[i] = { ...next[i], isMatched: true }
+        })
         return next
       })
-      setRoom(prev => {
-        if (!prev) return prev
-        const isHost = prev.host?.id === mySocketId || prev.host?.id === savedSocketId
-        setMyScore(isHost ? scoreHost : scoreGuest)
-        setOppScore(isHost ? scoreGuest : scoreHost)
-        setMyMoves(isHost ? movesHost : movesGuest)
-        setOppMoves(isHost ? movesGuest : movesHost)
-        return prev
-      })
-    })
+      syncMovesAndScores(scoreHost, scoreGuest, movesHost, movesGuest)
+    }
 
-    s.on('match_failed', ({ flipBackIndices, nextTurn, movesHost, movesGuest }) => {
+    const onMatchFailed = ({ flipBackIndices, nextTurn, movesHost, movesGuest }) => {
+      syncMovesAndScores(undefined, undefined, movesHost, movesGuest)
       setTimeout(() => {
         setBoard(prev => {
           const next = [...prev]
-          flipBackIndices.forEach(i => { next[i] = { ...next[i], isFlipped: false, value: null } })
+          flipBackIndices.forEach(i => {
+            if (next[i]) next[i] = { ...next[i], isFlipped: false, value: null }
+          })
           return next
         })
         setCurrentTurn(nextTurn)
       }, 800)
-      setMyMoves(m => m + 1)
-    })
+    }
 
-    s.on('game_over', ({ winner: w, room: finalRoom }) => {
+    const onFlipError = (msg) => {
+      addToast(msg, 'warning')
+    }
+
+    const onGameOver = ({ winner: w, room: finalRoom }) => {
       setGameStatus('gameover')
       setWinner(w)
       const isHost = finalRoom.host?.id === s.id
@@ -110,44 +132,71 @@ const MultiplayerArenaPage = () => {
       } else {
         addToast('Better luck next time!', 'info')
       }
-    })
+    }
 
-    s.on('opponent_left', ({ message }) => {
+    const onOpponentLeft = ({ message }) => {
       addToast(message, 'error')
       setTimeout(() => navigate('/multiplayer'), 2000)
-    })
+    }
 
-    s.on('receive_chat', (msg) => {
+    const onReceiveChat = (msg) => {
       setChat(prev => [...prev, msg])
-      setTimeout(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight }, 100)
-    })
+      setTimeout(() => {
+        if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight
+      }, 100)
+    }
+
+    s.on('room_ready', onRoomReady)
+    s.on('game_started', onGameStarted)
+    s.on('card_revealed', onCardRevealed)
+    s.on('match_success', onMatchSuccess)
+    s.on('match_failed', onMatchFailed)
+    s.on('flip_error', onFlipError)
+    s.on('game_over', onGameOver)
+    s.on('opponent_left', onOpponentLeft)
+    s.on('receive_chat', onReceiveChat)
 
     return () => {
+      s.off('room_ready', onRoomReady)
+      s.off('game_started', onGameStarted)
+      s.off('card_revealed', onCardRevealed)
+      s.off('match_success', onMatchSuccess)
+      s.off('match_failed', onMatchFailed)
+      s.off('flip_error', onFlipError)
+      s.off('game_over', onGameOver)
+      s.off('opponent_left', onOpponentLeft)
+      s.off('receive_chat', onReceiveChat)
+      if (roomRef.current?.code && gameStatusRef.current !== 'gameover') {
+        s.emit('leave_room', { roomCode: roomRef.current.code })
+      }
       sessionStorage.removeItem('mp_room')
-      sessionStorage.removeItem('mp_socket_id')
-      s.disconnect()
     }
-  }, [])
+  }, [connected, getSocket, addToast, navigate])
 
   const handleStartGame = () => {
-    if (!socket || !room) return
-    socket.emit('start_game', { roomCode: room.code })
+    const s = getSocket()
+    if (!s || !room) return
+    s.emit('start_game', { roomCode: room.code })
   }
 
   const handleFlipCard = (cardIndex) => {
-    if (!socket || currentTurn !== mySocketId) return
-    socket.emit('flip_card', { roomCode: room.code, cardIndex })
+    const s = getSocket()
+    if (!s || currentTurn !== s.id) return
+    s.emit('flip_card', { roomCode: room.code, cardIndex })
   }
 
   const handleSendChat = (e) => {
     e.preventDefault()
-    if (!chatMsg.trim() || !socket) return
-    socket.emit('send_chat', { roomCode: room.code, message: chatMsg, username: user.username })
+    const s = getSocket()
+    if (!chatMsg.trim() || !s || !room) return
+    s.emit('send_chat', { roomCode: room.code, message: chatMsg, username: user.username })
     setChatMsg('')
   }
 
+  const isHost = room?.host?.id === mySocketId
   const isMyTurn = currentTurn === mySocketId
   const difficulty = room?.difficulty || 'medium'
+  const opponentName = isHost ? room?.guest?.username : room?.host?.username
 
   if (!room) return <div className="loading-screen"><div className="spinner" /></div>
 
@@ -175,7 +224,7 @@ const MultiplayerArenaPage = () => {
           <div className="glass" style={{ padding: 'var(--space-8)', textAlign: 'center' }}>
             <div style={{ fontSize: '3rem', marginBottom: 'var(--space-4)' }}>🏠</div>
             <div style={{ marginBottom: 'var(--space-4)', color: 'var(--text-secondary)' }}>
-              {room.guest ? '✅ Both players connected! Host can start.' : 'Waiting for opponent…'}
+              {room.guest ? '✅ Both players connected!' : 'Waiting for opponent…'}
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 'var(--space-4)' }}>
               <div className="mp-player-panel active">
@@ -188,10 +237,15 @@ const MultiplayerArenaPage = () => {
                 <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>Guest</div>
               </div>
             </div>
-            {room.guest && (
+            {room.guest && isHost && (
               <button id="btn-start-mp" className="btn btn-primary btn-lg" onClick={handleStartGame}>
                 🎮 Start Game
               </button>
+            )}
+            {room.guest && !isHost && (
+              <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)' }}>
+                Waiting for host to start the match…
+              </div>
             )}
           </div>
         </div>
@@ -214,7 +268,7 @@ const MultiplayerArenaPage = () => {
               </div>
               <div className="stat-card" style={{ textAlign: 'center', minWidth: 120 }}>
                 <div className="stat-card-value">{oppScore}</div>
-                <div className="stat-card-label">Opponent</div>
+                <div className="stat-card-label">{opponentName || 'Opponent'}</div>
               </div>
             </div>
             <button className="btn btn-primary btn-lg" onClick={() => navigate('/multiplayer')}>
@@ -239,7 +293,7 @@ const MultiplayerArenaPage = () => {
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{difficulty}</div>
             </div>
             <div className={`mp-player-panel ${!isMyTurn ? 'active' : ''}`}>
-              <div style={{ fontWeight: 700 }}>Opponent</div>
+              <div style={{ fontWeight: 700 }}>{opponentName || 'Opponent'}</div>
               <div className="mp-score-display" style={{ fontSize: 'var(--fs-3xl)' }}>{oppScore}</div>
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{oppMoves} moves</div>
             </div>

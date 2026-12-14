@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { generateToken } from '../middleware/authMiddleware.js';
-import { isUsingMockDB, mockDB } from '../config/db.js';
+import { isUsingMockDB, isUsingSupabase, supabase, mapSupabaseUser, mockDB } from '../config/db.js';
 
 // Helper to generate custom user JSON
 const sanitizeUser = (user) => {
@@ -33,6 +33,43 @@ export const register = async (req, res) => {
   }
 
   try {
+    if (isUsingSupabase) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const { data: existing } = await supabase
+        .from('users')
+        .select('id')
+        .or(`email.eq.${normalizedEmail},username.eq.${username}`)
+        .limit(1);
+
+      if (existing && existing.length > 0) {
+        return res.status(400).json({ success: false, message: 'Username or email already exists' });
+      }
+
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+
+      const { data: row, error } = await supabase
+        .from('users')
+        .insert({
+          username,
+          email: normalizedEmail,
+          password: hashedPassword,
+          is_guest: false,
+          avatar_seed: 'avatar-' + Math.floor(Math.random() * 8 + 1),
+          daily_streak: { count: 1, lastActive: new Date().toISOString() }
+        })
+        .select('*')
+        .single();
+
+      if (error) throw new Error(error.message);
+      const user = mapSupabaseUser(row);
+      return res.status(201).json({
+        success: true,
+        token: generateToken(user._id),
+        user: sanitizeUser(user)
+      });
+    }
+
     if (isUsingMockDB) {
       // Check if username/email already exists
       const exists = mockDB.users.find(u => u.username === username || u.email === email);
@@ -70,7 +107,8 @@ export const register = async (req, res) => {
     }
 
     // Standard MongoDB Mongoose Flow
-    const userExists = await User.findOne({ $or: [{ email }, { username }] });
+    const normalizedEmail = email.trim().toLowerCase();
+    const userExists = await User.findOne({ $or: [{ email: normalizedEmail }, { username }] });
     if (userExists) {
       return res.status(400).json({ success: false, message: 'Username or email already exists' });
     }
@@ -80,7 +118,7 @@ export const register = async (req, res) => {
 
     const user = await User.create({
       username,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       avatarSeed: 'avatar-' + Math.floor(Math.random() * 8 + 1)
     });
@@ -108,6 +146,25 @@ export const login = async (req, res) => {
   }
 
   try {
+    if (isUsingSupabase) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const { data: row } = await supabase
+        .from('users')
+        .select('*')
+        .eq('email', normalizedEmail)
+        .single();
+
+      if (row && row.password && (await bcrypt.compare(password, row.password))) {
+        const user = mapSupabaseUser(row);
+        return res.json({
+          success: true,
+          token: generateToken(user._id),
+          user: sanitizeUser(user)
+        });
+      }
+      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+
     if (isUsingMockDB) {
       const user = mockDB.users.find(u => u.email.toLowerCase() === email.toLowerCase());
       if (user && (await bcrypt.compare(password, user.password))) {
@@ -121,7 +178,7 @@ export const login = async (req, res) => {
     }
 
     // Standard Mongoose Flow
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (user && (await bcrypt.compare(password, user.password))) {
       res.json({
         success: true,
@@ -144,6 +201,26 @@ export const guestLogin = async (req, res) => {
   const username = `Guest_Match_${randNum}`;
 
   try {
+    if (isUsingSupabase) {
+      const { data: row, error } = await supabase
+        .from('users')
+        .insert({
+          username,
+          is_guest: true,
+          avatar_seed: 'avatar-' + Math.floor(Math.random() * 8 + 1)
+        })
+        .select('*')
+        .single();
+
+      if (error) throw new Error(error.message);
+      const user = mapSupabaseUser(row);
+      return res.status(201).json({
+        success: true,
+        token: generateToken(user._id),
+        user: sanitizeUser(user)
+      });
+    }
+
     if (isUsingMockDB) {
       const guestUser = {
         _id: 'mock_guest_' + Math.random().toString(36).substr(2, 9),
@@ -205,6 +282,29 @@ export const updateProfile = async (req, res) => {
   const { theme, cardTheme, soundEnabled, avatarSeed } = req.body;
 
   try {
+    if (isUsingSupabase) {
+      const updates = {};
+      if (theme) updates.theme = theme;
+      if (cardTheme) updates.card_theme = cardTheme;
+      if (soundEnabled !== undefined) updates.sound_enabled = soundEnabled;
+      if (avatarSeed) updates.avatar_seed = avatarSeed;
+
+      const { data: row, error } = await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', req.user._id)
+        .select('*')
+        .single();
+
+      if (error || !row) {
+        return res.status(404).json({ success: false, message: 'User profile not found' });
+      }
+      return res.json({
+        success: true,
+        user: sanitizeUser(mapSupabaseUser(row))
+      });
+    }
+
     if (isUsingMockDB) {
       const userIndex = mockDB.users.findIndex(u => u._id === req.user._id);
       if (userIndex !== -1) {

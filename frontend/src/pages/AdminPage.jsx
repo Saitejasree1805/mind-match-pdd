@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
-
-const API = 'https://mind-match-s0na.onrender.com/api'
+import { API_BASE } from '../config'
 
 const AdminPage = () => {
   const { authHeaders, addToast } = useAuth()
@@ -20,9 +19,9 @@ const AdminPage = () => {
   const [challengeReward, setChallengeReward] = useState(150)
   const [publishing, setPublishing] = useState(false)
 
-  const fetchOverviewData = async () => {
+  const fetchOverviewData = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/admin/overview`, authHeaders())
+      const res = await axios.get(`${API_BASE}/admin/overview`, authHeaders())
       if (res.data.success) {
         setMetrics(res.data.metrics)
       }
@@ -30,11 +29,11 @@ const AdminPage = () => {
       console.error('Error fetching admin metrics:', err)
       addToast('Failed to load admin metrics.', 'error')
     }
-  }
+  }, [authHeaders, addToast])
 
-  const fetchUsersData = async () => {
+  const fetchUsersData = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/admin/users`, authHeaders())
+      const res = await axios.get(`${API_BASE}/admin/users`, authHeaders())
       if (res.data.success) {
         setUsers(res.data.users || [])
       }
@@ -42,7 +41,7 @@ const AdminPage = () => {
       console.error('Error fetching users:', err)
       addToast('Failed to load user database.', 'error')
     }
-  }
+  }, [authHeaders, addToast])
 
   useEffect(() => {
     const init = async () => {
@@ -51,7 +50,7 @@ const AdminPage = () => {
       setLoading(false)
     }
     init()
-  }, [authHeaders])
+  }, [fetchOverviewData, fetchUsersData])
 
   const handlePublishChallenge = async (e) => {
     e.preventDefault()
@@ -62,7 +61,7 @@ const AdminPage = () => {
 
     setPublishing(true)
     try {
-      const { data } = await axios.post(`${API}/admin/challenges`, {
+      const { data } = await axios.post(`${API_BASE}/admin/challenges`, {
         title: challengeTitle,
         description: challengeDesc,
         difficulty: challengeDiff,
@@ -97,7 +96,7 @@ const AdminPage = () => {
     }
 
     try {
-      const { data } = await axios.delete(`${API}/admin/users/${id}`, authHeaders())
+      const { data } = await axios.delete(`${API_BASE}/admin/users/${id}`, authHeaders())
       if (data.success) {
         addToast(`Purged user ${username} successfully.`, 'success')
         setUsers(prev => prev.filter(u => u._id !== id))
