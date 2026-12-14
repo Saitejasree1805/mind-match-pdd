@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import NeuralGlyph from '../../components/NeuralGlyph';
+import MemoryMatrixGame from './MemoryMatrix/MemoryMatrixGame';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
 
@@ -172,51 +173,17 @@ const MemoryLabGame: React.FC<LabPlayProps> = ({
   };
 
   if (gameId === 'memory_matrix') {
-    const cellSize = gridSize >= 6 ? 46 : gridSize === 5 ? 54 : 66;
     return (
-      <View style={styles.center}>
-        <Text style={styles.prompt}>
-          {stage === 'memorize'
-            ? 'MEMORIZE ILLUMINATED SYNAPSE CELLS…'
-            : `RECONSTRUCT MATRIX [${picked.length}/${targets.length}]`}
-        </Text>
-        <View style={[styles.grid, { width: gridSize * (cellSize + 8) }]}>
-          {Array.from({ length: gridSize * gridSize }, (_, idx) => {
-            const isTarget = targets.includes(idx);
-            const isPicked = picked.includes(idx);
-            const lit = (stage === 'memorize' && isTarget) || isPicked;
-            return (
-              <TouchableOpacity
-                key={idx}
-                disabled={stage !== 'play' || isPicked}
-                onPress={() => {
-                  if (isTarget) {
-                    soundEngine.playMatch(2);
-                    const next = [...picked, idx];
-                    setPicked(next);
-                    onScoreDelta(80 + level * 4);
-                    onFeedback('NODE RESTORED', true);
-                    if (next.length === targets.length) {
-                      finishWithAccuracy(targets.length);
-                    }
-                  } else {
-                    soundEngine.playMismatch();
-                    mistakesRef.current += 1;
-                    onMistake();
-                    onFeedback('INCORRECT COORDINATE', false);
-                  }
-                }}
-                style={[styles.cell, { width: cellSize, height: cellSize }, lit && styles.cellLit]}>
-                {lit ? (
-                  <NeuralGlyph symbol="💠" size={Math.round(cellSize * 0.45)} color={COLORS.cyan} />
-                ) : (
-                  <Text style={styles.cellNum}>{idx + 1}</Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
+      <MemoryMatrixGame
+        gameId={gameId}
+        level={level}
+        hintSignal={hintSignal}
+        onScoreDelta={onScoreDelta}
+        onMistake={onMistake}
+        onHintText={onHintText}
+        onFeedback={onFeedback}
+        onComplete={onComplete}
+      />
     );
   }
 

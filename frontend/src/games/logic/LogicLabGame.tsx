@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import NeuralGlyph from '../../components/NeuralGlyph';
+import LogicCircuitGame from './LogicCircuit/LogicCircuitGame';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
 import { LabPlayProps } from '../memory/MemoryLabGame';
@@ -277,55 +278,18 @@ const LogicLabGame: React.FC<LabPlayProps> = ({
     );
   }
 
-  if (gameId === 'logic_circuit' && circuitSpec) {
-    const outActive = circuitSpec.gates[circuitSpec.gates.length - 1].evalFn(switches);
+  if (gameId === 'logic_circuit') {
     return (
-      <View style={styles.center}>
-        <Text style={styles.prompt}>CIRCUIT {round}/{totalRounds} · ENERGIZE OUTPUT GATE (1)</Text>
-        <View style={styles.switchRow}>
-          {['A', 'B', 'C', 'D'].map((label, idx) => {
-            const on = switches[idx];
-            return (
-              <TouchableOpacity
-                key={label}
-                style={[styles.switchBtn, on && styles.switchOn]}
-                onPress={() => {
-                  soundEngine.playFlip();
-                  const next = switches.map((v, i) => (i === idx ? !v : v));
-                  setSwitches(next);
-                  const solved = circuitSpec.gates[circuitSpec.gates.length - 1].evalFn(next);
-                  if (solved) {
-                    soundEngine.playMatch(3);
-                    onScoreDelta(160 + level * 6);
-                    onFeedback('CIRCUIT ENERGIZED!', true);
-                    setTimeout(advanceOrFinish, 450);
-                  }
-                }}>
-                <Text style={styles.switchLbl}>{label}</Text>
-                <Text style={[styles.switchVal, { color: on ? COLORS.primary : COLORS.textMuted }]}>
-                  {on ? '1' : '0'}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        <View style={styles.gateList}>
-          {circuitSpec.gates.map((g, idx) => {
-            const ok = g.evalFn(switches);
-            return (
-              <View key={idx} style={[styles.gateRow, ok && styles.gateRowOk]}>
-                <Text style={styles.gateLabel}>{g.label}</Text>
-                <Text style={[styles.gateStatus, { color: ok ? COLORS.primary : COLORS.danger }]}>
-                  {ok ? 'ACTIVE (1)' : 'LOW (0)'}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-        <Text style={[TYPE.micro, { color: outActive ? COLORS.primary : COLORS.textMuted }]}>
-          {outActive ? 'CIRCUIT LOCKED' : 'TOGGLE SWITCHES TO SOLVE'}
-        </Text>
-      </View>
+      <LogicCircuitGame
+        gameId={gameId}
+        level={level}
+        hintSignal={hintSignal}
+        onScoreDelta={onScoreDelta}
+        onMistake={onMistake}
+        onHintText={onHintText}
+        onFeedback={onFeedback}
+        onComplete={onComplete}
+      />
     );
   }
 
