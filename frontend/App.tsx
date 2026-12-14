@@ -3,7 +3,7 @@ import { StatusBar, View, ActivityIndicator, StyleSheet, Text } from 'react-nati
 import { NavigationContainer, DefaultTheme, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SocketProvider } from './src/context/SocketContext';
@@ -54,20 +54,14 @@ const MainTabs = () => {
   const { isAdmin } = useAuth();
 
   return (
-    <Tab.Navigator
-      detachInactiveScreens
-      screenLayout={({ children }) => <FocusGate>{children}</FocusGate>}
-      screenOptions={{
-        sceneStyle: { backgroundColor: 'transparent' },
-        headerStyle: {
-          backgroundColor: 'rgba(12, 18, 38, 0.65)',
-          borderBottomWidth: 1,
-          borderBottomColor: COLORS.border,
-          ...WEB_BLUR,
-        } as any,
-        headerTintColor: COLORS.textPrimary,
-        headerTitleStyle: { fontWeight: '800' },
-        tabBarStyle: {
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <Tab.Navigator
+        detachInactiveScreens
+        screenLayout={({ children }) => <FocusGate>{children}</FocusGate>}
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: 'transparent' },
+          tabBarStyle: {
           backgroundColor: 'rgba(12, 18, 38, 0.85)',
           borderTopWidth: 1,
           borderTopColor: COLORS.borderHighlight,
@@ -115,6 +109,7 @@ const MainTabs = () => {
         />
       )}
     </Tab.Navigator>
+    </SafeAreaView>
   );
 };
 
@@ -202,6 +197,9 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   loading: {
     flex: 1,
     justifyContent: 'center',
