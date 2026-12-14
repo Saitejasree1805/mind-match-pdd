@@ -130,6 +130,8 @@ const AuthScreen: React.FC = () => {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
+                onSubmitEditing={handleSubmit}
+                returnKeyType="go"
               />
             </View>
 

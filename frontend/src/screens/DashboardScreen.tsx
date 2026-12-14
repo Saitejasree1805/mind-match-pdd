@@ -176,7 +176,7 @@ const DashboardScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 96 },
+  scroll: { padding: 16, paddingBottom: 28 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flex1: { flex: 1 },
@@ -228,7 +228,9 @@ const styles = StyleSheet.create({
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   metricBox: {
     ...GLASS_CARD,
-    width: '48%',
+    flexBasis: '46%',
+    flexGrow: 1,
+    minWidth: 140,
     borderRadius: RADIUS.lg,
     padding: 16,
     alignItems: 'center',

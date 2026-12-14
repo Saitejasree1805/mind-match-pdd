@@ -215,7 +215,7 @@ const AdminScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 96 },
+  scroll: { padding: 16, paddingBottom: 28 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flex1: { flex: 1 },

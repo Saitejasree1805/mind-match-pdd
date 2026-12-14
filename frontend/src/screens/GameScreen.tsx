@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -54,7 +54,15 @@ const GameScreen: React.FC = () => {
     resetGame,
   } = useGame(difficulty);
 
-  const cardSize = Math.floor((Math.min(width, 460) - 72) / 4);
+  useEffect(() => {
+    if (challenge?.difficulty) {
+      setDifficulty(challenge.difficulty);
+      resetGame();
+    }
+  }, [challenge?._id, challenge?.difficulty, resetGame]);
+
+  const cardSize = Math.max(54, Math.floor((Math.min(width, 460) - 96) / 4));
+  const gridWidth = (cardSize + 8) * 4;
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   return (
@@ -137,7 +145,7 @@ const GameScreen: React.FC = () => {
             </View>
 
             <GlassCard style={styles.boardGlass}>
-              <View style={styles.grid}>
+              <View style={[styles.grid, { width: gridWidth }]}>
                 {cards.map(card => (
                   <GameCard
                     key={card.id}
@@ -197,7 +205,7 @@ const GameScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { flexGrow: 1, padding: 16, paddingTop: 20, paddingBottom: 96 },
+  scroll: { flexGrow: 1, padding: 16, paddingTop: 20, paddingBottom: 28 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   setupWrap: { gap: 16 },
   title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },

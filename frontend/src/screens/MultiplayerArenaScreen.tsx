@@ -158,7 +158,8 @@ const MultiplayerArenaScreen: React.FC = () => {
   const isHost = room.host?.id === mySocketId;
   const isMyTurn = currentTurn === mySocketId;
   const opponentName = isHost ? room.guest?.username : room.host?.username;
-  const cardSize = Math.floor((Math.min(width, 460) - 72) / 4);
+  const cardSize = Math.max(54, Math.floor((Math.min(width, 460) - 96) / 4));
+  const gridWidth = (cardSize + 8) * 4;
 
   const handleStartGame = () => {
     getSocket()?.emit('start_game', { roomCode: room.code });
@@ -236,7 +237,7 @@ const MultiplayerArenaScreen: React.FC = () => {
             </View>
 
             <GlassCard style={styles.boardGlass}>
-              <View style={[styles.grid, !isMyTurn && styles.dimmed]}>
+              <View style={[styles.grid, { width: gridWidth }, !isMyTurn && styles.dimmed]}>
                 {board.map((card, idx) => (
                   <GameCard
                     key={idx}
@@ -267,6 +268,8 @@ const MultiplayerArenaScreen: React.FC = () => {
                   placeholderTextColor={COLORS.textMuted}
                   value={chatMsg}
                   onChangeText={setChatMsg}
+                  onSubmitEditing={handleSendChat}
+                  returnKeyType="send"
                 />
                 <TouchableOpacity style={styles.sendBtn} onPress={handleSendChat}>
                   <Text style={styles.sendText}>Send</Text>

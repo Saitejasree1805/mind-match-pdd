@@ -110,7 +110,10 @@ const MultiplayerScreen: React.FC = () => {
             <TouchableOpacity
               key={t}
               style={[styles.tab, tab === t && styles.tabActive]}
-              onPress={() => setTab(t)}>
+              onPress={() => {
+                setTab(t);
+                setWaiting(false);
+              }}>
               <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
                 {t === 'create' ? 'Create' : t === 'join' ? 'Join' : 'Quick Match'}
               </Text>
@@ -201,7 +204,7 @@ const MultiplayerScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingTop: 20, paddingBottom: 96 },
+  scroll: { padding: 16, paddingTop: 20, paddingBottom: 28 },
   container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
   subtitle: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center', marginTop: 4, marginBottom: 18 },

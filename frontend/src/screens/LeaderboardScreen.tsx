@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyEmoji: { fontSize: 44, marginBottom: 8 },
   emptyText: { color: COLORS.textMuted, fontSize: 14 },
-  listContent: { gap: 10, paddingBottom: 96 },
+  listContent: { gap: 10, paddingBottom: 28 },
   row: {
     ...GLASS_CARD,
     flexDirection: 'row',

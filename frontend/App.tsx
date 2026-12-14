@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { StatusBar, View, ActivityIndicator, StyleSheet, Text } from 'react-native';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -42,11 +42,21 @@ const StatsIcon = () => <TabIcon icon="📊" />;
 const RanksIcon = () => <TabIcon icon="🏆" />;
 const AdminIcon = () => <TabIcon icon="⚙️" />;
 
+const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const isFocused = useIsFocused();
+  if (!isFocused) {
+    return null;
+  }
+  return <>{children}</>;
+};
+
 const MainTabs = () => {
   const { isAdmin } = useAuth();
 
   return (
     <Tab.Navigator
+      detachInactiveScreens
+      screenLayout={({ children }) => <FocusGate>{children}</FocusGate>}
       screenOptions={{
         sceneStyle: { backgroundColor: 'transparent' },
         headerStyle: {
@@ -58,19 +68,15 @@ const MainTabs = () => {
         headerTintColor: COLORS.textPrimary,
         headerTitleStyle: { fontWeight: '800' },
         tabBarStyle: {
-          backgroundColor: 'rgba(12, 18, 38, 0.78)',
+          backgroundColor: 'rgba(12, 18, 38, 0.85)',
           borderTopWidth: 1,
           borderTopColor: COLORS.borderHighlight,
           borderRadius: RADIUS.xl,
           marginHorizontal: 14,
-          marginBottom: 12,
+          marginBottom: 10,
           height: 62,
           paddingBottom: 6,
           paddingTop: 6,
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
           elevation: 10,
           shadowColor: '#000',
           shadowOpacity: 0.35,
