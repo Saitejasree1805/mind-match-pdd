@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import NeuralGlyph from '../../components/NeuralGlyph';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
@@ -7,10 +7,10 @@ import { LabPlayProps } from '../memory/MemoryLabGame';
 
 const GLYPHS = ['🧠', '⚡', '🔮', '💎', '🌀', '🧬'];
 const STROOP_COLORS = [
-  { name: 'MINT', hex: '#00FFA3' },
-  { name: 'CYAN', hex: '#00E5FF' },
-  { name: 'AMBER', hex: '#FFB800' },
-  { name: 'CRIMSON', hex: '#FF477E' },
+  { name: 'EMERALD', hex: '#10B981' },
+  { name: 'SKY', hex: '#0EA5E9' },
+  { name: 'AMBER', hex: '#F59E0B' },
+  { name: 'CRIMSON', hex: '#F43F5E' },
 ];
 const DISTRACT_KEYS = ['▲', '●', '◆', '★'];
 
@@ -25,6 +25,7 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
   onComplete,
 }) => {
   const mistakesRef = useRef(0);
+  const stroopPop = useRef(new Animated.Value(1)).current;
 
   // Signal Hunter
   const [signalTarget, setSignalTarget] = useState('⚡');
@@ -62,6 +63,8 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
     setStroopWord(w);
     setStroopInk(i);
     setStroopRule(Math.random() > 0.5 ? 'INK' : 'WORD');
+    stroopPop.setValue(0.8);
+    Animated.spring(stroopPop, { toValue: 1, friction: 5, tension: 150, useNativeDriver: true }).start();
   };
 
   useEffect(() => {
@@ -153,6 +156,7 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameId, level]);
 
   useEffect(() => {
@@ -258,9 +262,9 @@ const AttentionLabGame: React.FC<LabPlayProps> = ({
         <Text style={styles.prompt}>
           ROUND {stroopRound}/{total} · RULE: TAP THE {stroopRule === 'INK' ? 'INK COLOR' : 'WORD MEANING'}
         </Text>
-        <View style={styles.stroopCard}>
+        <Animated.View style={[styles.stroopCard, { transform: [{ scale: stroopPop }] }]}>
           <Text style={[styles.stroopWord, { color: stroopInk.hex }]}>{stroopWord.name}</Text>
-        </View>
+        </Animated.View>
         <View style={styles.rowGap}>
           {STROOP_COLORS.map(c => (
             <TouchableOpacity

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import NeuralGlyph from '../../components/NeuralGlyph';
 import { COLORS, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
@@ -44,6 +44,8 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
   onComplete,
 }) => {
   const mistakesRef = useRef(0);
+  const cubeFlip = useRef(new Animated.Value(1)).current;
+  const shapeBounce = useRef(new Animated.Value(1)).current;
 
   // Cube Explorer
   const [cube, setCube] = useState<CubeState>({
@@ -186,6 +188,8 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
   if (gameId === 'cube_explorer') {
     const rotateCube = (dir: 'LEFT' | 'RIGHT' | 'UP' | 'DOWN') => {
       soundEngine.playFlip();
+      cubeFlip.setValue(0.78);
+      Animated.spring(cubeFlip, { toValue: 1, friction: 5, tension: 140, useNativeDriver: true }).start();
       setCube(prev => {
         if (dir === 'RIGHT') return { ...prev, front: prev.left, right: prev.front, back: prev.right, left: prev.back };
         if (dir === 'LEFT') return { ...prev, front: prev.right, left: prev.front, back: prev.left, right: prev.back };
@@ -200,10 +204,10 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
           ROTATE CUBE TO INSPECT · WHICH GLYPH IS VISIBLE AFTER ROTATING {cubeTargetDir}?
         </Text>
         <View style={styles.cubeStage}>
-          <View style={styles.cubeFace}>
+          <Animated.View style={[styles.cubeFace, { transform: [{ scale: cubeFlip }] }]}>
             <Text style={styles.faceTag}>FRONT FACE</Text>
             <NeuralGlyph symbol={cube.front} size={46} color={COLORS.primary} />
-          </View>
+          </Animated.View>
           <View style={styles.cubeControls}>
             <TouchableOpacity style={styles.dirBtn} onPress={() => rotateCube('UP')}>
               <Text style={styles.dirText}>↑ UP</Text>
@@ -264,11 +268,11 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
           </View>
           <View style={styles.shapeCard}>
             <Text style={[TYPE.micro, { color: COLORS.primary }]}>YOUR SHAPE</Text>
-            <View style={styles.mini3x3}>
+            <Animated.View style={[styles.mini3x3, { transform: [{ scale: shapeBounce }] }]}>
               {playerShape.map((v, i) => (
                 <View key={i} style={[styles.miniCell, v === 1 && styles.miniCellPlayer]} />
               ))}
-            </View>
+            </Animated.View>
           </View>
         </View>
         <View style={styles.rowGap}>
@@ -276,6 +280,8 @@ const SpatialLabGame: React.FC<LabPlayProps> = ({
             style={styles.dirBtn}
             onPress={() => {
               soundEngine.playFlip();
+              shapeBounce.setValue(0.84);
+              Animated.spring(shapeBounce, { toValue: 1, friction: 5, tension: 150, useNativeDriver: true }).start();
               setPlayerShape(s => rotateGridCW(s, 3));
             }}>
             <Text style={styles.dirText}>↻ ROTATE 90° CW</Text>

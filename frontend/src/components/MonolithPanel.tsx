@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { COLORS, RADIUS } from '../theme';
 
 interface MonolithPanelProps {
@@ -9,15 +9,29 @@ interface MonolithPanelProps {
 }
 
 const MonolithPanel: React.FC<MonolithPanelProps> = ({ children, style, accentColor }) => {
+  const enter = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.spring(enter, {
+      toValue: 1,
+      friction: 8,
+      tension: 80,
+      useNativeDriver: true,
+    }).start();
+  }, [enter]);
+
+  const translateY = enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
+
   return (
-    <View
+    <Animated.View
       style={[
         styles.panel,
         accentColor ? { borderTopColor: accentColor, borderTopWidth: 3 } : null,
+        { opacity: enter, transform: [{ translateY }] },
         style,
       ]}>
       {children}
-    </View>
+    </Animated.View>
   );
 };
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Animated } from 'react-native';
 import MonolithPanel from '../../components/MonolithPanel';
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
@@ -83,6 +83,34 @@ const GameShell: React.FC<GameShellProps> = ({
   children,
 }) => {
   const unlockedUpTo = Math.min(game.maxLevel || 30, Math.max(5, highestCleared + 1));
+  const scorePop = useRef(new Animated.Value(1)).current;
+  const mistakeShake = useRef(new Animated.Value(0)).current;
+  const resultPop = useRef(new Animated.Value(0.85)).current;
+
+  useEffect(() => {
+    if (score > 0) {
+      scorePop.setValue(1.24);
+      Animated.spring(scorePop, { toValue: 1, friction: 5, tension: 140, useNativeDriver: true }).start();
+    }
+  }, [score, scorePop]);
+
+  useEffect(() => {
+    if (mistakes > 0) {
+      Animated.sequence([
+        Animated.timing(mistakeShake, { toValue: -7, duration: 45, useNativeDriver: true }),
+        Animated.timing(mistakeShake, { toValue: 7, duration: 45, useNativeDriver: true }),
+        Animated.timing(mistakeShake, { toValue: -4, duration: 40, useNativeDriver: true }),
+        Animated.timing(mistakeShake, { toValue: 0, duration: 40, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [mistakes, mistakeShake]);
+
+  useEffect(() => {
+    if (phase === 'result') {
+      resultPop.setValue(0.82);
+      Animated.spring(resultPop, { toValue: 1, friction: 6, tension: 110, useNativeDriver: true }).start();
+    }
+  }, [phase, resultPop]);
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
@@ -167,12 +195,14 @@ const GameShell: React.FC<GameShellProps> = ({
             <View style={styles.hudRow}>
               <View style={styles.hudStat}>
                 <Text style={styles.hudLabel}>SCORE</Text>
-                <Text style={[styles.hudVal, { color: accent }]}>{score}</Text>
+                <Animated.Text style={[styles.hudVal, { color: accent, transform: [{ scale: scorePop }] }]}>
+                  {score}
+                </Animated.Text>
               </View>
-              <View style={styles.hudStat}>
+              <Animated.View style={[styles.hudStat, { transform: [{ translateX: mistakeShake }] }]}>
                 <Text style={styles.hudLabel}>ERRORS</Text>
                 <Text style={[styles.hudVal, { color: mistakes > 0 ? COLORS.danger : COLORS.textPrimary }]}>{mistakes}</Text>
-              </View>
+              </Animated.View>
               {typeof timeLeft === 'number' && (
                 <View style={styles.hudStat}>
                   <Text style={styles.hudLabel}>TIME</Text>
@@ -205,11 +235,14 @@ const GameShell: React.FC<GameShellProps> = ({
               </View>
             ) : null}
 
-            <View style={styles.stage}>{children}</View>
+            <Animated.View style={[styles.stage, { transform: [{ translateX: mistakeShake }] }]}>
+              {children}
+            </Animated.View>
           </MonolithPanel>
         )}
 
         {phase === 'result' && result && (
+          <Animated.View style={{ transform: [{ scale: resultPop }], width: '100%' }}>
           <MonolithPanel style={styles.resultCard} accentColor={accent}>
             <Text style={[TYPE.micro, { color: accent }]}>MODULE COMPLETE · LEVEL {level}</Text>
             <Text style={styles.starsRow}>
@@ -249,6 +282,7 @@ const GameShell: React.FC<GameShellProps> = ({
               </TouchableOpacity>
             </View>
           </MonolithPanel>
+          </Animated.View>
         )}
       </View>
     </ScrollView>
