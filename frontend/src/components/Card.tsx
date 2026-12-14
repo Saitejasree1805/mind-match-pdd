@@ -181,12 +181,17 @@ const Card: React.FC<CardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: RADIUS.xs,
-    borderWidth: 1,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    margin: 4,
+    margin: 5,
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 4,
   },
   sonarBorder: {
     borderWidth: 2,
@@ -227,7 +232,8 @@ const styles = StyleSheet.create({
   backInner: {
     width: '100%',
     height: '100%',
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderRadius: RADIUS.xs,
     transform: [{ rotate: '45deg' }],
   },
 });

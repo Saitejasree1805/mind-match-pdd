@@ -22,7 +22,8 @@ import ProfileSocialScreen from './src/screens/ProfileSocialScreen';
 import BossArenaScreen from './src/screens/BossArenaScreen';
 import MiniGamesScreen from './src/screens/MiniGamesScreen';
 import AdminScreen from './src/screens/AdminScreen';
-import { COLORS, TYPE } from './src/theme';
+import NeuralGlyph from './src/components/NeuralGlyph';
+import { COLORS, RADIUS, TYPE } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -39,15 +40,17 @@ const NavTheme = {
   },
 };
 
-const TabCode = ({ code, focused }: { code: string; focused: boolean }) => (
-  <Text style={[styles.tabCode, focused && styles.tabCodeActive]}>{code}</Text>
+const TabGlyph = ({ sym, focused }: { sym: string; focused: boolean }) => (
+  <View style={[styles.tabPillIcon, focused && styles.tabPillIconActive]}>
+    <NeuralGlyph symbol={sym} size={15} color={focused ? '#040614' : COLORS.textMuted} />
+  </View>
 );
 
-const CommandIcon = ({ focused }: { focused: boolean }) => <TabCode code="01" focused={focused} />;
-const ExpeditionIcon = ({ focused }: { focused: boolean }) => <TabCode code="02" focused={focused} />;
-const ArenaIcon = ({ focused }: { focused: boolean }) => <TabCode code="03" focused={focused} />;
-const LabIcon = ({ focused }: { focused: boolean }) => <TabCode code="04" focused={focused} />;
-const ProfileIcon = ({ focused }: { focused: boolean }) => <TabCode code="05" focused={focused} />;
+const CommandIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="🧠" focused={focused} />;
+const ExpeditionIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="🌀" focused={focused} />;
+const ArenaIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="⚡" focused={focused} />;
+const LabIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="💎" focused={focused} />;
+const ProfileIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="🛡️" focused={focused} />;
 
 const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isFocused = useIsFocused();
@@ -75,19 +78,23 @@ const MainTabs = () => {
           tabBarPosition: isDesktopWeb ? 'top' : 'bottom',
           sceneStyle: { backgroundColor: 'transparent' },
           tabBarStyle: {
-            backgroundColor: COLORS.bgSecondary,
+            backgroundColor: COLORS.glassStrong,
             borderTopWidth: 1,
-            borderTopColor: COLORS.border,
-            height: 58,
+            borderWidth: 1,
+            borderColor: COLORS.border,
+            borderRadius: RADIUS.xl,
+            marginHorizontal: 14,
+            marginBottom: 10,
+            height: 62,
             paddingBottom: 6,
             paddingTop: 6,
           },
-          tabBarActiveTintColor: COLORS.textPrimary,
+          tabBarActiveTintColor: COLORS.primary,
           tabBarInactiveTintColor: COLORS.textMuted,
           tabBarLabelStyle: {
             fontSize: 9,
             fontWeight: '800',
-            letterSpacing: 1.4,
+            letterSpacing: 0.8,
             textTransform: 'uppercase',
           },
         }}>
@@ -226,6 +233,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+  },
+  tabPillIcon: {
+    width: 28,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabPillIconActive: {
+    backgroundColor: COLORS.primary,
   },
   tabCode: {
     ...TYPE.mono,

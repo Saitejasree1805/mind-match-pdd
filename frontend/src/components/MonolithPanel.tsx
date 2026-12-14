@@ -1,28 +1,17 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { COLORS, RADIUS, TYPE } from '../theme';
+import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { COLORS, RADIUS } from '../theme';
 
 interface MonolithPanelProps {
   children: React.ReactNode;
-  indexTag?: string;
-  accent?: string;
   style?: StyleProp<ViewStyle>;
+  accentColor?: string;
 }
 
-const MonolithPanel: React.FC<MonolithPanelProps> = ({
-  children,
-  indexTag,
-  accent,
-  style,
-}) => {
+const MonolithPanel: React.FC<MonolithPanelProps> = ({ children, style, accentColor }) => {
   return (
-    <View
-      style={[
-        styles.panel,
-        accent ? { borderTopColor: accent, borderTopWidth: 2 } : undefined,
-        style,
-      ]}>
-      {indexTag && <Text style={styles.tag}>{indexTag}</Text>}
+    <View style={[styles.panel, accentColor ? { borderColor: accentColor } : null, style]}>
+      <View style={[styles.prismHighlight, accentColor ? { backgroundColor: accentColor } : null]} />
       {children}
     </View>
   );
@@ -33,13 +22,23 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.sm,
+    borderRadius: RADIUS.lg,
     padding: 18,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.35,
+    shadowRadius: 20,
+    elevation: 8,
   },
-  tag: {
-    ...TYPE.micro,
-    color: COLORS.textMuted,
-    marginBottom: 8,
+  prismHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 24,
+    right: 24,
+    height: 2,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0, 229, 255, 0.35)',
   },
 });
 

@@ -1,46 +1,42 @@
-import { Platform, ViewStyle, TextStyle } from 'react-native';
+import { Platform } from 'react-native';
 
 export const COLORS = {
-  // Synapse Monolith Palette — Matte Obsidian, Warm Slate, Bone White, Surgical Vermilion & Volt Lime
-  bg: '#090A0F',
-  bgSecondary: '#0E1017',
-  surface: '#13151E',
-  surfaceSolid: '#13151E',
-  surfaceElevated: '#1A1D29',
-  glass: '#12141D',
-  glassStrong: '#1A1D29',
-  glassDark: '#07080C',
+  // Deep Bioluminescent Abyss
+  bg: '#040614',
+  bgSecondary: '#080D24',
+  surface: 'rgba(15, 22, 50, 0.78)',
+  surfaceSolid: '#0F1632',
+  surfaceElevated: '#17214A',
+  glass: 'rgba(18, 27, 62, 0.72)',
+  glassStrong: 'rgba(24, 35, 78, 0.90)',
+  glassDark: 'rgba(4, 6, 20, 0.92)',
 
-  // Hairline architectural rules
-  border: 'rgba(242, 239, 233, 0.14)',
-  borderHighlight: 'rgba(242, 239, 233, 0.34)',
+  // Prismatic Borders
+  border: 'rgba(130, 170, 255, 0.18)',
+  borderHighlight: 'rgba(0, 255, 163, 0.42)',
 
-  // Surgical accents (used intentionally for active links, combos, threats)
-  primary: '#FF4D2E',       // Signal Vermilion
-  primaryGlow: 'rgba(255, 77, 46, 0.35)',
-  primaryLight: '#FF785E',
-  volt: '#D9FF4D',          // Volt Lime (combos / overdrive / active telemetry)
-  cyan: '#38BDF8',          // Optic Sky (precision / sonar / matched)
-  cyanGlow: 'rgba(56, 189, 248, 0.35)',
-  neonBlue: '#38BDF8',
-  pink: '#FF4D2E',
-  gold: '#D9FF4D',
-  success: '#2EE59D',
-  danger: '#FF3B5C',
+  // Chromatic Prismatic Accents
+  primary: '#00FFA3', // Electric Mint CTA
+  volt: '#FFB800', // Solar Amber
+  cyan: '#00E5FF', // Plasma Cyan
+  pink: '#A855F7', // Hyper Violet
+  gold: '#FFD166',
+  success: '#00FFA3',
+  danger: '#FF477E',
 
-  // Editorial typography
-  textPrimary: '#F2EFE9',   // Warm Bone White
-  textSecondary: '#9CA3B5', // Muted Ash
-  textMuted: '#5E6475',
+  // Typography
+  textPrimary: '#F5F8FF',
+  textSecondary: '#A3B3D9',
+  textMuted: '#63749E',
 };
 
 export const RADIUS = {
-  xs: 2,
-  sm: 4,
-  md: 6,
-  lg: 8,
-  xl: 10,
-  pill: 4, // Intentional sharp architectural chamfer instead of generic pills
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 22,
+  xl: 28,
+  pill: 999,
 };
 
 export const MONO_FONT = Platform.select({
@@ -49,39 +45,39 @@ export const MONO_FONT = Platform.select({
   default: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
 });
 
-export const TYPE: Record<string, TextStyle> = {
+export const TYPE = {
   micro: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 2.2,
-    textTransform: 'uppercase',
+    fontSize: 11,
+    fontWeight: '800' as const,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase' as const,
     color: COLORS.textSecondary,
   },
   mono: {
     fontFamily: MONO_FONT,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ['tabular-nums'] as ['tabular-nums'],
   },
   display: {
-    fontSize: 36,
-    fontWeight: '900',
-    letterSpacing: -1,
+    fontSize: 42,
+    fontWeight: '900' as const,
+    letterSpacing: -1.2,
+    lineHeight: 46,
     color: COLORS.textPrimary,
+    fontVariant: ['tabular-nums'] as ['tabular-nums'],
   },
   heading: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '900' as const,
     letterSpacing: -0.4,
     color: COLORS.textPrimary,
   },
 };
 
-export const WEB_BLUR: ViewStyle = {};
-
-export const GLASS_CARD: ViewStyle = {
+export const GLASS_CARD = {
   backgroundColor: COLORS.surface,
   borderWidth: 1,
   borderColor: COLORS.border,
-  borderRadius: RADIUS.sm,
+  borderRadius: RADIUS.lg,
 };
 
-export const CONTENT_MAX_WIDTH = 980;
+export const CONTENT_MAX_WIDTH = 1040;

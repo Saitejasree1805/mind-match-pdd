@@ -3,47 +3,47 @@ import { View, Animated, StyleSheet, Easing, Platform } from 'react-native';
 import { COLORS } from '../theme';
 
 const MonolithCanvas: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
-  const pulse = useRef(new Animated.Value(0)).current;
-  const scan = useRef(new Animated.Value(0)).current;
+  const drift = useRef(new Animated.Value(0)).current;
+  const orbit = useRef(new Animated.Value(0)).current;
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    const pulseAnim = Animated.loop(
+    const driftAnim = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, {
+        Animated.timing(drift, {
           toValue: 1,
-          duration: 5200,
+          duration: 7000,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
-        Animated.timing(pulse, {
+        Animated.timing(drift, {
           toValue: 0,
-          duration: 5200,
+          duration: 7000,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
       ]),
     );
-    const scanAnim = Animated.loop(
-      Animated.timing(scan, {
+    const orbitAnim = Animated.loop(
+      Animated.timing(orbit, {
         toValue: 1,
-        duration: 9000,
+        duration: 16000,
         easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
-    pulseAnim.start();
-    scanAnim.start();
+    driftAnim.start();
+    orbitAnim.start();
     return () => {
-      pulseAnim.stop();
-      scanAnim.stop();
+      driftAnim.stop();
+      orbitAnim.stop();
     };
-  }, [pulse, scan]);
+  }, [drift, orbit]);
 
-  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.06] });
-  const innerSpin = scan.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const lineOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.16, 0.36] });
-  const scanTranslate = scan.interpolate({ inputRange: [0, 1], outputRange: [-40, 720] });
+  const orb1Y = drift.interpolate({ inputRange: [0, 1], outputRange: [-24, 24] });
+  const orb2X = drift.interpolate({ inputRange: [0, 1], outputRange: [28, -28] });
+  const orbScale = drift.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.12] });
+  const spin = orbit.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
   const webMouseProps: any =
     Platform.OS === 'web'
@@ -61,42 +61,35 @@ const MonolithCanvas: React.FC<{ children?: React.ReactNode }> = ({ children }) 
   return (
     <View style={styles.root} {...webMouseProps}>
       <View style={styles.bgLayer} pointerEvents="none">
-        <View style={styles.verticalAxisLeft} />
-        <View style={styles.verticalAxisRight} />
-        <View style={styles.horizontalRuleTop} />
-
-        {/* Traveling synaptic telemetry pulse */}
+        {/* Bioluminescent Aurora Pools */}
         <Animated.View
           style={[
-            styles.synapseTracer,
-            { transform: [{ translateY: scanTranslate }] },
-          ]}
-        />
-
-        {/* Dual concentric architectural rings */}
-        <Animated.View
-          style={[
-            styles.synapseRing,
-            { opacity: lineOpacity, transform: [{ scale: ringScale }] },
+            styles.auroraMint,
+            { transform: [{ translateY: orb1Y }, { scale: orbScale }] },
           ]}
         />
         <Animated.View
           style={[
-            styles.synapseRingInner,
-            { transform: [{ rotate: innerSpin }] },
+            styles.auroraViolet,
+            { transform: [{ translateX: orb2X }, { scale: orbScale }] },
           ]}
         />
+        <View style={styles.auroraCyan} />
 
-        {/* Web pointer-reactive telemetry reticle */}
+        {/* Rotating Orbital Horizon Ring */}
+        <Animated.View style={[styles.orbitalRing, { transform: [{ rotate: spin }] }]}>
+          <View style={styles.orbitalNodeMint} />
+          <View style={styles.orbitalNodeCyan} />
+        </Animated.View>
+
+        {/* Pointer-reactive bioluminescent cursor aura (Web) */}
         {pointer && (
           <View
             style={[
-              styles.pointerReticle,
-              { left: pointer.x - 90, top: pointer.y - 90 },
-            ]}>
-            <View style={styles.pointerCrossH} />
-            <View style={styles.pointerCrossV} />
-          </View>
+              styles.pointerAura,
+              { left: pointer.x - 130, top: pointer.y - 130 },
+            ]}
+          />
         )}
       </View>
       <View style={styles.content}>{children}</View>
@@ -113,81 +106,69 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     overflow: 'hidden',
   },
-  verticalAxisLeft: {
+  auroraMint: {
     position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: '14%',
-    width: 1,
-    backgroundColor: 'rgba(242, 239, 233, 0.04)',
+    width: 440,
+    height: 440,
+    borderRadius: 220,
+    backgroundColor: 'rgba(0, 255, 163, 0.08)',
+    top: -140,
+    right: -100,
   },
-  verticalAxisRight: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: '14%',
-    width: 1,
-    backgroundColor: 'rgba(242, 239, 233, 0.04)',
-  },
-  horizontalRuleTop: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: '28%',
-    height: 1,
-    backgroundColor: 'rgba(242, 239, 233, 0.04)',
-  },
-  synapseTracer: {
-    position: 'absolute',
-    left: '14%',
-    width: 3,
-    height: 36,
-    marginLeft: -1,
-    backgroundColor: 'rgba(56, 189, 248, 0.35)',
-  },
-  synapseRing: {
+  auroraViolet: {
     position: 'absolute',
     width: 520,
     height: 520,
     borderRadius: 260,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 77, 46, 0.16)',
-    top: -160,
-    right: -140,
+    backgroundColor: 'rgba(168, 85, 247, 0.11)',
+    bottom: -180,
+    left: -140,
   },
-  synapseRingInner: {
+  auroraCyan: {
     position: 'absolute',
-    width: 380,
-    height: 380,
-    borderRadius: 190,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(56, 189, 248, 0.12)',
-    top: -90,
-    right: -70,
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: 'rgba(0, 229, 255, 0.06)',
+    top: '32%',
+    left: '25%',
   },
-  pointerReticle: {
+  orbitalRing: {
     position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
+    width: 640,
+    height: 640,
+    borderRadius: 320,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.12)',
-    backgroundColor: 'rgba(56, 189, 248, 0.025)',
+    borderColor: 'rgba(0, 229, 255, 0.09)',
+    top: -200,
+    right: -180,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pointerCrossH: {
+  orbitalNodeMint: {
     position: 'absolute',
-    width: 18,
-    height: 1,
-    backgroundColor: 'rgba(56, 189, 248, 0.25)',
+    top: -4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.primary,
   },
-  pointerCrossV: {
+  orbitalNodeCyan: {
     position: 'absolute',
-    width: 1,
-    height: 18,
-    backgroundColor: 'rgba(56, 189, 248, 0.25)',
+    bottom: -4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.cyan,
+  },
+  pointerAura: {
+    position: 'absolute',
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: 'rgba(0, 229, 255, 0.065)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 255, 163, 0.14)',
   },
   content: {
     flex: 1,
