@@ -75,8 +75,8 @@ const NeuralLabScreen: React.FC = () => {
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={TYPE.micro}>ANALYTICS // AVATAR // ALLIES // ARMORY</Text>
-            <Text style={styles.title}>NEURAL LAB</Text>
+            <Text style={TYPE.micro}>COGNITIVE INSIGHTS · AVATAR · COMPANIONS · GEAR</Text>
+            <Text style={styles.title}>Brain Lab & Gear</Text>
           </View>
           <View style={styles.shardBox}>
             <Text style={TYPE.micro}>SHARDS</Text>

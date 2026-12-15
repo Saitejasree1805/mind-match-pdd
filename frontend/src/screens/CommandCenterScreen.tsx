@@ -121,7 +121,7 @@ const CommandCenterScreen: React.FC = () => {
                     soundEngine.playButton();
                     navigation.navigate('Expedition');
                   }}>
-                  <Text style={styles.secondaryBtnText}>Memory Worlds</Text>
+                  <Text style={styles.secondaryBtnText} numberOfLines={1}>Worlds</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.secondaryBtn}
@@ -129,7 +129,7 @@ const CommandCenterScreen: React.FC = () => {
                     soundEngine.playButton();
                     navigation.navigate('CyberArena');
                   }}>
-                  <Text style={styles.secondaryBtnText}>1v1 Arena</Text>
+                  <Text style={styles.secondaryBtnText} numberOfLines={1}>1v1 Arena</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.storyBtn}
@@ -137,7 +137,7 @@ const CommandCenterScreen: React.FC = () => {
                     soundEngine.playButton();
                     setStoryOpen(true);
                   }}>
-                  <Text style={styles.storyBtnText}>Story</Text>
+                  <Text style={styles.storyBtnText} numberOfLines={1}>Story</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -194,7 +194,7 @@ const CommandCenterScreen: React.FC = () => {
               <TouchableOpacity
                 key={sk.id}
                 activeOpacity={0.85}
-                style={styles.skillTile}
+                style={[styles.skillTile, isWide ? styles.skillTileWide : styles.skillTileMobile]}
                 onPress={() => {
                   soundEngine.playButton();
                   navigation.navigate('MiniGames', { gameId: sk.id });
@@ -434,21 +434,24 @@ const styles = StyleSheet.create({
   secondaryRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   secondaryBtn: {
     flex: 1,
+    minWidth: 92,
     backgroundColor: COLORS.bg,
     borderWidth: 1.5,
     borderColor: COLORS.border,
     borderRadius: RADIUS.pill,
-    paddingVertical: 10,
+    paddingVertical: 11,
     paddingHorizontal: 12,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   secondaryBtnText: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '800' },
   storyBtn: {
     backgroundColor: '#EEF2FF',
     borderRadius: RADIUS.pill,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   storyBtnText: { color: COLORS.primary, fontSize: 12, fontWeight: '800' },
   sectionCard: { gap: 12 },
@@ -479,8 +482,7 @@ const styles = StyleSheet.create({
   skillsSection: { gap: 10 },
   skillsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   skillTile: {
-    flex: 1,
-    minWidth: 180,
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -489,8 +491,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
-    padding: 12,
+    padding: 14,
   },
+  skillTileWide: { flexBasis: '31.5%', minWidth: 220 },
+  skillTileMobile: { flexBasis: '47%', minWidth: 150 },
   skillIcon: {
     width: 40,
     height: 40,

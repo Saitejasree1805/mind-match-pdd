@@ -190,7 +190,7 @@ const GameScreen: React.FC = () => {
               />
             ) : (
               <View style={styles.customBox}>
-                <Text style={TYPE.micro}>MATRIX COMPLEXITY</Text>
+                <Text style={TYPE.micro}>CHOOSE DIFFICULTY</Text>
                 <View style={styles.diffRow}>
                   {DIFFICULTIES.map(d => {
                     const active = difficulty === d.key;
@@ -209,7 +209,7 @@ const GameScreen: React.FC = () => {
                   })}
                 </View>
 
-                <Text style={[TYPE.micro, { marginTop: 8 }]}>TILE PALETTE</Text>
+                <Text style={[TYPE.micro, { marginTop: 8 }]}>CARD STYLE</Text>
                 <View style={styles.themeRow}>
                   {THEMES.map(t => (
                     <TouchableOpacity
