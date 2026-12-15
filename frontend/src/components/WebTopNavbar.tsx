@@ -15,9 +15,17 @@ const TAB_META: Record<string, { sym: string; label: string }> = {
   Profile: { sym: '🛡️', label: 'Profile' },
 };
 
+const ROUTE_TO_RAIL: Record<string, 'home' | 'climate' | 'security' | 'lighting' | 'settings'> = {
+  NeuralCommand: 'home',
+  Expedition: 'climate',
+  CyberArena: 'security',
+  NeuralLab: 'lighting',
+  Profile: 'settings',
+};
+
 const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const { user, logout } = useAuth();
-  const { showToast } = useSpatial();
+  const { showToast, setActiveRail } = useSpatial();
   const [pillRect, setPillRect] = useState<{ left: number; width: number }>({ left: 4, width: 108 });
   const itemLayouts = useRef<Record<number, { x: number; width: number }>>({});
   const plusRotate = useRef(new Animated.Value(0)).current;
@@ -27,7 +35,12 @@ const WebTopNavbar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
     if (layout) {
       setPillRect({ left: layout.x, width: layout.width });
     }
-  }, [state.index]);
+    const routeName = state.routes[state.index]?.name;
+    const railId = routeName ? ROUTE_TO_RAIL[routeName] : undefined;
+    if (railId) {
+      setActiveRail(railId);
+    }
+  }, [state.index, state.routes, setActiveRail]);
 
   const spinPlus = (toValue: number) => {
     Animated.spring(plusRotate, {

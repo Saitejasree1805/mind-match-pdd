@@ -166,7 +166,7 @@ const GameShell: React.FC<GameShellProps> = ({
                       }}
                       style={[
                         styles.lvlPill,
-                        active && { backgroundColor: accent, borderColor: accent },
+                        active && { backgroundColor: COLORS.mint, borderColor: COLORS.mint },
                         locked && styles.lvlLocked,
                       ]}>
                       <Text style={[styles.lvlText, active && styles.lvlTextActive]}>
@@ -179,7 +179,7 @@ const GameShell: React.FC<GameShellProps> = ({
             </View>
 
             <TouchableOpacity
-              style={[styles.startBtn, { backgroundColor: accent }]}
+              style={[styles.startBtn, { backgroundColor: COLORS.mint }]}
               onPress={() => {
                 soundEngine.playButton();
                 onStart();
@@ -190,12 +190,12 @@ const GameShell: React.FC<GameShellProps> = ({
         )}
 
         {phase === 'playing' && (
-          <MonolithPanel style={styles.playCard} accentColor={accent}>
+          <MonolithPanel style={styles.playCard} accentColor={COLORS.mint}>
             {/* Telemetry Strip */}
             <View style={styles.hudRow}>
               <View style={styles.hudStat}>
                 <Text style={styles.hudLabel}>SCORE</Text>
-                <Animated.Text style={[styles.hudVal, { color: accent, transform: [{ scale: scorePop }] }]}>
+                <Animated.Text style={[styles.hudVal, { color: COLORS.mint, transform: [{ scale: scorePop }] }]}>
                   {score}
                 </Animated.Text>
               </View>
@@ -362,14 +362,14 @@ const styles = StyleSheet.create({
   },
   lvlLocked: { opacity: 0.4 },
   lvlText: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 12, fontWeight: '800' },
-  lvlTextActive: { color: '#FFFFFF', fontWeight: '900' },
+  lvlTextActive: { color: COLORS.darkInk, fontWeight: '900' },
   startBtn: {
     borderRadius: RADIUS.pill,
     paddingVertical: 14,
     paddingHorizontal: 22,
     alignItems: 'center',
   },
-  startText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 1 },
+  startText: { color: COLORS.darkInk, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
   playCard: { gap: 14 },
   hudRow: {
     flexDirection: 'row',

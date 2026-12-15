@@ -114,6 +114,11 @@ const BossArenaScreen: React.FC = () => {
         <MonolithPanel style={styles.bossCard} accentColor={bossAccent}>
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
+              <TouchableOpacity
+                style={styles.backPill}
+                onPress={() => navigation.goBack()}>
+                <Text style={styles.backPillText}>← Exit</Text>
+              </TouchableOpacity>
               <Text style={[styles.bossTag, { color: bossAccent }]}>5-PHASE COGNITIVE BOSS · PHASE 0{phase}/05</Text>
               <Text style={styles.bossName}>{boss.name}</Text>
               <Text style={styles.bossTitle}>{boss.title}</Text>
@@ -346,6 +351,17 @@ const styles = StyleSheet.create({
   bossCard: { gap: 14 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   headerLeft: { flex: 1, gap: 4 },
+  backPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginBottom: 6,
+  },
+  backPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   bossTag: { ...TYPE.micro },
   bossName: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 26 },
   bossTitle: { color: COLORS.textSecondary, fontSize: 13 },

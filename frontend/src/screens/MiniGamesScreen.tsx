@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, TextInput, StyleSheet, ScrollView, Platform } from 'react-native';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import MonolithPanel from '../components/MonolithPanel';
 import GameShell, { LabGameMeta, LabResultData } from '../games/shared/GameShell';
 import MemoryLabGame from '../games/memory/MemoryLabGame';
@@ -16,6 +16,7 @@ import { soundEngine } from '../utils/soundEngine';
 
 const MiniGamesScreen: React.FC = () => {
   const route = useRoute<any>();
+  const navigation = useNavigation<any>();
   const { brainLab, completeLabLevel, refreshLabCatalog } = useOdyssey();
 
   const categories = brainLab.categories || [];
@@ -216,6 +217,14 @@ const MiniGamesScreen: React.FC = () => {
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
         <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backPill}
+            onPress={() => {
+              soundEngine.playNav();
+              navigation.goBack();
+            }}>
+            <Text style={styles.backPillText}>← Back</Text>
+          </TouchableOpacity>
           <Text style={styles.kicker}>COGNITIVE ADVENTURE PLATFORM // 35 INTERACTIVE GAMES</Text>
           <Text style={styles.title}>Neural Brain Lab</Text>
           <Text style={styles.sub}>
@@ -348,6 +357,17 @@ const styles = StyleSheet.create({
       : {}),
   },
   header: { gap: 4 },
+  backPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginBottom: 6,
+  },
+  backPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   kicker: { ...TYPE.micro, color: COLORS.primary },
   title: { ...TYPE.heading, fontSize: 28, color: COLORS.textPrimary },
   sub: { color: COLORS.textSecondary, fontSize: 13 },

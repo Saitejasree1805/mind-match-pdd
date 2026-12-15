@@ -11,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import axios from 'axios';
+import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
 import MonolithPanel from '../components/MonolithPanel';
@@ -18,6 +19,7 @@ import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { Difficulty } from '../hooks/useGame';
 
 const AdminScreen: React.FC = () => {
+  const navigation = useNavigation<any>();
   const { authHeaders, addToast } = useAuth();
   const [tab, setTab] = useState<'overview' | 'users' | 'events' | 'telemetry' | 'lab'>('overview');
   const [metrics, setMetrics] = useState<any>(null);
@@ -165,6 +167,11 @@ const AdminScreen: React.FC = () => {
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
         <View style={styles.headerBlock}>
+          <TouchableOpacity
+            style={styles.backPill}
+            onPress={() => navigation.goBack()}>
+            <Text style={styles.backPillText}>← Back</Text>
+          </TouchableOpacity>
           <Text style={styles.kicker}>ADMINISTRATION · GAME & USER CONTROLS</Text>
           <Text style={styles.title}>Admin Console</Text>
         </View>
@@ -429,6 +436,17 @@ const styles = StyleSheet.create({
       : {}),
   },
   headerBlock: { gap: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
+  backPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginBottom: 6,
+  },
+  backPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   kicker: { ...TYPE.micro, color: COLORS.primary },
   title: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 24 },
   metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

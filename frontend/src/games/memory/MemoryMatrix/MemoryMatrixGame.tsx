@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   modePill: {
     borderWidth: 1.5,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   badge: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,

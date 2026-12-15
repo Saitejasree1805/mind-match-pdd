@@ -159,10 +159,8 @@ const RootNavigator = () => {
     <NavigationContainer theme={NavTheme}>
       <Stack.Navigator
         screenOptions={{
+          headerShown: false,
           contentStyle: { backgroundColor: 'transparent' },
-          headerStyle: { backgroundColor: 'rgba(34, 36, 30, 0.85)' },
-          headerTintColor: '#FFFFFF',
-          headerTitleStyle: { fontWeight: '700', fontSize: 14 },
         }}>
         {!isAuthenticated ? (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />

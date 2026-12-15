@@ -233,6 +233,11 @@ const MultiplayerArenaScreen: React.FC = () => {
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
         <View style={styles.topStrip}>
+          <TouchableOpacity
+            style={styles.backPill}
+            onPress={() => navigation.goBack()}>
+            <Text style={styles.backPillText}>← Arena</Text>
+          </TouchableOpacity>
           <Text style={styles.badge}>ROOM {room.code}</Text>
           <Text style={styles.badge}>{room.difficulty?.toUpperCase()}</Text>
           {gameStatus === 'playing' && (
@@ -398,10 +403,20 @@ const styles = StyleSheet.create({
   topStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
     paddingBottom: 10,
   },
+  backPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  backPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   badge: { ...TYPE.mono, color: COLORS.textPrimary, fontSize: 11, fontWeight: '800' },
   lobbyPanel: {
     backgroundColor: COLORS.surface,

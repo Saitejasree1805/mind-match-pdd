@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   modePill: {
     borderWidth: 1.5,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   diagBox: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     borderColor: COLORS.border,
     borderBottomColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   trayBtn: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: RADIUS.sm,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   resetBtn: {
     borderWidth: 1.5,
     borderColor: COLORS.border,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 18,
     paddingVertical: 12,
