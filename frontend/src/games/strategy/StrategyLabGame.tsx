@@ -339,7 +339,7 @@ const StrategyLabGame: React.FC<LabPlayProps> = ({
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: 16, width: '100%' },
   flex1: { flex: 1 },
-  prompt: { ...TYPE.micro, color: '#38BDF8', textAlign: 'center', fontSize: 11 },
+  prompt: { ...TYPE.micro, color: '#2563EB', textAlign: 'center', fontSize: 11 },
   rowGap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   hanoiRow: { flexDirection: 'row', gap: 12, width: '100%', maxWidth: 460, justifyContent: 'center' },
   towerCol: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   stepText: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '900' },
   verifyBtn: {
-    backgroundColor: '#38BDF8',
+    backgroundColor: '#2563EB',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 24,
     paddingVertical: 12,

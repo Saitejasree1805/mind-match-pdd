@@ -46,7 +46,7 @@ const CognitiveProfile: React.FC<CognitiveProfileProps> = ({
 
   const getHeatColor = (heat: number) => {
     if (heat >= 0.65) return 'rgba(255, 77, 46, 0.35)';
-    if (heat >= 0.3) return 'rgba(217, 255, 77, 0.25)';
+    if (heat >= 0.3) return 'rgba(245, 158, 11, 0.22)';
     return 'rgba(56, 189, 248, 0.14)';
   };
 

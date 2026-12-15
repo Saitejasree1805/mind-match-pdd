@@ -332,7 +332,7 @@ const HybridLabGame: React.FC<LabPlayProps> = ({
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: 16, width: '100%' },
-  prompt: { ...TYPE.micro, color: '#D9FF4D', textAlign: 'center', fontSize: 12 },
+  prompt: { ...TYPE.micro, color: '#0D9488', textAlign: 'center', fontSize: 12 },
   rowGap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   colGap: { width: '100%', maxWidth: 380, gap: 10 },
   box: {
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    borderColor: '#D9FF4D',
+    borderColor: '#0D9488',
     backgroundColor: COLORS.surfaceSolid,
     alignItems: 'center',
     justifyContent: 'center',
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellLit: { borderColor: '#D9FF4D', backgroundColor: 'rgba(217, 255, 77, 0.18)' },
+  cellLit: { borderColor: '#0D9488', backgroundColor: 'rgba(13, 148, 136, 0.16)' },
   cellNum: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 12 },
   routeBtn: {
     padding: 16,

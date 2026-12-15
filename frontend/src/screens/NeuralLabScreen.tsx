@@ -10,7 +10,7 @@ import NeuralGlyph from '../components/NeuralGlyph';
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
 import { Difficulty } from '../hooks/useGame';
 
-const AVATAR_COLORS = ['#FF4D2E', '#D9FF4D', '#38BDF8', '#2EE59D', '#F2EFE9'];
+const AVATAR_COLORS = ['#4F46E5', '#0284C7', '#059669', '#D97706', '#E11D48'];
 
 const NeuralLabScreen: React.FC = () => {
   const { authHeaders, addToast } = useAuth();

@@ -190,7 +190,7 @@ const ResultModal: React.FC<ResultModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(9, 10, 15, 0.92)' },
+  overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.65)' },
   modalScroll: { flex: 1 },
   scrollCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 18 },
   box: {
