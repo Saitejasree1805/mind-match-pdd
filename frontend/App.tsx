@@ -150,7 +150,11 @@ const RootNavigator = () => {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <View style={styles.loadingCard}>
+          <ActivityIndicator size="large" color={COLORS.mint} />
+          <Text style={styles.loadingTitle}>Mind Match</Text>
+          <Text style={styles.loadingSub}>Initializing Cognitive Studio…</Text>
+        </View>
       </View>
     );
   }
@@ -251,6 +255,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+  },
+  loadingCard: {
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 32,
+    paddingVertical: 28,
+    alignItems: 'center',
+    gap: 10,
+  },
+  loadingTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  loadingSub: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
   },
   tabPillIcon: {
     width: 28,

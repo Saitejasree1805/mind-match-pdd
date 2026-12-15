@@ -381,10 +381,10 @@ const SignalHunterGame: React.FC<LabPlayProps> = ({
                         size={22}
                         color={
                           showLock || isFound
-                            ? '#FFFFFF'
+                            ? COLORS.darkInk
                             : mode === 'signal_detection' && detectSyms[idx] === detectGlyph
-                              ? COLORS.danger
-                              : COLORS.primary
+                              ? COLORS.lime
+                              : COLORS.mint
                         }
                       />
                     )}

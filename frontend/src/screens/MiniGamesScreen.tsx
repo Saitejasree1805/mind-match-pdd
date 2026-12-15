@@ -41,6 +41,7 @@ const MiniGamesScreen: React.FC = () => {
   const [result, setResult] = useState<LabResultData | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef(Date.now());
+  const handledParamRef = useRef<string | null>(null);
 
   useEffect(() => {
     refreshLabCatalog();
@@ -48,21 +49,19 @@ const MiniGamesScreen: React.FC = () => {
 
   useEffect(() => {
     const paramGameId = route.params?.gameId;
-    if (paramGameId && games.length > 0) {
+    const paramKey = paramGameId ? `${paramGameId}:${route.params?.level || 1}:${route.params?.dailyId || ''}` : null;
+    if (paramGameId && paramKey && handledParamRef.current !== paramKey && games.length > 0) {
       const found = games.find(g => g.id === paramGameId);
       if (found) {
+        handledParamRef.current = paramKey;
         openGame(found, route.params?.level || 1, route.params?.dailyId || null);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route.params?.gameId, games.length]);
+  }, [route.params?.gameId, route.params?.level, route.params?.dailyId, games.length]);
 
   useEffect(() => {
-    if (phase === 'playing' && activeGame?.timed && typeof timeLeft === 'number') {
-      if (timeLeft <= 0) {
-        handleComplete(Math.max(55, Math.min(95, 85 - mistakes * 8)));
-        return;
-      }
+    if (phase === 'playing' && activeGame?.timed) {
       timerRef.current = setInterval(() => {
         setTimeLeft(t => (typeof t === 'number' && t > 0 ? t - 1 : 0));
       }, 1000);
@@ -71,8 +70,14 @@ const MiniGamesScreen: React.FC = () => {
       };
     }
     return undefined;
+  }, [phase, activeGame?.id, activeGame?.timed]);
+
+  useEffect(() => {
+    if (phase === 'playing' && activeGame?.timed && timeLeft === 0) {
+      handleComplete(Math.max(55, Math.min(95, 85 - mistakes * 8)));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, activeGame?.id, timeLeft]);
+  }, [phase, activeGame?.timed, timeLeft]);
 
   const openGame = (game: LabGameMeta, targetLvl?: number, dailyId: string | null = null) => {
     soundEngine.playButton();
