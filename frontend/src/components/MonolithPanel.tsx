@@ -1,55 +1,60 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { COLORS, RADIUS } from '../theme';
 
 interface MonolithPanelProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   accentColor?: string;
+  mintActive?: boolean;
 }
 
-const MonolithPanel: React.FC<MonolithPanelProps> = ({ children, style, accentColor }) => {
-  const enter = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.spring(enter, {
-      toValue: 1,
-      friction: 8,
-      tension: 80,
-      useNativeDriver: true,
-    }).start();
-  }, [enter]);
-
-  const translateY = enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
+const MonolithPanel: React.FC<MonolithPanelProps> = ({
+  children,
+  style,
+  accentColor,
+  mintActive,
+}) => {
+  // No nested backdrop-filter inside the frosted-glass window — keeps scrolling & interactions 60fps
+  const webSurfaceStyle: any =
+    Platform.OS === 'web'
+      ? mintActive
+        ? {
+            backgroundImage: 'linear-gradient(135deg, #e3fbb0 0%, #8ef0d6 45%, #3cc4b4 100%)',
+            boxShadow:
+              'inset 0 1px 0 rgba(255,255,255,0.65), 0 18px 40px -20px rgba(60, 196, 180, 0.45)',
+          }
+        : {
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16)',
+          }
+      : null;
 
   return (
-    <Animated.View
+    <View
       style={[
         styles.panel,
-        accentColor ? { borderTopColor: accentColor, borderTopWidth: 3 } : null,
-        { opacity: enter, transform: [{ translateY }] },
+        mintActive && styles.mintPanel,
+        accentColor ? { borderTopColor: accentColor, borderTopWidth: 2.5 } : null,
+        webSurfaceStyle,
         style,
       ]}>
       {children}
-    </Animated.View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   panel: {
     backgroundColor: COLORS.surface,
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
+    borderWidth: 1,
     borderColor: COLORS.border,
-    borderBottomColor: '#CBD5E1',
     borderRadius: RADIUS.lg,
     padding: 18,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
+  },
+  mintPanel: {
+    backgroundColor: COLORS.mint,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
   },
 });
 

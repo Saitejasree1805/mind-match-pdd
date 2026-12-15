@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Platform,
   ScrollView,
   useWindowDimensions,
   Modal,
@@ -194,8 +195,8 @@ const GameScreen: React.FC = () => {
     }
   };
 
-  const cardSize = Math.max(52, Math.floor((Math.min(width, 460) - 96) / 4));
-  const gridWidth = (cardSize + 8) * 4;
+  const cardSize = Math.max(58, Math.floor((Math.min(width, 460) - 96) / 4));
+  const gridWidth = (cardSize + 8) * 4 + 4;
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
@@ -396,8 +397,25 @@ const GameScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { flexGrow: 1, padding: 20, paddingBottom: 40 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  scroll: { flexGrow: 1, padding: 16, paddingBottom: 48 },
+  container: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.45)',
+        } as any)
+      : {}),
+  },
   setupWrap: { gap: 18 },
   topHeader: {
     flexDirection: 'row',
@@ -435,15 +453,15 @@ const styles = StyleSheet.create({
   diffRow: { flexDirection: 'row', gap: 8 },
   diffBtn: {
     flex: 1,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.xs,
+    borderRadius: RADIUS.sm,
     paddingVertical: 14,
     alignItems: 'center',
     gap: 4,
   },
-  diffBtnActive: { borderColor: COLORS.primary, backgroundColor: 'rgba(255, 77, 46, 0.12)' },
+  diffBtnActive: { borderColor: COLORS.mint, backgroundColor: 'rgba(142, 240, 214, 0.16)' },
   locked: { opacity: 0.35 },
   diffCode: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10 },
   diffLabel: { color: COLORS.textPrimary, fontWeight: '900', fontSize: 12, letterSpacing: 0.8 },
@@ -452,23 +470,23 @@ const styles = StyleSheet.create({
   themeBtn: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.xs,
+    borderRadius: RADIUS.sm,
     paddingVertical: 11,
     alignItems: 'center',
   },
-  themeBtnActive: { borderColor: COLORS.cyan },
+  themeBtnActive: { borderColor: COLORS.mint, backgroundColor: 'rgba(142, 240, 214, 0.14)' },
   themeText: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '700', fontSize: 11 },
   startBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.xs,
+    backgroundColor: COLORS.mint,
+    borderRadius: RADIUS.pill,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 4,
   },
-  startText: { ...TYPE.mono, color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
+  startText: { ...TYPE.mono, color: COLORS.darkInk, fontSize: 13, fontWeight: '900', letterSpacing: 1.4 },
   boardWrap: { alignItems: 'center', gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' },
   sectorHeader: { alignSelf: 'flex-start' },
   sectorLabel: { ...TYPE.mono, color: COLORS.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
@@ -501,10 +519,10 @@ const styles = StyleSheet.create({
   pauseBox: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.surfaceSolid,
     borderWidth: 1,
     borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.sm,
+    borderRadius: RADIUS.lg,
     padding: 24,
     alignItems: 'center',
     gap: 12,

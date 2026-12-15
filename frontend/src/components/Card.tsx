@@ -98,12 +98,12 @@ const Card: React.FC<CardProps> = ({
               : COLORS.border;
 
   const bgColor = isSonarTarget
-    ? '#E0F2FE'
+    ? 'rgba(14, 165, 233, 0.28)'
     : isMatched
-      ? '#ECFDF5'
+      ? 'rgba(142, 240, 214, 0.22)'
       : revealed
-        ? '#FFFFFF'
-        : '#EEF2FF';
+        ? 'rgba(18, 34, 30, 0.92)'
+        : 'rgba(22, 28, 24, 0.72)';
 
   const webHoverProps: any = Platform.OS === 'web'
     ? {
@@ -165,13 +165,18 @@ const Card: React.FC<CardProps> = ({
           <View style={{ transform: [{ scaleX: -1 }] }}>
             <NeuralGlyph
               symbol={value}
-              size={Math.round(size * 0.44)}
-              color={isMatched ? COLORS.success : accent}
+              size={Math.round(size * 0.46)}
+              color={isMatched ? COLORS.lime : accent}
             />
           </View>
         ) : (
           <View style={styles.backMark}>
-            <View style={[styles.backInner, { borderColor: isGlitch ? COLORS.primary : COLORS.border }]} />
+            <View
+              style={[
+                styles.backInner,
+                { borderColor: isGlitch ? COLORS.danger : 'rgba(142, 240, 214, 0.45)' },
+              ]}
+            />
           </View>
         )}
       </TouchableOpacity>
@@ -183,15 +188,15 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
-    borderBottomWidth: 4,
+    borderBottomWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    margin: 5,
+    margin: 4,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
     elevation: 3,
   },
   sonarBorder: {

@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barLabel: { ...TYPE.mono, width: 124, color: COLORS.textSecondary, fontSize: 11, fontWeight: '700' },
-  barTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#E2E8F0', overflow: 'hidden' },
+  barTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255, 255, 255, 0.16)', overflow: 'hidden' },
   barFill: { height: '100%' },
   barVal: { ...TYPE.mono, width: 38, color: COLORS.textPrimary, fontWeight: '800', fontSize: 11, textAlign: 'right' },
   calibBox: {

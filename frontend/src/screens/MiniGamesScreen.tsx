@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet, ScrollView, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import MonolithPanel from '../components/MonolithPanel';
 import GameShell, { LabGameMeta, LabResultData } from '../games/shared/GameShell';
@@ -328,7 +328,25 @@ const MiniGamesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 48 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
+  container: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+    gap: 16,
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.45)',
+        } as any)
+      : {}),
+  },
   header: { gap: 4 },
   kicker: { ...TYPE.micro, color: COLORS.primary },
   title: { ...TYPE.heading, fontSize: 28, color: COLORS.textPrimary },

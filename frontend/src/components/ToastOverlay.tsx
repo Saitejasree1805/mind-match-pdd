@@ -1,63 +1,84 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useAuth } from '../context/AuthContext';
-import { COLORS, RADIUS, TYPE } from '../theme';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Text, View, StyleSheet, Platform } from 'react-native';
+import { useSpatial } from '../context/SpatialContext';
+import { COLORS, RADIUS } from '../theme';
 
 const ToastOverlay: React.FC = () => {
-  const { toasts, removeToast } = useAuth();
+  const { toastMessage } = useSpatial();
+  const activeToast = toastMessage;
 
-  if (toasts.length === 0) {
-    return null;
-  }
+  const anim = useRef(new Animated.Value(0)).current;
 
-  const getAccent = (type: string) => {
-    if (type === 'success') return COLORS.success;
-    if (type === 'error') return COLORS.danger;
-    if (type === 'warning' || type === 'achievement') return COLORS.volt;
-    return COLORS.cyan;
-  };
+  useEffect(() => {
+    Animated.timing(anim, {
+      toValue: activeToast ? 1 : 0,
+      duration: 320,
+      useNativeDriver: true,
+    }).start();
+  }, [activeToast, anim]);
+
+  if (!activeToast) return null;
+
+  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
+
+  const webGlass: any =
+    Platform.OS === 'web'
+      ? {
+          backdropFilter: 'blur(24px) saturate(1.35)',
+          WebkitBackdropFilter: 'blur(24px) saturate(1.35)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 18px 40px -14px rgba(0,0,0,0.5)',
+        }
+      : null;
 
   return (
-    <View style={styles.container} pointerEvents="box-none">
-      {toasts.map(toast => (
-        <TouchableOpacity
-          key={toast.id}
-          activeOpacity={0.85}
-          onPress={() => removeToast(toast.id)}
-          style={[styles.toast, { borderLeftColor: getAccent(toast.type) }]}>
-          <Text style={styles.text}>{toast.message}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.wrap,
+        webGlass,
+        { opacity: anim, transform: [{ translateY }] },
+      ]}>
+      <View style={styles.checkCircle}>
+        <Text style={styles.checkMark}>✓</Text>
+      </View>
+      <Text style={styles.text}>{activeToast}</Text>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  wrap: {
     position: 'absolute',
-    top: 66,
-    left: 16,
-    right: 16,
+    bottom: 24,
+    alignSelf: 'center',
+    zIndex: 999,
+    flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 9999,
-    gap: 8,
-  },
-  toast: {
-    backgroundColor: COLORS.surfaceSolid,
+    gap: 10,
+    backgroundColor: 'rgba(86, 90, 82, 0.72)',
     borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderLeftWidth: 4,
-    borderRadius: RADIUS.xs,
+    borderColor: 'rgba(255, 255, 255, 0.24)',
     paddingHorizontal: 16,
-    paddingVertical: 11,
-    maxWidth: 460,
-    width: '100%',
+    paddingVertical: 10,
+    borderRadius: RADIUS.pill,
+  },
+  checkCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: COLORS.mint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkMark: {
+    color: COLORS.darkInk,
+    fontSize: 12,
+    fontWeight: '800',
   },
   text: {
-    ...TYPE.mono,
-    color: COLORS.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
 

@@ -407,9 +407,27 @@ const AdminScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 40 },
+  scroll: { padding: 16, paddingBottom: 48 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 16 },
+  container: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+    gap: 16,
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.45)',
+        } as any)
+      : {}),
+  },
   headerBlock: { gap: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 14 },
   kicker: { ...TYPE.micro, color: COLORS.primary },
   title: { ...TYPE.heading, color: COLORS.textPrimary, fontSize: 24 },

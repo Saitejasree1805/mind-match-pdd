@@ -6,16 +6,16 @@ import { useOdyssey } from '../context/OdysseyContext';
 import StoryCinematicModal from '../components/StoryCinematicModal';
 import MonolithPanel from '../components/MonolithPanel';
 import NeuralGlyph from '../components/NeuralGlyph';
-import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../theme';
+import { COLORS, CONTENT_MAX_WIDTH, FONT_FAMILY, RADIUS, TYPE } from '../theme';
 import { soundEngine } from '../utils/soundEngine';
 
 const QUICK_SKILLS = [
-  { id: 'memory_matrix', label: 'Memory', sub: 'Pattern recall', sym: '🧠', color: '#0284C7' },
-  { id: 'logic_circuit', label: 'Logic', sub: 'Circuit puzzles', sym: '⚡', color: '#7C3AED' },
-  { id: 'cube_explorer', label: 'Spatial', sub: '3D rotation', sym: '💎', color: '#059669' },
-  { id: 'number_reactor', label: 'Numbers', sub: 'Math synthesis', sym: '🔮', color: '#D97706' },
-  { id: 'signal_hunter', label: 'Attention', sub: 'Focus tracking', sym: '👁️', color: '#E11D48' },
-  { id: 'tower_architect', label: 'Strategy', sub: 'Tower & balance', sym: '🛡️', color: '#2563EB' },
+  { id: 'memory_matrix', label: 'Memory', sub: 'Pattern recall', sym: '🧠', color: '#8EF0D6' },
+  { id: 'logic_circuit', label: 'Logic', sub: 'Circuit puzzles', sym: '⚡', color: '#E3FBB0' },
+  { id: 'cube_explorer', label: 'Spatial', sub: '3D rotation', sym: '💎', color: '#3CC4B4' },
+  { id: 'number_reactor', label: 'Numbers', sub: 'Math synthesis', sym: '🔮', color: '#7EE8D0' },
+  { id: 'signal_hunter', label: 'Attention', sub: 'Focus tracking', sym: '👁️', color: '#E3FBB0' },
+  { id: 'tower_architect', label: 'Strategy', sub: 'Tower & balance', sym: '🛡️', color: '#8EF0D6' },
 ];
 
 const CommandCenterScreen: React.FC = () => {
@@ -51,9 +51,19 @@ const CommandCenterScreen: React.FC = () => {
   const dailyChallenges = brainLab?.dailyChallenges || [];
   const dailyCompleted = brainLab?.dailyCompleted || [];
 
+  const webWindowGlass: any =
+    Platform.OS === 'web'
+      ? {
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.45)',
+        }
+      : null;
+
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
-      <View style={styles.container}>
+      <View style={[styles.spatialWindow, webWindowGlass]}>
         {/* 1. Friendly Welcome + Simple Progress Row */}
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
@@ -70,7 +80,7 @@ const CommandCenterScreen: React.FC = () => {
             </View>
             <View style={styles.statPill}>
               <Text style={styles.statLbl}>SHARDS</Text>
-              <Text style={[styles.statVal, { color: COLORS.volt }]}>{neuralShards}</Text>
+              <Text style={[styles.statVal, { color: COLORS.lime }]}>{neuralShards}</Text>
             </View>
             <View style={styles.xpPill}>
               <View style={styles.xpTop}>
@@ -94,50 +104,60 @@ const CommandCenterScreen: React.FC = () => {
           </View>
         )}
 
-        {/* 2. Quick Start Action Hub */}
-        <MonolithPanel accentColor={COLORS.primary} style={styles.heroCard}>
+        {/* 2. Quick Start Action Hub (HAVEN Mint-Gradient Hero Card) */}
+        <MonolithPanel mintActive style={styles.heroCard}>
           <View style={[styles.heroSplit, isWide && styles.heroSplitWide]}>
             <View style={styles.heroInfo}>
-              <Text style={styles.heroKicker}>READY TO TRAIN?</Text>
-              <Text style={styles.heroTitle}>Pick a mode and start playing</Text>
-              <Text style={styles.heroDesc}>
+              <Text style={[styles.heroKicker, { color: COLORS.darkInk }]}>READY TO TRAIN?</Text>
+              <Text style={[styles.heroTitle, { color: COLORS.darkInk }]}>
+                Pick a mode and start playing
+              </Text>
+              <Text style={[styles.heroDesc, { color: 'rgba(20, 38, 34, 0.78)' }]}>
                 Choose from 35 interactive brain games, classic memory card worlds, or challenge a live opponent.
               </Text>
             </View>
 
             <View style={styles.heroActions}>
               <TouchableOpacity
-                style={styles.primaryBtn}
+                style={[styles.primaryBtn, { backgroundColor: '#142622' }]}
                 onPress={() => {
                   soundEngine.playButton();
                   navigation.navigate('MiniGames');
                 }}>
-                <Text style={styles.primaryBtnText}>Play Brain Games (35) →</Text>
+                <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
+                  Play Brain Games (35) →
+                </Text>
               </TouchableOpacity>
               <View style={styles.secondaryRow}>
                 <TouchableOpacity
-                  style={styles.secondaryBtn}
+                  style={[styles.secondaryBtn, { backgroundColor: 'rgba(20, 38, 34, 0.12)', borderColor: 'rgba(20, 38, 34, 0.2)' }]}
                   onPress={() => {
                     soundEngine.playButton();
                     navigation.navigate('Expedition');
                   }}>
-                  <Text style={styles.secondaryBtnText} numberOfLines={1}>Worlds</Text>
+                  <Text style={[styles.secondaryBtnText, { color: COLORS.darkInk }]} numberOfLines={1}>
+                    Worlds
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={styles.secondaryBtn}
+                  style={[styles.secondaryBtn, { backgroundColor: 'rgba(20, 38, 34, 0.12)', borderColor: 'rgba(20, 38, 34, 0.2)' }]}
                   onPress={() => {
                     soundEngine.playButton();
                     navigation.navigate('CyberArena');
                   }}>
-                  <Text style={styles.secondaryBtnText} numberOfLines={1}>1v1 Arena</Text>
+                  <Text style={[styles.secondaryBtnText, { color: COLORS.darkInk }]} numberOfLines={1}>
+                    1v1 Arena
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={styles.storyBtn}
+                  style={[styles.storyBtn, { backgroundColor: 'rgba(255, 255, 255, 0.5)', borderColor: 'rgba(255, 255, 255, 0.7)' }]}
                   onPress={() => {
                     soundEngine.playButton();
                     setStoryOpen(true);
                   }}>
-                  <Text style={styles.storyBtnText} numberOfLines={1}>Story</Text>
+                  <Text style={[styles.storyBtnText, { color: COLORS.darkInk }]} numberOfLines={1}>
+                    Story
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -350,8 +370,18 @@ const CommandCenterScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: 18, paddingBottom: 48 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 18 },
+  scroll: { padding: 16, paddingBottom: 48 },
+  spatialWindow: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    gap: 18,
+  },
   flex1: { flex: 1 },
   headerRow: {
     flexDirection: 'row',
@@ -361,13 +391,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headerLeft: { gap: 2 },
-  greeting: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.6 },
-  subGreeting: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary },
+  greeting: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    letterSpacing: -0.6,
+    ...(FONT_FAMILY ? { fontFamily: FONT_FAMILY } : {}),
+  },
+  subGreeting: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
   statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' },
   statPill: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 14,
@@ -375,11 +410,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statLbl: { ...TYPE.micro, fontSize: 9, color: COLORS.textMuted },
-  statVal: { ...TYPE.mono, fontSize: 18, fontWeight: '900', color: COLORS.textPrimary },
+  statVal: { ...TYPE.mono, fontSize: 18, fontWeight: '700', color: COLORS.textPrimary },
   xpPill: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 14,
@@ -388,97 +422,99 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   xpTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  xpTxt: { ...TYPE.mono, fontSize: 10, fontWeight: '800', color: COLORS.primary },
-  xpTrack: { height: 6, borderRadius: 3, backgroundColor: '#E2E8F0', overflow: 'hidden' },
-  xpFill: { height: '100%', backgroundColor: COLORS.primary, borderRadius: 3 },
+  xpTxt: { ...TYPE.mono, fontSize: 10, fontWeight: '700', color: COLORS.mint },
+  xpTrack: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden' },
+  xpFill: { height: '100%', backgroundColor: COLORS.mint, borderRadius: 3 },
   eventBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: 'rgba(227, 251, 176, 0.14)',
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: 'rgba(227, 251, 176, 0.35)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   eventBadge: {
-    backgroundColor: COLORS.volt,
-    color: '#FFFFFF',
+    backgroundColor: COLORS.lime,
+    color: COLORS.darkInk,
     fontSize: 10,
-    fontWeight: '900',
-    paddingHorizontal: 8,
+    fontWeight: '800',
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
     overflow: 'hidden',
   },
-  eventText: { flex: 1, color: '#92400E', fontSize: 12, fontWeight: '700' },
+  eventText: { flex: 1, color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
   heroCard: { padding: 20 },
   heroSplit: { gap: 16 },
   heroSplitWide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 24 },
   heroInfo: { flex: 1, gap: 6 },
-  heroKicker: { ...TYPE.micro, fontSize: 10, color: COLORS.primary },
-  heroTitle: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: -0.4 },
+  heroKicker: { ...TYPE.micro, fontSize: 10, color: COLORS.mint },
+  heroTitle: { fontSize: 22, fontWeight: '700', color: COLORS.textPrimary, letterSpacing: -0.4 },
   heroDesc: { fontSize: 13, color: COLORS.textSecondary, lineHeight: 19 },
   heroActions: { gap: 10, minWidth: 270 },
   primaryBtn: {
-    backgroundColor: COLORS.primary,
-    borderBottomWidth: 4,
-    borderBottomColor: '#3730A3',
+    backgroundColor: COLORS.mint,
     borderRadius: RADIUS.pill,
     paddingVertical: 14,
     paddingHorizontal: 22,
     alignItems: 'center',
   },
-  primaryBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  primaryBtnText: { color: COLORS.darkInk, fontSize: 14, fontWeight: '800' },
   secondaryRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   secondaryBtn: {
     flex: 1,
     minWidth: 92,
-    backgroundColor: COLORS.bg,
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
     borderRadius: RADIUS.pill,
     paddingVertical: 11,
     paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secondaryBtnText: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '800' },
+  secondaryBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   storyBtn: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: 'rgba(142, 240, 214, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(142, 240, 214, 0.35)',
     borderRadius: RADIUS.pill,
     paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  storyBtnText: { color: COLORS.primary, fontSize: 12, fontWeight: '800' },
+  storyBtnText: { color: COLORS.mint, fontSize: 12, fontWeight: '700' },
   sectionCard: { gap: 12 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  sectionTitle: { fontSize: 18, fontWeight: '900', color: COLORS.textPrimary },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary },
   sectionSub: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
   progressBadge: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: 'rgba(142, 240, 214, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(142, 240, 214, 0.3)',
     borderRadius: RADIUS.pill,
     paddingHorizontal: 12,
     paddingVertical: 5,
   },
-  progressBadgeText: { fontSize: 11, fontWeight: '800', color: COLORS.success },
+  progressBadgeText: { fontSize: 11, fontWeight: '700', color: COLORS.mint },
   dailyScroll: { gap: 10 },
   dailyCard: {
     width: 195,
-    backgroundColor: COLORS.bg,
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
     borderRadius: RADIUS.md,
     padding: 12,
     gap: 4,
   },
-  dailyCardDone: { borderColor: COLORS.success, backgroundColor: '#ECFDF5' },
-  dailyCat: { ...TYPE.micro, fontSize: 9, color: COLORS.primary },
-  dailyName: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '800' },
-  dailyReward: { ...TYPE.mono, fontSize: 10, color: COLORS.success, fontWeight: '800' },
+  dailyCardDone: { borderColor: COLORS.mint, backgroundColor: 'rgba(142, 240, 214, 0.14)' },
+  dailyCat: { ...TYPE.micro, fontSize: 9, color: COLORS.mint },
+  dailyName: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '700' },
+  dailyReward: { ...TYPE.mono, fontSize: 10, color: COLORS.lime, fontWeight: '700' },
   skillsSection: { gap: 10 },
   skillsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   skillTile: {
@@ -486,11 +522,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.lg,
     padding: 14,
   },
   skillTileWide: { flexBasis: '31.5%', minWidth: 220 },
@@ -502,45 +537,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  skillName: { fontSize: 14, fontWeight: '800', color: COLORS.textPrimary },
+  skillName: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
   skillSub: { fontSize: 11, color: COLORS.textSecondary },
-  skillArrow: { fontSize: 16, fontWeight: '900' },
+  skillArrow: { fontSize: 16, fontWeight: '700' },
   tabSwitchRow: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: 'rgba(255,255,255,0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
     borderRadius: RADIUS.pill,
     padding: 4,
     gap: 4,
   },
   tabBtn: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
   tabBtnActive: { backgroundColor: '#FFFFFF' },
-  tabBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.textSecondary },
-  tabBtnTextActive: { color: COLORS.primary },
+  tabBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary },
+  tabBtnTextActive: { color: '#1b1d19' },
   lowerGrid: { gap: 14 },
   lowerGridWide: { flexDirection: 'row', gap: 14 },
   lowerCol: { flex: 1, gap: 10 },
-  panelTitle: { fontSize: 16, fontWeight: '900', color: COLORS.textPrimary },
-  seasonXp: { ...TYPE.mono, fontSize: 12, fontWeight: '800', color: COLORS.pink },
-  missionRow: { backgroundColor: COLORS.bg, borderRadius: RADIUS.md, padding: 12, gap: 8 },
+  panelTitle: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary },
+  seasonXp: { ...TYPE.mono, fontSize: 12, fontWeight: '700', color: COLORS.mint },
+  missionRow: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: RADIUS.md,
+    padding: 12,
+    gap: 8,
+  },
   missionTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  missionTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
+  missionTitle: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '700' },
   missionMeta: { color: COLORS.textSecondary, fontSize: 11, marginTop: 2 },
-  missionTrack: { height: 6, borderRadius: 3, backgroundColor: '#E2E8F0', overflow: 'hidden' },
-  missionFill: { height: '100%', backgroundColor: COLORS.cyan, borderRadius: 3 },
+  missionTrack: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
+  missionFill: { height: '100%', backgroundColor: COLORS.mint, borderRadius: 3 },
   tierBadge: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: 'rgba(142, 240, 214, 0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tierText: { color: COLORS.pink, fontSize: 11, fontWeight: '900' },
-  claimBtn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
-  claimBtnDisabled: { backgroundColor: '#E2E8F0' },
-  claimText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  tierText: { color: COLORS.mint, fontSize: 11, fontWeight: '800' },
+  claimBtn: { backgroundColor: COLORS.mint, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
+  claimBtnDisabled: { backgroundColor: 'rgba(255,255,255,0.12)' },
+  claimText: { color: COLORS.darkInk, fontSize: 11, fontWeight: '800' },
   claimTextDisabled: { color: COLORS.textSecondary },
-  claimedTag: { color: COLORS.success, fontSize: 11, fontWeight: '800' },
+  claimedTag: { color: COLORS.success, fontSize: 11, fontWeight: '700' },
   bossGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   bossCard: {
     flex: 1,
@@ -548,7 +592,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
     borderRadius: RADIUS.md,
     padding: 12,
   },
@@ -556,14 +602,14 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#FFE4E6',
+    backgroundColor: 'rgba(255, 92, 119, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bossNum: { color: COLORS.danger, fontWeight: '900', fontSize: 12 },
-  bossName: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
+  bossNum: { color: COLORS.danger, fontWeight: '800', fontSize: 12 },
+  bossName: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '700' },
   bossSub: { color: COLORS.textSecondary, fontSize: 11 },
-  fightTag: { color: COLORS.danger, fontSize: 12, fontWeight: '800' },
+  fightTag: { color: COLORS.mint, fontSize: 12, fontWeight: '700' },
 });
 
 export default CommandCenterScreen;

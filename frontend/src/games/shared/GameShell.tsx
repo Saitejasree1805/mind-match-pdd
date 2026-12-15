@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Animated, Platform } from 'react-native';
 import MonolithPanel from '../../components/MonolithPanel';
 import { COLORS, CONTENT_MAX_WIDTH, RADIUS, TYPE } from '../../theme';
 import { soundEngine } from '../../utils/soundEngine';
@@ -127,16 +127,16 @@ const GameShell: React.FC<GameShellProps> = ({
           </TouchableOpacity>
 
           <View style={styles.envBadge}>
-            <View style={[styles.envDot, { backgroundColor: accent }]} />
-            <Text style={[styles.envText, { color: accent }]}>
+            <View style={[styles.envDot, { backgroundColor: COLORS.mint }]} />
+            <Text style={[styles.envText, { color: COLORS.mint }]}>
               {environmentName.toUpperCase()} · LVL {level} ({getLevelTierName(level)})
             </Text>
           </View>
         </View>
 
         {phase === 'briefing' && (
-          <MonolithPanel style={styles.briefCard} accentColor={accent}>
-            <Text style={[TYPE.micro, { color: accent }]}>{game.skill}</Text>
+          <MonolithPanel style={styles.briefCard} accentColor={COLORS.mint}>
+            <Text style={[TYPE.micro, { color: COLORS.mint }]}>{game.skill}</Text>
             <Text style={styles.gameTitle}>{game.name}</Text>
             <Text style={styles.objText}>{game.objective}</Text>
 
@@ -292,7 +292,25 @@ const GameShell: React.FC<GameShellProps> = ({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 48 },
-  container: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 14 },
+  container: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+    gap: 14,
+    backgroundColor: COLORS.glass,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.45)',
+        } as any)
+      : {}),
+  },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   backBtn: {
     backgroundColor: COLORS.surface,
@@ -320,16 +338,16 @@ const styles = StyleSheet.create({
   gameTitle: { ...TYPE.heading, fontSize: 28, color: COLORS.textPrimary },
   objText: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 20 },
   howBox: {
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
     padding: 14,
     gap: 6,
   },
-  howLabel: { ...TYPE.micro, fontSize: 10, color: COLORS.cyan },
+  howLabel: { ...TYPE.micro, fontSize: 10, color: COLORS.mint },
   howBody: { color: COLORS.textPrimary, fontSize: 13, lineHeight: 19 },
-  axesBody: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 11, marginTop: 4 },
+  axesBody: { ...TYPE.mono, color: COLORS.textSecondary, fontSize: 11, marginTop: 4 },
   levelSection: { gap: 8 },
   levelGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lvlPill: {
@@ -339,7 +357,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.surfaceSolid,
+    backgroundColor: 'rgba(255, 255, 255, 0.09)',
     alignItems: 'center',
   },
   lvlLocked: { opacity: 0.4 },
@@ -387,7 +405,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: RADIUS.md,
     padding: 10,
-    backgroundColor: COLORS.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
   },
   feedbackText: { fontSize: 12, fontWeight: '800' },

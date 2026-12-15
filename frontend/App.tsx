@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { StatusBar, View, ActivityIndicator, StyleSheet, Text, Platform, useWindowDimensions } from 'react-native';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBar, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -8,9 +8,11 @@ import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-nati
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OdysseyProvider } from './src/context/OdysseyContext';
 import { SocketProvider } from './src/context/SocketContext';
+import { SpatialProvider } from './src/context/SpatialContext';
 import MonolithCanvas from './src/components/MonolithCanvas';
 import ToastOverlay from './src/components/ToastOverlay';
 import WebTopNavbar from './src/components/WebTopNavbar';
+import SpatialIconRail from './src/components/SpatialIconRail';
 
 import AuthScreen from './src/screens/AuthScreen';
 import CommandCenterScreen from './src/screens/CommandCenterScreen';
@@ -42,7 +44,7 @@ const NavTheme = {
 
 const TabGlyph = ({ sym, focused }: { sym: string; focused: boolean }) => (
   <View style={[styles.tabPillIcon, focused && styles.tabPillIconActive]}>
-    <NeuralGlyph symbol={sym} size={15} color={focused ? '#FFFFFF' : COLORS.textSecondary} />
+    <NeuralGlyph symbol={sym} size={15} color={focused ? COLORS.darkInk : COLORS.textSecondary} />
   </View>
 );
 
@@ -52,15 +54,39 @@ const ArenaIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="⚡" foc
 const LabIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="💎" focused={focused} />;
 const ProfileIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="🛡️" focused={focused} />;
 
-const MainTabs = () => {
+const withFocusScene = <P extends object>(Wrapped: React.ComponentType<P>): React.FC<P> => {
+  const FocusedScene: React.FC<P> = (props) => {
+    const isFocused = useIsFocused();
+    if (!isFocused) {
+      return <View style={styles.hiddenScene} />;
+    }
+    return (
+      <View style={styles.activeScene}>
+        <Wrapped {...props} />
+      </View>
+    );
+  };
+  return FocusedScene;
+};
+
+const FocusedCommandCenter = withFocusScene(CommandCenterScreen);
+const FocusedGameScreen = withFocusScene(GameScreen);
+const FocusedMultiplayerScreen = withFocusScene(MultiplayerScreen);
+const FocusedNeuralLabScreen = withFocusScene(NeuralLabScreen);
+const FocusedProfileSocialScreen = withFocusScene(ProfileSocialScreen);
+
+const MainTabs = ({ navigation }: any) => {
   const { width } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && width >= 768;
+  const isDesktopWeb = Platform.OS === 'web' && width > 900;
 
   const renderTabBar = (props: BottomTabBarProps) =>
     isDesktopWeb ? <WebTopNavbar {...props} /> : <BottomTabBar {...props} />;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {isDesktopWeb && (
+        <SpatialIconRail onNavigateTab={(tabName) => navigation.navigate(tabName)} />
+      )}
       <Tab.Navigator
         tabBar={renderTabBar}
         screenOptions={{
@@ -68,10 +94,10 @@ const MainTabs = () => {
           tabBarPosition: isDesktopWeb ? 'top' : 'bottom',
           sceneStyle: { backgroundColor: 'transparent' },
           tabBarStyle: {
-            backgroundColor: '#FFFFFF',
-            borderTopWidth: 1.5,
-            borderWidth: 1.5,
-            borderColor: COLORS.border,
+            backgroundColor: 'rgba(62, 66, 58, 0.72)',
+            borderTopWidth: 1,
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.22)',
             borderRadius: RADIUS.xl,
             marginHorizontal: 14,
             marginBottom: 10,
@@ -79,38 +105,38 @@ const MainTabs = () => {
             paddingBottom: 6,
             paddingTop: 6,
           },
-          tabBarActiveTintColor: COLORS.primary,
+          tabBarActiveTintColor: COLORS.mint,
           tabBarInactiveTintColor: COLORS.textMuted,
           tabBarLabelStyle: {
             fontSize: 9,
-            fontWeight: '800',
-            letterSpacing: 0.8,
+            fontWeight: '700',
+            letterSpacing: 0.7,
             textTransform: 'uppercase',
           },
         }}>
         <Tab.Screen
           name="NeuralCommand"
-          component={CommandCenterScreen}
+          component={FocusedCommandCenter}
           options={{ title: 'Command', tabBarLabel: 'COMMAND', tabBarIcon: CommandIcon }}
         />
         <Tab.Screen
           name="Expedition"
-          component={GameScreen}
+          component={FocusedGameScreen}
           options={{ title: 'Expedition', tabBarLabel: 'SECTORS', tabBarIcon: ExpeditionIcon }}
         />
         <Tab.Screen
           name="CyberArena"
-          component={MultiplayerScreen}
+          component={FocusedMultiplayerScreen}
           options={{ title: 'Arena', tabBarLabel: 'ARENA', tabBarIcon: ArenaIcon }}
         />
         <Tab.Screen
           name="NeuralLab"
-          component={NeuralLabScreen}
+          component={FocusedNeuralLabScreen}
           options={{ title: 'Lab', tabBarLabel: 'LAB', tabBarIcon: LabIcon }}
         />
         <Tab.Screen
           name="Profile"
-          component={ProfileSocialScreen}
+          component={FocusedProfileSocialScreen}
           options={{ title: 'Profile', tabBarLabel: 'PROFILE', tabBarIcon: ProfileIcon }}
         />
       </Tab.Navigator>
@@ -134,9 +160,9 @@ const RootNavigator = () => {
       <Stack.Navigator
         screenOptions={{
           contentStyle: { backgroundColor: 'transparent' },
-          headerStyle: { backgroundColor: COLORS.bg },
-          headerTintColor: COLORS.textPrimary,
-          headerTitleStyle: { fontWeight: '800', fontSize: 14 },
+          headerStyle: { backgroundColor: 'rgba(34, 36, 30, 0.85)' },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: { fontWeight: '700', fontSize: 14 },
         }}>
         {!isAuthenticated ? (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
@@ -200,24 +226,28 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics ?? WEB_FALLBACK_METRICS}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
-      <MonolithCanvas>
-        <ErrorBoundary>
-          <AuthProvider>
-            <OdysseyProvider>
-              <SocketProvider>
-                <RootNavigator />
-                <ToastOverlay />
-              </SocketProvider>
-            </OdysseyProvider>
-          </AuthProvider>
-        </ErrorBoundary>
-      </MonolithCanvas>
+      <SpatialProvider>
+        <MonolithCanvas>
+          <ErrorBoundary>
+            <AuthProvider>
+              <OdysseyProvider>
+                <SocketProvider>
+                  <RootNavigator />
+                  <ToastOverlay />
+                </SocketProvider>
+              </OdysseyProvider>
+            </AuthProvider>
+          </ErrorBoundary>
+        </MonolithCanvas>
+      </SpatialProvider>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
+  activeScene: { flex: 1 },
+  hiddenScene: { display: 'none' },
   loading: {
     flex: 1,
     justifyContent: 'center',
@@ -232,7 +262,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabPillIconActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.mint,
   },
   tabCode: {
     ...TYPE.mono,
