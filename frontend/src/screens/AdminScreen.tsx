@@ -41,27 +41,27 @@ const AdminScreen: React.FC = () => {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [ov, us, ev, tel, lab] = await Promise.all([
+      const [ov, us, ev, tel, lab] = await Promise.allSettled([
         axios.get(`${API_BASE}/admin/overview`, authHeaders()),
         axios.get(`${API_BASE}/admin/users`, authHeaders()),
         axios.get(`${API_BASE}/admin/events`, authHeaders()),
         axios.get(`${API_BASE}/admin/telemetry`, authHeaders()),
         axios.get(`${API_BASE}/odyssey/lab/catalog`, authHeaders()),
       ]);
-      if (ov.data.success) {
-        setMetrics(ov.data.metrics);
+      if (ov.status === 'fulfilled' && ov.value.data.success) {
+        setMetrics(ov.value.data.metrics);
       }
-      if (us.data.success) {
-        setUsers(us.data.users || []);
+      if (us.status === 'fulfilled' && us.value.data.success) {
+        setUsers(us.value.data.users || []);
       }
-      if (ev.data.success) {
-        setEvents(ev.data.events || []);
+      if (ev.status === 'fulfilled' && ev.value.data.success) {
+        setEvents(ev.value.data.events || []);
       }
-      if (tel.data.success) {
-        setTelemetry(tel.data);
+      if (tel.status === 'fulfilled' && tel.value.data.success) {
+        setTelemetry(tel.value.data);
       }
-      if (lab.data.success) {
-        setLabGames(lab.data.games || []);
+      if (lab.status === 'fulfilled' && lab.value.data.success) {
+        setLabGames(lab.value.data.games || []);
       }
     } catch {
       addToast('Failed to load admin data.', 'error');

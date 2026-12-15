@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { StatusBar, View, ActivityIndicator, StyleSheet, Text, Platform, useWindowDimensions } from 'react-native';
-import { NavigationContainer, DefaultTheme, useIsFocused } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBar, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -52,14 +52,6 @@ const ArenaIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="⚡" foc
 const LabIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="💎" focused={focused} />;
 const ProfileIcon = ({ focused }: { focused: boolean }) => <TabGlyph sym="🛡️" focused={focused} />;
 
-const FocusGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const isFocused = useIsFocused();
-  if (!isFocused) {
-    return null;
-  }
-  return <>{children}</>;
-};
-
 const MainTabs = () => {
   const { width } = useWindowDimensions();
   const isDesktopWeb = Platform.OS === 'web' && width >= 768;
@@ -70,9 +62,7 @@ const MainTabs = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <Tab.Navigator
-        detachInactiveScreens
         tabBar={renderTabBar}
-        screenLayout={({ children }) => <FocusGate>{children}</FocusGate>}
         screenOptions={{
           headerShown: false,
           tabBarPosition: isDesktopWeb ? 'top' : 'bottom',

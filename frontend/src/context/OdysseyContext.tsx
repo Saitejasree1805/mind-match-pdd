@@ -3,6 +3,7 @@ import axios from 'axios';
 import { API_BASE } from '../config';
 import { useAuth } from './AuthContext';
 import { soundEngine } from '../utils/soundEngine';
+import { FALLBACK_CATEGORIES, FALLBACK_GAMES } from '../games/shared/fallbackCatalog';
 
 interface OdysseyContextValue {
   odysseyState: any;
@@ -57,8 +58,8 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     labProgress: Record<string, any>;
     dailyCompleted: string[];
   }>({
-    categories: [],
-    games: [],
+    categories: FALLBACK_CATEGORIES,
+    games: FALLBACK_GAMES,
     dailyChallenges: [],
     labProgress: {},
     dailyCompleted: [],
@@ -72,15 +73,15 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const { data } = await axios.get(`${API_BASE}/odyssey/lab/catalog`, authHeaders());
       if (data.success) {
         setBrainLab({
-          categories: data.categories || [],
-          games: data.games || [],
+          categories: data.categories?.length ? data.categories : FALLBACK_CATEGORIES,
+          games: data.games?.length ? data.games : FALLBACK_GAMES,
           dailyChallenges: data.dailyChallenges || [],
           labProgress: data.labProgress || {},
           dailyCompleted: data.dailyCompleted || [],
         });
       }
     } catch {
-      // ignore
+      // Keep fallback catalog active
     }
   }, [isAuthenticated, authHeaders]);
 

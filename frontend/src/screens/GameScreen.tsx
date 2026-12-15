@@ -48,8 +48,69 @@ const GameScreen: React.FC = () => {
   const [cardTheme, setCardTheme] = useState('neon-brain');
   const [activeSector, setActiveSector] = useState<SectorItem | null>(null);
 
-  const [sectors, setSectors] = useState<SectorItem[]>([]);
-  const [relics, setRelics] = useState<RelicItem[]>([]);
+  const [sectors, setSectors] = useState<SectorItem[]>([
+    {
+      id: 'sector_01',
+      code: '01',
+      name: 'Neon Cortex',
+      subtitle: 'Cyber Synth-Grid',
+      difficulty: 'easy',
+      pairs: 4,
+      theme: 'neon-brain',
+      shardReward: 20,
+      accent: '#0284C7',
+      description: 'Reclaim the outer synth-grid with fast 8-card pattern recall.',
+      starsEarned: 0,
+      bestTimeMs: null,
+    },
+    {
+      id: 'sector_02',
+      code: '02',
+      name: 'Astral Drift',
+      subtitle: 'Zero-G Cosmic Drift',
+      difficulty: 'medium',
+      pairs: 8,
+      theme: 'space-nebula',
+      shardReward: 40,
+      accent: '#7C3AED',
+      description: 'Anchor 16 orbital memory nodes across drifting space.',
+      starsEarned: 0,
+      bestTimeMs: null,
+    },
+    {
+      id: 'sector_03',
+      code: '03',
+      name: 'Quantum Sanctum',
+      subtitle: 'Encrypted Holo-Runes',
+      difficulty: 'hard',
+      pairs: 12,
+      theme: 'magic-runes',
+      shardReward: 70,
+      accent: '#D97706',
+      description: 'Decode 24 ancient quantum runes under rising pressure.',
+      starsEarned: 0,
+      bestTimeMs: null,
+    },
+    {
+      id: 'sector_04',
+      code: '04',
+      name: 'The Singularity',
+      subtitle: 'Boss · Glitch & Distortion',
+      difficulty: 'hard',
+      pairs: 16,
+      theme: 'retro-pixel',
+      shardReward: 120,
+      accent: '#4F46E5',
+      isBoss: true,
+      description: 'Face 32 cards with Glitch Tiles and Time Distortion pulses.',
+      starsEarned: 0,
+      bestTimeMs: null,
+    },
+  ]);
+  const [relics, setRelics] = useState<RelicItem[]>([
+    { id: 'sonar_pulse', name: 'Sonar Pulse', icon: '📡', cost: 30, description: 'Highlights 2 matching unflipped cards for 0.8s.' },
+    { id: 'chrono_anchor', name: 'Chrono Anchor', icon: '⏳', cost: 45, description: 'Freezes timer & distortion for 5s once per run.' },
+  ]);
   const [neuralShards, setNeuralShards] = useState(0);
   const [unlockedRelics, setUnlockedRelics] = useState<string[]>([]);
 
