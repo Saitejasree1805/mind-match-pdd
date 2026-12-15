@@ -117,8 +117,8 @@ const MultiplayerScreen: React.FC = () => {
       <View style={styles.container}>
         <View style={styles.header}>
           <View>
-            <Text style={TYPE.micro}>1V1 CYBER DUEL // LIVE SOCKET</Text>
-            <Text style={styles.title}>CYBER ARENA</Text>
+            <Text style={TYPE.micro}>REAL-TIME 1V1 MULTIPLAYER</Text>
+            <Text style={styles.title}>Cyber Arena</Text>
           </View>
           <View style={styles.rankBadge}>
             <Text style={TYPE.micro}>RANKED TIER</Text>

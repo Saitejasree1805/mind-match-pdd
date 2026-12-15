@@ -71,8 +71,8 @@ const AuthScreen: React.FC = () => {
               <NeuralGlyph symbol="🧠" size={28} color={COLORS.primary} />
             </View>
             <View>
-              <Text style={TYPE.micro}>NEURAL ODYSSEY // ACCESS GATE</Text>
-              <Text style={styles.title}>MIND MATCH</Text>
+              <Text style={TYPE.micro}>COGNITIVE TRAINING STUDIO</Text>
+              <Text style={styles.title}>Mind Match</Text>
             </View>
           </View>
 
@@ -98,10 +98,10 @@ const AuthScreen: React.FC = () => {
           <View style={styles.panel}>
             {mode === 'register' && (
               <View style={styles.field}>
-                <Text style={TYPE.micro}>EXPLORER CALLSIGN</Text>
+                <Text style={TYPE.micro}>USERNAME</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="callsign"
+                  placeholder="Choose a username"
                   placeholderTextColor={COLORS.textMuted}
                   value={username}
                   onChangeText={setUsername}

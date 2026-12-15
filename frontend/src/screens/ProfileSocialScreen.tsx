@@ -103,8 +103,8 @@ const ProfileSocialScreen: React.FC = () => {
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={TYPE.micro}>IDENTITY // CLANS // FRIENDS // RANKS</Text>
-          <Text style={styles.title}>{user?.username?.toUpperCase()}</Text>
+          <Text style={TYPE.micro}>PROFILE · CLANS · FRIENDS · RANKINGS</Text>
+          <Text style={styles.title}>{user?.username || 'Player'}</Text>
         </View>
 
         <View style={styles.tabs}>

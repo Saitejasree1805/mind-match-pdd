@@ -165,8 +165,8 @@ const AdminScreen: React.FC = () => {
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <View style={styles.container}>
         <View style={styles.headerBlock}>
-          <Text style={styles.kicker}>SYSTEM GOVERNANCE // ROOT CLEARANCE</Text>
-          <Text style={styles.title}>Admin Command Center</Text>
+          <Text style={styles.kicker}>ADMINISTRATION · GAME & USER CONTROLS</Text>
+          <Text style={styles.title}>Admin Console</Text>
         </View>
 
         {metrics && (

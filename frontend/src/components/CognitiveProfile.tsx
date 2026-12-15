@@ -91,8 +91,8 @@ const CognitiveProfile: React.FC<CognitiveProfileProps> = ({
       {frictionEntries.length > 0 && (
         <View style={styles.panel}>
           <View style={styles.heatHeader}>
-            <Text style={TYPE.micro}>BOARD FRICTION HEAT-MAP</Text>
-            <Text style={styles.heatLegend}>BLUE SMOOTH · VERMILION HIGH FRICTION</Text>
+            <Text style={TYPE.micro}>Board Memory Heat-Map</Text>
+            <Text style={styles.heatLegend}>Blue: Smooth · Red: High Friction</Text>
           </View>
           <View style={styles.heatGrid}>
             {frictionEntries.slice(0, 32).map(([idx, cell]) => (
@@ -114,15 +114,16 @@ const styles = StyleSheet.create({
   wrap: { gap: 12, width: '100%' },
   panel: {
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderBottomWidth: 3,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.sm,
+    borderRadius: RADIUS.lg,
     padding: 16,
     gap: 10,
   },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  barLabel: { ...TYPE.mono, width: 124, color: COLORS.textSecondary, fontSize: 10 },
-  barTrack: { flex: 1, height: 4, backgroundColor: 'rgba(242, 239, 233, 0.1)' },
+  barLabel: { ...TYPE.mono, width: 124, color: COLORS.textSecondary, fontSize: 11, fontWeight: '700' },
+  barTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#E2E8F0', overflow: 'hidden' },
   barFill: { height: '100%' },
   barVal: { ...TYPE.mono, width: 38, color: COLORS.textPrimary, fontWeight: '800', fontSize: 11, textAlign: 'right' },
   calibBox: {
