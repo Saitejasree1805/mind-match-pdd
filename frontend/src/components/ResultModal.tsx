@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from 'react-native';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config';
@@ -196,12 +196,19 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
     maxWidth: 520,
-    backgroundColor: COLORS.surface,
+    backgroundColor: 'rgba(38, 44, 38, 0.86)',
     borderWidth: 1,
-    borderColor: COLORS.borderHighlight,
-    borderRadius: RADIUS.sm,
-    padding: 22,
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderRadius: RADIUS.xl,
+    padding: 24,
     gap: 14,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(24px) saturate(1.3)',
+          WebkitBackdropFilter: 'blur(24px) saturate(1.3)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -20px rgba(0,0,0,0.65)',
+        } as any)
+      : {}),
   },
   title: { fontSize: 22, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: 0.4 },
   sectorBanner: {
@@ -209,18 +216,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.volt,
-    backgroundColor: COLORS.bg,
+    borderLeftColor: COLORS.lime,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: RADIUS.md,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  starsText: { ...TYPE.mono, color: COLORS.volt, fontSize: 14 },
-  shardsText: { ...TYPE.mono, color: COLORS.cyan, fontWeight: '900', fontSize: 12 },
+  starsText: { ...TYPE.mono, color: COLORS.lime, fontSize: 14 },
+  shardsText: { ...TYPE.mono, color: COLORS.mint, fontWeight: '900', fontSize: 12 },
   statsRow: { flexDirection: 'row', gap: 8, width: '100%' },
   statBox: {
     flex: 1,
-    backgroundColor: COLORS.bg,
-    borderRadius: RADIUS.xs,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: RADIUS.md,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
@@ -229,10 +237,14 @@ const styles = StyleSheet.create({
   },
   statVal: { ...TYPE.mono, fontSize: 17, fontWeight: '900', color: COLORS.textPrimary },
   btnRow: { flexDirection: 'row', gap: 10, width: '100%', marginTop: 4 },
-  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.xs, alignItems: 'center' },
-  btnPrimary: { backgroundColor: COLORS.primary },
-  btnSecondary: { borderWidth: 1, borderColor: COLORS.borderHighlight },
-  btnTextDark: { ...TYPE.mono, color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
+  btn: { flex: 1, paddingVertical: 14, borderRadius: RADIUS.pill, alignItems: 'center' },
+  btnPrimary: { backgroundColor: COLORS.mint },
+  btnSecondary: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.borderHighlight,
+  },
+  btnTextDark: { ...TYPE.mono, color: COLORS.darkInk, fontWeight: '900', fontSize: 12 },
   btnTextLight: { ...TYPE.mono, color: COLORS.textPrimary, fontWeight: '800', fontSize: 12 },
   savingText: { ...TYPE.mono, color: COLORS.textMuted, fontSize: 10, textAlign: 'center' },
 });
