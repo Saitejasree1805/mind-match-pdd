@@ -9,7 +9,6 @@
     "test:headless": "HEADLESS=true node mindMatchE2E.test.mjs"
   },
   "dependencies": {
-    "chromedriver": "^134.0.0",
     "exceljs": "^4.4.0",
     "selenium-webdriver": "^4.29.0"
   }
