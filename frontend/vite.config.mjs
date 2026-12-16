@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const shimPath = path.resolve(__dirname, 'web-shims.js');
 
 export default defineConfig({
+  base: process.env.VITE_BASE || './',
   plugins: [react()],
   define: {
     __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),

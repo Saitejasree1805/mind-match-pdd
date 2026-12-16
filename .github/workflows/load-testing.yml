@@ -1,0 +1,72 @@
+name: Load Testing Report (100 VUs · 60s)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  load-testing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend & load-testing dependencies
+        run: |
+          npm --prefix backend ci
+          npm --prefix load-testing ci
+
+      - name: Start backend on :5001
+        env:
+          PORT: 5001
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci_mindmatch_secret' }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to GitHub Repository Secrets to run live backend load testing."
+            exit 1
+          fi
+          nohup node backend/server.js > /tmp/backend.log 2>&1 &
+          sleep 5
+
+      - name: Run 100-VU 60s Baseline Load Test
+        working-directory: load-testing
+        run: npm test
+
+      - name: Publish Load Test Report to GitHub Step Summary
+        if: always()
+        working-directory: load-testing
+        run: |
+          if [ -f reports/mind-match-load-test-report.xlsx ]; then
+            node -e "
+              import('exceljs').then(async ({ default: ExcelJS }) => {
+                const fs = await import('node:fs');
+                const wb = new ExcelJS.Workbook();
+                await wb.xlsx.readFile('reports/mind-match-load-test-report.xlsx');
+                const out = ['## Baseline / Load Testing Report (100 VUs · 60s)', '', '| Metric | Value |', '|---|---|'];
+                wb.getWorksheet('Executive Summary').eachRow((r, i) => {
+                  if (i > 2 && r.getCell(1).value) out.push('| ' + r.getCell(1).value + ' | ' + r.getCell(2).value + ' |');
+                });
+                out.push('', '### Endpoint Breakdown', '', '| Endpoint | Method | Total | RPS | 2xx | Failed | Avg (ms) | Min (ms) | Max (ms) | P95 (ms) |', '|---|---|---|---|---|---|---|---|---|---|');
+                wb.getWorksheet('Endpoint Breakdown').eachRow((r, i) => {
+                  if (i > 1) out.push('| ' + r.values.slice(1).join(' | ') + ' |');
+                });
+                fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
+              });
+            "
+          fi
+
+      - name: Upload Load Testing Excel Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-testing-report
+          path: load-testing/reports/
+          retention-days: 30
