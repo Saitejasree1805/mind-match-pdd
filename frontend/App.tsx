@@ -15,6 +15,7 @@ import WebTopNavbar from './src/components/WebTopNavbar';
 import SpatialIconRail from './src/components/SpatialIconRail';
 
 import AuthScreen from './src/screens/AuthScreen';
+import WelcomeScreen from './src/screens/WelcomeScreen';
 import CommandCenterScreen from './src/screens/CommandCenterScreen';
 import GameScreen from './src/screens/GameScreen';
 import MultiplayerScreen from './src/screens/MultiplayerScreen';
@@ -167,7 +168,10 @@ const RootNavigator = () => {
           contentStyle: { backgroundColor: 'transparent' },
         }}>
         {!isAuthenticated ? (
-          <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
+          <>
+            <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
+          </>
         ) : (
           <>
             <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />

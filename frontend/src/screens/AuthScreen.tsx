@@ -9,12 +9,16 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import NeuralGlyph from '../components/NeuralGlyph';
 import { COLORS, RADIUS, TYPE } from '../theme';
 
 const AuthScreen: React.FC = () => {
-  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const initialMode = route.params?.initialMode === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,6 +71,11 @@ const AuthScreen: React.FC = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.inner}>
+          <TouchableOpacity
+            style={styles.backWelcome}
+            onPress={() => navigation.goBack()}>
+            <Text style={styles.backWelcomeTxt}>← Back</Text>
+          </TouchableOpacity>
           <View style={styles.brandRow}>
             <View style={styles.emblem}>
               <NeuralGlyph symbol="🧠" size={26} color={COLORS.darkInk} />
@@ -221,6 +230,16 @@ const styles = StyleSheet.create({
       : {}),
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  backWelcome: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  backWelcomeTxt: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   emblem: {
     width: 52,
     height: 52,

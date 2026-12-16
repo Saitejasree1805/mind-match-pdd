@@ -101,8 +101,10 @@ async function runAndroidSuite() {
     await recordCase(
       { module: 'Auth', name: 'Launch App & Title Visible', steps: 'Open Mind Match APK', expected: 'Mind Match title renders', screenshot: true },
       async () => {
-        await waitForAndroidText(driver, 'Mind Match');
-        return 'Android Auth screen loaded';
+        await waitForAndroidText(driver, 'Get Started');
+        await tapByText(driver, 'Sign In');
+        await waitForAndroidText(driver, 'SIGN IN');
+        return 'Android Welcome & Auth screen loaded';
       },
     );
 

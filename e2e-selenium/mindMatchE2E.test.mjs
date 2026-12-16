@@ -138,8 +138,10 @@ async function runSuite() {
       },
       async () => {
         await driver.get(CONFIG.appUrl);
-        await waitForText(driver, 'Mind Match');
-        return 'Mind Match Auth screen loaded';
+        await waitForText(driver, 'Get Started');
+        await clickByText(driver, 'Sign In');
+        await waitForText(driver, 'SIGN IN');
+        return 'Welcome Get Started page & Auth screen loaded';
       },
     );
 
