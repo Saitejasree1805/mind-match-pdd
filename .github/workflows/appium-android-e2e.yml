@@ -22,9 +22,12 @@ jobs:
           npm --prefix frontend ci
           npm --prefix e2e-appium ci
 
-      - name: Verify Android React Native bundle & Appium 321-case suite
+      - name: Verify Android React Native bundle
+        working-directory: frontend
+        run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/index.android.bundle
+
+      - name: Verify Appium 321-case suite syntax
         run: |
-          npx --prefix frontend react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/index.android.bundle
           node --check e2e-appium/config.mjs
           node --check e2e-appium/testCases.mjs
           node --check e2e-appium/reportGenerator.mjs
