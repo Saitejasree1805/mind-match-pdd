@@ -40,9 +40,10 @@ app.use(express.json({ limit: '10mb' }));
 app.use('/api', apiRoutes);
 
 // Health Check
-app.get('/', (req, res) => {
+app.get(['/', '/health', '/api/health'], (req, res) => {
   res.json({
     success: true,
+    status: 'ok',
     message: '🧠 Mind Match Game API is running!'
   });
 });
