@@ -12,6 +12,7 @@ export default defineConfig({
   define: {
     __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
     global: 'globalThis',
+    'process.env.VITE_API_URL': JSON.stringify(process.env.VITE_API_URL || ''),
   },
   resolve: {
     dedupe: ['react', 'react-dom'],

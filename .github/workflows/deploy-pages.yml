@@ -37,6 +37,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_BASE: /mind-match/
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
         run: npm run build:web
 
       - name: Deploy dist to gh-pages branch

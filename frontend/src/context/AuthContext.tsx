@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { API_BASE } from '../config';
+import { API_BASE, IS_REMOTE_STATIC_DEMO } from '../config';
 
 export interface UserStats {
   gamesPlayed: number;
@@ -58,6 +58,34 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const TOKEN_KEY = 'mm_token';
+const LOCAL_USER_KEY = 'mm_local_user';
+
+const createLocalUser = (username: string, email: string): User => ({
+  _id: `local_${Date.now()}`,
+  username: username || email.split('@')[0] || 'Explorer',
+  email,
+  isGuest: false,
+  avatarSeed: 'avatar-1',
+  theme: 'spatial',
+  cardTheme: 'neon-brain',
+  soundEnabled: true,
+  role: 'user',
+  stats: {
+    gamesPlayed: 0,
+    gamesWon: 0,
+    totalMoves: 0,
+    totalTime: 0,
+    avgCompletionTime: 0,
+    bestTimeEasy: 0,
+    bestTimeMedium: 0,
+    bestTimeHard: 0,
+    bestScore: 0,
+    points: 0,
+  },
+  achievementsUnlocked: [],
+  dailyStreak: { count: 1, lastActive: new Date().toISOString() },
+  createdAt: new Date().toISOString(),
+});
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -86,6 +114,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const storedToken = await AsyncStorage.getItem(TOKEN_KEY);
         if (storedToken) {
+          if (storedToken === 'local-studio-token' || IS_REMOTE_STATIC_DEMO) {
+            const rawLocal = await AsyncStorage.getItem(LOCAL_USER_KEY);
+            if (rawLocal) {
+              setToken('local-studio-token');
+              setUser(JSON.parse(rawLocal));
+              return;
+            }
+          }
           setToken(storedToken);
           const { data } = await axios.get(`${API_BASE}/auth/profile`, {
             headers: { Authorization: `Bearer ${storedToken}` },
@@ -108,6 +144,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const register = async (username: string, email: string, password: string) => {
+    if (IS_REMOTE_STATIC_DEMO) {
+      const localUser = createLocalUser(username, email);
+      await AsyncStorage.setItem(TOKEN_KEY, 'local-studio-token');
+      await AsyncStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
+      setToken('local-studio-token');
+      setUser(localUser);
+      addToast(`Welcome, ${localUser.username}! (Offline Studio Mode)`, 'success');
+      return { success: true, token: 'local-studio-token', user: localUser };
+    }
     const { data } = await axios.post(`${API_BASE}/auth/register`, { username, email, password });
     if (data.success) {
       await AsyncStorage.setItem(TOKEN_KEY, data.token);
@@ -119,6 +164,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (email: string, password: string) => {
+    if (IS_REMOTE_STATIC_DEMO) {
+      const rawLocal = await AsyncStorage.getItem(LOCAL_USER_KEY);
+      const localUser = rawLocal ? JSON.parse(rawLocal) : createLocalUser('', email);
+      await AsyncStorage.setItem(TOKEN_KEY, 'local-studio-token');
+      await AsyncStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
+      setToken('local-studio-token');
+      setUser(localUser);
+      addToast(`Welcome back, ${localUser.username}! (Offline Studio Mode)`, 'success');
+      return { success: true, token: 'local-studio-token', user: localUser };
+    }
     const { data } = await axios.post(`${API_BASE}/auth/login`, { email, password });
     if (data.success) {
       await AsyncStorage.setItem(TOKEN_KEY, data.token);
@@ -156,6 +211,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [token, authHeaders]);
 
   const resetPassword = async (email: string, username: string, newPassword: string) => {
+    if (IS_REMOTE_STATIC_DEMO) {
+      const localUser = createLocalUser(username, email);
+      await AsyncStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
+      return { success: true, message: 'Local studio password updated! You can now sign in.' };
+    }
     const { data } = await axios.post(`${API_BASE}/auth/forgot-password`, {
       email,
       username,
