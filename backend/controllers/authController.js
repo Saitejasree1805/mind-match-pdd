@@ -175,3 +175,60 @@ export const updateProfile = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Reset password by verifying email + username
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPassword = async (req, res) => {
+  const { email, username, newPassword } = req.body;
+
+  if (!email || !username || !newPassword) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please provide email, username, and new password'
+    });
+  }
+
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({
+      success: false,
+      message: 'New password must be at least 6 characters'
+    });
+  }
+
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedUser = username.trim();
+
+    const { data: row } = await supabase
+      .from('users')
+      .select('id, username, email, is_guest')
+      .eq('email', normalizedEmail)
+      .eq('username', trimmedUser)
+      .single();
+
+    if (!row || row.is_guest) {
+      return res.status(404).json({
+        success: false,
+        message: 'No account found matching that email and username'
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    const { error } = await supabase
+      .from('users')
+      .update({ password: hashedPassword })
+      .eq('id', row.id);
+
+    if (error) throw new Error(error.message);
+
+    res.json({
+      success: true,
+      message: 'Password updated! You can now sign in.'
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

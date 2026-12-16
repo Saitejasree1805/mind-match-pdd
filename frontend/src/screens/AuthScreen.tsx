@@ -14,17 +14,19 @@ import NeuralGlyph from '../components/NeuralGlyph';
 import { COLORS, RADIUS, TYPE } from '../theme';
 
 const AuthScreen: React.FC = () => {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
-  const { login, register, guestLogin } = useAuth();
+  const { login, register, resetPassword, guestLogin } = useAuth();
 
   const handleSubmit = async () => {
     setError('');
+    setNotice('');
     setLoading(true);
     try {
       if (mode === 'login') {
@@ -32,6 +34,17 @@ const AuthScreen: React.FC = () => {
         if (!data.success) {
           throw new Error(data.message);
         }
+      } else if (mode === 'forgot') {
+        if (password.length < 6) {
+          throw new Error('New password must be at least 6 characters');
+        }
+        const data = await resetPassword(email, username, password);
+        if (!data.success) {
+          throw new Error(data.message);
+        }
+        setNotice(data.message || 'Password updated! You can now sign in.');
+        setPassword('');
+        setMode('login');
       } else {
         if (password.length < 6) {
           throw new Error('Password must be at least 6 characters');
@@ -82,6 +95,7 @@ const AuthScreen: React.FC = () => {
               onPress={() => {
                 setMode('login');
                 setError('');
+                setNotice('');
               }}>
               <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>SIGN IN</Text>
             </TouchableOpacity>
@@ -90,18 +104,19 @@ const AuthScreen: React.FC = () => {
               onPress={() => {
                 setMode('register');
                 setError('');
+                setNotice('');
               }}>
               <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>REGISTER</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.panel}>
-            {mode === 'register' && (
+            {(mode === 'register' || mode === 'forgot') && (
               <View style={styles.field}>
-                <Text style={TYPE.micro}>USERNAME</Text>
+                <Text style={TYPE.micro}>{mode === 'forgot' ? 'VERIFY USERNAME' : 'USERNAME'}</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Choose a username"
+                  placeholder={mode === 'forgot' ? 'Enter your account username' : 'Choose a username'}
                   placeholderTextColor={COLORS.textMuted}
                   value={username}
                   onChangeText={setUsername}
@@ -124,10 +139,23 @@ const AuthScreen: React.FC = () => {
             </View>
 
             <View style={styles.field}>
-              <Text style={TYPE.micro}>PASSWORD</Text>
+              <View style={styles.labelRow}>
+                <Text style={TYPE.micro}>{mode === 'forgot' ? 'NEW PASSWORD' : 'PASSWORD'}</Text>
+                {mode === 'login' && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setMode('forgot');
+                      setError('');
+                      setNotice('');
+                      setPassword('');
+                    }}>
+                    <Text style={styles.forgotLink}>Forgot password?</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <TextInput
                 style={styles.input}
-                placeholder={mode === 'register' ? 'min. 6 characters' : '••••••••'}
+                placeholder={mode === 'login' ? '••••••••' : 'min. 6 characters'}
                 placeholderTextColor={COLORS.textMuted}
                 value={password}
                 onChangeText={setPassword}
@@ -136,6 +164,12 @@ const AuthScreen: React.FC = () => {
                 returnKeyType="go"
               />
             </View>
+
+            {!!notice && (
+              <View style={styles.noticeBox}>
+                <Text style={styles.noticeText}>{notice}</Text>
+              </View>
+            )}
 
             {!!error && (
               <View style={styles.errorBox}>
@@ -148,9 +182,27 @@ const AuthScreen: React.FC = () => {
               onPress={handleSubmit}
               disabled={loading}>
               <Text style={styles.btnTextDark}>
-                {loading ? 'AUTHENTICATING…' : mode === 'login' ? 'AUTHENTICATE →' : 'INITIALIZE ACCOUNT →'}
+                {loading
+                  ? 'AUTHENTICATING…'
+                  : mode === 'login'
+                    ? 'AUTHENTICATE →'
+                    : mode === 'forgot'
+                      ? 'RESET PASSWORD →'
+                      : 'INITIALIZE ACCOUNT →'}
               </Text>
             </TouchableOpacity>
+
+            {mode === 'forgot' && (
+              <TouchableOpacity
+                style={styles.backLoginBtn}
+                onPress={() => {
+                  setMode('login');
+                  setError('');
+                  setNotice('');
+                }}>
+                <Text style={styles.forgotLink}>← Back to Sign In</Text>
+              </TouchableOpacity>
+            )}
 
             <View style={styles.divider} />
 
@@ -222,6 +274,17 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   field: { gap: 6 },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  forgotLink: { color: COLORS.mint, fontSize: 12, fontWeight: '700' },
+  backLoginBtn: { alignItems: 'center', paddingVertical: 4 },
+  noticeBox: {
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.mint,
+    backgroundColor: 'rgba(142, 240, 214, 0.14)',
+    borderRadius: RADIUS.xs,
+    padding: 10,
+  },
+  noticeText: { color: COLORS.mint, fontSize: 12, fontWeight: '700' },
   input: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,

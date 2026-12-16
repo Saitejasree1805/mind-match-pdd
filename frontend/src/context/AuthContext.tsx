@@ -44,6 +44,7 @@ interface AuthContextValue {
   loading: boolean;
   register: (username: string, email: string, password: string) => Promise<any>;
   login: (email: string, password: string) => Promise<any>;
+  resetPassword: (email: string, username: string, newPassword: string) => Promise<any>;
   guestLogin: () => Promise<any>;
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<any>;
@@ -166,6 +167,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [token, authHeaders]);
 
+  const resetPassword = async (email: string, username: string, newPassword: string) => {
+    const { data } = await axios.post(`${API_BASE}/auth/forgot-password`, {
+      email,
+      username,
+      newPassword,
+    });
+    return data;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -174,6 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading,
         register,
         login,
+        resetPassword,
         guestLogin,
         logout,
         updateProfile,

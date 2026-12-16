@@ -1,5 +1,5 @@
 import express from 'express';
-import { register, login, guestLogin, getProfile, updateProfile } from '../controllers/authController.js';
+import { register, login, guestLogin, getProfile, updateProfile, forgotPassword } from '../controllers/authController.js';
 import { saveGameSession, getStats, getLeaderboard } from '../controllers/gameController.js';
 import { getActiveChallenges, submitChallengeCompletion } from '../controllers/challengeController.js';
 import { getAdminOverview, getAllUsers, publishChallenge, deleteUser, getWorldEvents, publishWorldEvent, getAdminTelemetry } from '../controllers/adminController.js';
@@ -28,6 +28,7 @@ const router = express.Router();
 // Auth Routes
 router.post('/auth/register', register);
 router.post('/auth/login', login);
+router.post('/auth/forgot-password', forgotPassword);
 router.post('/auth/guest', guestLogin);
 router.get('/auth/profile', protect, getProfile);
 router.put('/auth/profile', protect, updateProfile);
