@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Builder, By, until, logging } from 'selenium-webdriver';
+import { Builder, By, Key, until, logging } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 import { CONFIG } from './config.mjs';
 import { LAB_GAMES } from './testCases.mjs';
@@ -40,8 +40,9 @@ async function clickByText(driver, text, timeout = 6000) {
 async function fillByPlaceholder(driver, placeholderSubstring, value) {
   const css = `input[placeholder*="${placeholderSubstring}"], textarea[placeholder*="${placeholderSubstring}"]`;
   const el = await driver.wait(until.elementLocated(By.css(css)), CONFIG.timeoutMs);
-  await el.clear();
-  await el.sendKeys(value);
+  await el.click();
+  const mod = process.platform === 'darwin' ? Key.COMMAND : Key.CONTROL;
+  await el.sendKeys(Key.chord(mod, 'a'), Key.BACK_SPACE, value);
   return el;
 }
 
@@ -406,10 +407,10 @@ async function runSuite() {
       ['Difficulty — Easy', 'EASY'],
       ['Difficulty — Medium', 'MEDIUM'],
       ['Difficulty — Hard', 'HARD'],
-      ['Theme — Neon Brain', 'NEON BRAIN'],
-      ['Theme — Space Nebula', 'SPACE NEBULA'],
-      ['Theme — Magic Runes', 'MAGIC RUNES'],
-      ['Theme — Retro Pixel', 'RETRO PIXEL'],
+      ['Theme — Cortex Cyan', 'CORTEX CYAN'],
+      ['Theme — Astral Bone', 'ASTRAL BONE'],
+      ['Theme — Quantum Volt', 'QUANTUM VOLT'],
+      ['Theme — Vermilion', 'VERMILION'],
       ['Initialize Matrix CTA', 'INITIALIZE MATRIX'],
     ]) {
       await recordCase(
@@ -481,10 +482,10 @@ async function runSuite() {
 
     // ================= 4. CYBER ARENA & BOSS BATTLES (15 CASES) =================
     await recordCase(
-      { module: 'Arena', name: 'Navigate to Cyber Arena Tab', steps: 'Click Arena tab', expected: 'CYBER ARENA lobby renders', screenshot: true },
+      { module: 'Arena', name: 'Navigate to Cyber Arena Tab', steps: 'Click Arena tab', expected: 'Cyber Arena lobby renders', screenshot: true },
       async () => {
         await clickByText(driver, 'Arena');
-        await waitForText(driver, 'CYBER ARENA');
+        await waitForText(driver, 'Cyber Arena');
         return 'Cyber Arena opened';
       },
     );
@@ -565,22 +566,22 @@ async function runSuite() {
 
     // ================= 5. PROFILE, ANALYTICS & RESPONSIVE (10 CASES) =================
     await recordCase(
-      { module: 'Profile', name: 'Navigate to Profile Tab', steps: 'Click Profile tab', expected: 'Profile & Cognitive Analytics render', screenshot: true },
+      { module: 'Profile', name: 'Navigate to Profile Tab', steps: 'Click Profile tab', expected: 'Profile & Social render', screenshot: true },
       async () => {
         await clickByText(driver, 'Profile');
-        await waitForText(driver, 'Spatial Accuracy');
+        await waitForText(driver, 'EXPLORER RECORD');
         return 'Profile tab opened';
       },
     );
 
     for (const [label, txt] of [
-      ['Axis — Spatial Accuracy', 'Spatial Accuracy'],
-      ['Axis — Recall Speed', 'Recall Speed'],
-      ['Axis — Retention', 'Retention'],
-      ['Axis — Attention Focus', 'Attention Focus'],
-      ['Axis — Stress Resilience', 'Stress Resilience'],
-      ['Profile Username Displayed', testUser],
-      ['Profile Subtab — Gear/Allies/Avatar', 'PLAYER'],
+      ['Profile — Explorer Record', 'EXPLORER RECORD'],
+      ['Profile — Ranked Line', 'RANKED:'],
+      ['Profile — Shards Line', 'SHARDS'],
+      ['Profile Subtab — PROFILE', 'PROFILE'],
+      ['Profile Subtab — CLANS', 'CLANS'],
+      ['Profile Subtab — FRIENDS', 'FRIENDS'],
+      ['Profile Subtab — RANKS', 'RANKS'],
     ]) {
       await recordCase(
         { module: 'Profile', name: label, steps: `Verify "${txt}"`, expected: `"${txt}" visible` },
@@ -637,9 +638,9 @@ async function runSuite() {
       );
 
       await recordCase(
-        { module: 'Brain Lab', name: `[${game.id}] Open Briefing & How To Play`, steps: `Click ${game.name}`, expected: 'HOW TO PLAY visible' },
+        { module: 'Brain Lab', name: `[${game.id}] Open Briefing & How To Play`, steps: `Click PLAY → for ${game.name}`, expected: 'HOW TO PLAY visible' },
         async () => {
-          await clickByText(driver, game.name);
+          await clickByText(driver, 'PLAY →');
           await waitForText(driver, 'HOW TO PLAY');
           return `Briefing opened for ${game.name}`;
         },

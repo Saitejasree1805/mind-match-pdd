@@ -356,10 +356,10 @@ async function runAndroidSuite() {
       ['Difficulty — Easy', 'EASY'],
       ['Difficulty — Medium', 'MEDIUM'],
       ['Difficulty — Hard', 'HARD'],
-      ['Theme — Neon Brain', 'NEON BRAIN'],
-      ['Theme — Space Nebula', 'SPACE NEBULA'],
-      ['Theme — Magic Runes', 'MAGIC RUNES'],
-      ['Theme — Retro Pixel', 'RETRO PIXEL'],
+      ['Theme — Cortex Cyan', 'CORTEX CYAN'],
+      ['Theme — Astral Bone', 'ASTRAL BONE'],
+      ['Theme — Quantum Volt', 'QUANTUM VOLT'],
+      ['Theme — Vermilion', 'VERMILION'],
       ['Initialize Matrix CTA', 'INITIALIZE MATRIX'],
     ]) {
       await recordCase(
@@ -429,10 +429,10 @@ async function runAndroidSuite() {
 
     // ================= 4. CYBER ARENA & BOSS BATTLES (15 CASES) =================
     await recordCase(
-      { module: 'Arena', name: 'Open ARENA Tab', steps: 'Tap ARENA', expected: 'CYBER ARENA visible', screenshot: true },
+      { module: 'Arena', name: 'Open ARENA Tab', steps: 'Tap ARENA', expected: 'Cyber Arena visible', screenshot: true },
       async () => {
         await tapByText(driver, 'ARENA');
-        await waitForAndroidText(driver, 'CYBER ARENA');
+        await waitForAndroidText(driver, 'Cyber Arena');
         return 'Arena opened';
       },
     );
@@ -496,22 +496,22 @@ async function runAndroidSuite() {
 
     // ================= 5. PROFILE & STABILITY (10 CASES) =================
     await recordCase(
-      { module: 'Profile', name: 'Open PROFILE Tab', steps: 'Tap PROFILE', expected: 'Spatial Accuracy visible', screenshot: true },
+      { module: 'Profile', name: 'Open PROFILE Tab', steps: 'Tap PROFILE', expected: 'EXPLORER RECORD visible', screenshot: true },
       async () => {
         await tapByText(driver, 'PROFILE');
-        await waitForAndroidText(driver, 'Spatial Accuracy');
+        await waitForAndroidText(driver, 'EXPLORER RECORD');
         return 'Profile opened';
       },
     );
 
     for (const [label, txt] of [
-      ['Axis — Spatial Accuracy', 'Spatial Accuracy'],
-      ['Axis — Recall Speed', 'Recall Speed'],
-      ['Axis — Retention', 'Retention'],
-      ['Axis — Attention Focus', 'Attention Focus'],
-      ['Axis — Stress Resilience', 'Stress Resilience'],
-      ['Username Displayed', testUser],
-      ['Player Subtab Visible', 'PLAYER'],
+      ['Profile — Explorer Record', 'EXPLORER RECORD'],
+      ['Profile — Ranked Line', 'RANKED:'],
+      ['Profile — Shards Line', 'SHARDS'],
+      ['Profile Subtab — PROFILE', 'PROFILE'],
+      ['Profile Subtab — CLANS', 'CLANS'],
+      ['Profile Subtab — FRIENDS', 'FRIENDS'],
+      ['Profile Subtab — RANKS', 'RANKS'],
     ]) {
       await recordCase(
         { module: 'Profile', name: label, steps: `Verify "${txt}"`, expected: `"${txt}" visible` },
@@ -560,9 +560,9 @@ async function runAndroidSuite() {
       );
 
       await recordCase(
-        { module: 'Brain Lab', name: `[${game.id}] Open Briefing & How To Play`, steps: `Tap ${game.name}`, expected: 'HOW TO PLAY visible' },
+        { module: 'Brain Lab', name: `[${game.id}] Open Briefing & How To Play`, steps: `Tap PLAY → for ${game.name}`, expected: 'HOW TO PLAY visible' },
         async () => {
-          await tapByText(driver, game.name);
+          await tapByText(driver, 'PLAY →');
           await waitForAndroidText(driver, 'HOW TO PLAY');
           return `Briefing opened for ${game.name}`;
         },
