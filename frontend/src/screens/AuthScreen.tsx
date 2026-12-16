@@ -68,10 +68,10 @@ const AuthScreen: React.FC = () => {
         <View style={styles.inner}>
           <View style={styles.brandRow}>
             <View style={styles.emblem}>
-              <NeuralGlyph symbol="🧠" size={28} color={COLORS.primary} />
+              <NeuralGlyph symbol="🧠" size={26} color={COLORS.darkInk} />
             </View>
             <View>
-              <Text style={TYPE.micro}>COGNITIVE TRAINING STUDIO</Text>
+              <Text style={styles.kicker}>COGNITIVE TRAINING STUDIO</Text>
               <Text style={styles.title}>Mind Match</Text>
             </View>
           </View>
@@ -170,29 +170,55 @@ const AuthScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  inner: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: 18 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  emblem: {
-    width: 56,
-    height: 56,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.textPrimary, letterSpacing: 1 },
-  tabs: { flexDirection: 'row', borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.xs },
-  tab: { flex: 1, paddingVertical: 11, alignItems: 'center' },
-  tabActive: { backgroundColor: COLORS.primary },
-  tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
-  tabTextActive: { color: '#FFFFFF' },
-  panel: {
+  inner: {
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
+    gap: 18,
     backgroundColor: COLORS.glass,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: RADIUS.xl,
+    padding: 26,
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(20px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(20px) saturate(1.25)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px -24px rgba(30,28,20,0.5)',
+        } as any)
+      : {}),
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  emblem: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: COLORS.mint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kicker: { ...TYPE.micro, fontSize: 10, color: COLORS.mint },
+  title: { fontSize: 26, fontWeight: '800', color: COLORS.textPrimary, letterSpacing: -0.3 },
+  tabs: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.pill,
+    padding: 4,
+    gap: 4,
+  },
+  tab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
+  tabActive: { backgroundColor: '#FFFFFF' },
+  tabText: { ...TYPE.mono, color: COLORS.textSecondary, fontWeight: '800', fontSize: 11 },
+  tabTextActive: { color: '#1b1d19' },
+  panel: {
+    backgroundColor: 'rgba(255, 255, 255, 0.075)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     borderRadius: RADIUS.lg,
-    padding: 24,
+    padding: 20,
     gap: 14,
   },
   field: { gap: 6 },
