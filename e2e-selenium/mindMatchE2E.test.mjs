@@ -17,13 +17,23 @@ async function waitForText(driver, text, timeout = CONFIG.timeoutMs) {
   return el;
 }
 
-async function clickByText(driver, text, timeout = CONFIG.timeoutMs) {
-  const xpath = `(//*[self::div or self::span or self::button or self::a][normalize-space(.)="${text}" or contains(normalize-space(.), "${text}")])[last()]`;
-  const el = await driver.wait(until.elementLocated(By.xpath(xpath)), timeout);
+async function clickByText(driver, text, timeout = 6000) {
+  const exactXpath = `(//*[self::div or self::span or self::button or self::a][normalize-space(.)="${text}"])[1]`;
+  const containsXpath = `(//*[self::div or self::span or self::button or self::a][contains(normalize-space(.), "${text}")])[last()]`;
+  let el;
+  try {
+    el = await driver.wait(until.elementLocated(By.xpath(exactXpath)), 1500);
+  } catch {
+    el = await driver.wait(until.elementLocated(By.xpath(containsXpath)), timeout);
+  }
   await driver.wait(until.elementIsVisible(el), timeout);
   await driver.executeScript('arguments[0].scrollIntoView({block:"center"});', el);
-  await sleep(80);
-  await el.click();
+  await sleep(60);
+  try {
+    await el.click();
+  } catch {
+    await driver.executeScript('arguments[0].click();', el);
+  }
   return el;
 }
 
@@ -279,8 +289,9 @@ async function runSuite() {
         await fillByPlaceholder(driver, 'explorer@domain.com', testEmail);
         await fillByPlaceholder(driver, '••••••••', 'WrongPass999');
         await clickByText(driver, 'AUTHENTICATE');
-        await sleep(500);
-        if (!(await bodyHas('AUTHENTICATE'))) throw new Error('Should remain on Auth');
+        await waitForText(driver, 'SIGN IN');
+        await sleep(600);
+        if (!(await bodyHas('SIGN IN'))) throw new Error('Should remain on Auth');
         return 'Invalid login rejected';
       },
     );
