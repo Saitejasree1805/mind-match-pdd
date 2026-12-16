@@ -22,7 +22,7 @@ const AuthScreen: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const { login, register, resetPassword, guestLogin } = useAuth();
+  const { login, register, resetPassword } = useAuth();
 
   const handleSubmit = async () => {
     setError('');
@@ -56,18 +56,6 @@ const AuthScreen: React.FC = () => {
       }
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Authentication failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGuest = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      await guestLogin();
-    } catch {
-      setError('Could not start guest session. Make sure backend is running.');
     } finally {
       setLoading(false);
     }
@@ -203,15 +191,6 @@ const AuthScreen: React.FC = () => {
                 <Text style={styles.forgotLink}>← Back to Sign In</Text>
               </TouchableOpacity>
             )}
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={[styles.btnSecondary, loading && styles.disabled]}
-              onPress={handleGuest}
-              disabled={loading}>
-              <Text style={styles.btnTextLight}>DEPLOY AS GUEST</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>

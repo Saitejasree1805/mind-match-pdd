@@ -45,7 +45,6 @@ interface AuthContextValue {
   register: (username: string, email: string, password: string) => Promise<any>;
   login: (email: string, password: string) => Promise<any>;
   resetPassword: (email: string, username: string, newPassword: string) => Promise<any>;
-  guestLogin: () => Promise<any>;
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<any>;
   refreshProfile: () => Promise<void>;
@@ -130,17 +129,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return data;
   };
 
-  const guestLogin = async () => {
-    const { data } = await axios.post(`${API_BASE}/auth/guest`);
-    if (data.success) {
-      await AsyncStorage.setItem(TOKEN_KEY, data.token);
-      setToken(data.token);
-      setUser(data.user);
-      addToast(`Playing as ${data.user.username} 🎮`, 'info');
-    }
-    return data;
-  };
-
   const logout = async () => {
     await AsyncStorage.removeItem(TOKEN_KEY);
     setToken(null);
@@ -185,7 +173,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         login,
         resetPassword,
-        guestLogin,
         logout,
         updateProfile,
         refreshProfile,

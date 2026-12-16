@@ -102,37 +102,6 @@ export const login = async (req, res) => {
   }
 };
 
-// @desc    Guest access setup (instant login without setup)
-// @route   POST /api/auth/guest
-// @access  Public
-export const guestLogin = async (req, res) => {
-  const randNum = Math.floor(Math.random() * 9000) + 1000;
-  const username = `Guest_Match_${randNum}`;
-
-  try {
-    const { data: row, error } = await supabase
-      .from('users')
-      .insert({
-        username,
-        is_guest: true,
-        avatar_seed: 'avatar-' + Math.floor(Math.random() * 8 + 1)
-      })
-      .select('*')
-      .single();
-
-    if (error) throw new Error(error.message);
-
-    const user = mapSupabaseUser(row);
-    res.status(201).json({
-      success: true,
-      token: generateToken(user._id),
-      user: sanitizeUser(user)
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
 // @desc    Get current user profile
 // @route   GET /api/auth/profile
 // @access  Private
